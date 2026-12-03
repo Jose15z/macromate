@@ -23,6 +23,8 @@ def normalize_product(barcode: str, data: dict) -> dict:
     name = p.get("product_name") or p.get("generic_name") or "Unknown product"
     brand = p.get("brands") or ""
     image = p.get("image_url") or ""
+    if not image.startswith(("https://", "http://")):
+        image = ""  # never pass through non-web schemes from upstream data
 
     serving_size_g = None
     try:
@@ -64,8 +66,8 @@ _SEARCH_CACHE_TTL = 600  # seconds
 def _normalize_hits(products: list[dict]) -> list[dict]:
     results = []
     for p in products:
-        code = p.get("code")
-        if not code:
+        code = str(p.get("code") or "")
+        if not code.isdigit():
             continue
         # search-a-licious returns brands as a list
         if isinstance(p.get("brands"), list):
@@ -130,6 +132,8 @@ def search_products(query: str, page_size: int = 12) -> list[dict]:
 
 
 def fetch_product(barcode: str) -> dict:
+    if not barcode.isdigit():
+        raise HTTPException(status_code=422, detail="Invalid barcode")
     try:
         r = requests.get(OFF_URL.format(barcode=barcode), timeout=10, headers=OFF_HEADERS)
     except requests.RequestException:
