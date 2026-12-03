@@ -4,6 +4,8 @@ import * as api from "../api";
 import FoodListItem from "../components/FoodListItem";
 import Icon from "../components/Icon";
 import Loading from "../components/Loading";
+import { EmptyState, ErrorBox, MacroInline, PageHeader } from "../components/ui/Basics";
+import { useConfirm, useToast } from "../components/ui/Feedback";
 import { useT } from "../i18n";
 
 function RecipeBuilder({ onSaved, onCancel }) {
@@ -153,6 +155,8 @@ function RecipeBuilder({ onSaved, onCancel }) {
 }
 
 export default function Recipes() {
+  const toast = useToast();
+  const confirm = useConfirm();
   const { t } = useT();
   const navigate = useNavigate();
   const [recipes, setRecipes] = useState(null);
@@ -170,22 +174,40 @@ export default function Recipes() {
   useEffect(load, []);
 
   async function handleDelete(recipe) {
-    if (!window.confirm(t("recipes.deleteConfirm", { name: recipe.name }))) return;
-    await api.deleteRecipe(recipe.id);
-    load();
+    const ok = await confirm({
+      title: t("confirm.deleteRecipeTitle"),
+      message: t("recipes.deleteConfirm", { name: recipe.name }),
+      confirmLabel: t("meal.remove"),
+      danger: true,
+    });
+    if (!ok) return;
+    try {
+      await api.deleteRecipe(recipe.id);
+      toast(t("toast.recipeDeleted", { name: recipe.name }));
+      load();
+    } catch (err) {
+      toast.error(err.message);
+    }
   }
 
   return (
-    <div className="recipes-page">
-      <h2>{t("recipes.title")}</h2>
-      <p className="muted small">{t("recipes.intro")}</p>
-
-      {!building && (
-        <button className="btn primary" onClick={() => setBuilding(true)}>
-          <Icon name="plus" size={14} />
-          {t("recipes.new")}
-        </button>
-      )}
+    <div className="recipes-page narrow stack">
+      <button type="button" className="btn ghost sm back-btn" onClick={() => navigate(-1)}>
+        <Icon name="chevronLeft" size={16} />
+        {t("common.backPlain")}
+      </button>
+      <PageHeader
+        title={t("recipes.title")}
+        subtitle={t("recipes.intro")}
+        actions={
+          !building && (
+            <button type="button" className="btn primary" onClick={() => setBuilding(true)}>
+              <Icon name="plus" size={16} />
+              {t("recipes.new")}
+            </button>
+          )
+        }
+      />
 
       {building && (
         <RecipeBuilder
@@ -197,36 +219,48 @@ export default function Recipes() {
         />
       )}
 
-      {error && <div className="error card">{error}</div>}
+      {error && <ErrorBox message={error} onRetry={load} retryLabel={t("common.retry")} />}
       {!recipes && !error && <Loading />}
       {recipes && recipes.length === 0 && !building && (
-        <div className="empty card">
-          <p>{t("recipes.empty")}</p>
+        <div className="card">
+          <EmptyState
+            icon="chefHat"
+            title={t("add.noRecipesTitle")}
+            text={t("recipes.empty")}
+            action={
+              <button type="button" className="btn primary sm" onClick={() => setBuilding(true)}>
+                {t("recipes.new")}
+              </button>
+            }
+          />
         </div>
       )}
       {recipes && recipes.length > 0 && (
-        <div className="food-list card">
+        <ul className="card flush list">
           {recipes.map((r) => (
-            <div key={r.id} className="food-item" style={{ cursor: "default" }}>
-              <div className="food-item-main">
-                <div className="food-item-name">{r.name}</div>
-                <div className="food-item-sub num">
+            <li key={r.id} className="list-item static">
+              <span className="food-thumb placeholder" aria-hidden="true">
+                <Icon name="chefHat" size={16} />
+              </span>
+              <div className="list-item-main">
+                <span className="list-item-title">{r.name}</span>
+                <span className="list-item-sub">
                   {t("recipes.items", { n: r.items.length })} ·{" "}
-                  {Math.round(r.totals.kcal)} kcal · P {r.totals.protein} · C{" "}
-                  {r.totals.carbs} · F {r.totals.fat} {t("recipes.perRecipe")}
-                </div>
+                  <MacroInline protein={r.totals.protein} carbs={r.totals.carbs} fat={r.totals.fat} />
+                </span>
               </div>
-              <button className="icon-btn danger" onClick={() => handleDelete(r)}>
-                <Icon name="x" size={14} />
+              <div className="list-item-side">
+                <strong>{Math.round(r.totals.kcal)}</strong>
+                <span className="xs muted">kcal</span>
+              </div>
+              <button type="button" className="icon-btn sm danger" onClick={() => handleDelete(r)} aria-label={t("recipes.deleteLabel", { name: r.name })}>
+                <Icon name="trash" size={15} />
               </button>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
 
-      <button className="btn ghost" onClick={() => navigate(-1)}>
-        {t("common.back")}
-      </button>
     </div>
   );
 }

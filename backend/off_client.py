@@ -72,7 +72,8 @@ def _normalize_hits(products: list[dict]) -> list[dict]:
             continue
         # search-a-licious returns brands as a list
         if isinstance(p.get("brands"), list):
-            p = {**p, "brands": ", ".join(p["brands"])}
+            # tags come language-prefixed ("xx:Clover leaf"); keep the name
+            p = {**p, "brands": ", ".join(b.split(":", 1)[-1] for b in p["brands"])}
         normalized = normalize_product(code, {"product": p})
         # skip entries with no usable nutrition at all
         if normalized["kcal_100g"] == 0 and normalized["protein_100g"] == 0:

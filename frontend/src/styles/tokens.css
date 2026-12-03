@@ -1,0 +1,126 @@
+/* MacroMate design tokens — see docs/DESIGN.md.
+   Light is the default; [data-theme="dark"] is set on <html> by
+   public/theme-init.js before first paint and kept in sync by ThemeProvider. */
+
+:root {
+  color-scheme: light;
+
+  /* neutrals */
+  --bg: #f6f7f8;
+  --bg-raised: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f1f2f4;
+  --surface-3: #e8eaed;
+  --text: #0b0c0e;
+  --text-2: #5b6068;
+  --text-3: #71767e;
+  --border: #e6e8eb;
+  --border-strong: #d3d6da;
+  --overlay: rgba(11, 12, 14, 0.42);
+
+  /* inverted pair for primary buttons */
+  --solid: #0b0c0e;
+  --on-solid: #ffffff;
+  --solid-hover: #2a2d33;
+
+  /* accents: one job per hue */
+  --accent: #077a4e;
+  --accent-soft: rgba(7, 122, 78, 0.1);
+  --protein: #2f5fe6;
+  --carbs: #b95500;
+  --fat: #7444e8;
+  --water: #03779f;
+  --water-soft: rgba(3, 119, 159, 0.1);
+  --gold: #946500;
+  --gold-soft: rgba(201, 138, 0, 0.14);
+  --warning: #b45309;
+  --warning-soft: rgba(217, 119, 6, 0.12);
+  --danger: #d92d20;
+  --danger-soft: rgba(217, 45, 32, 0.08);
+
+  /* focus */
+  --focus: #2f5fe6;
+
+  /* type */
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fs-display: 2.75rem;
+  --fs-h1: 1.75rem;
+  --fs-h2: 1.25rem;
+  --fs-h3: 1rem;
+  --fs-body: 0.9375rem;
+  --fs-sm: 0.8125rem;
+  --fs-xs: 0.75rem;
+
+  /* space (4px base) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+
+  /* shape */
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-full: 999px;
+
+  /* depth */
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-pop: 0 8px 28px rgba(16, 24, 40, 0.14), 0 2px 6px rgba(16, 24, 40, 0.06);
+
+  /* motion */
+  --t-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
+  --t-med: 220ms cubic-bezier(0.2, 0, 0, 1);
+  --t-slow: 600ms cubic-bezier(0.2, 0, 0, 1);
+
+  /* layout */
+  --sidebar-w: 240px;
+  --sidebar-w-collapsed: 72px;
+  --tabbar-h: 64px;
+  --topbar-h: 56px;
+  --content-max: 1200px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #000000;
+  --bg-raised: #0d0e10;
+  --surface: #141517;
+  --surface-2: #1c1d20;
+  --surface-3: #26282c;
+  --text: #f5f6f7;
+  --text-2: #a1a6ae;
+  --text-3: #82878f;
+  --border: #232428;
+  --border-strong: #33353a;
+  --overlay: rgba(0, 0, 0, 0.62);
+
+  --solid: #f5f6f7;
+  --on-solid: #000000;
+  --solid-hover: #d9dce0;
+
+  --accent: #2bd483;
+  --accent-soft: rgba(43, 212, 131, 0.12);
+  --protein: #5b8cff;
+  --carbs: #ff9640;
+  --fat: #a98bff;
+  --water: #33c2f0;
+  --water-soft: rgba(51, 194, 240, 0.12);
+  --gold: #ffc53d;
+  --gold-soft: rgba(255, 197, 61, 0.13);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.13);
+  --danger: #ff6b5e;
+  --danger-soft: rgba(255, 107, 94, 0.12);
+
+  --focus: #5b8cff;
+
+  --shadow-card: none;
+  --shadow-pop: 0 12px 36px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--border);
+}

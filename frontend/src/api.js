@@ -183,3 +183,9 @@ export const suggestMeals = (date, mealType, lang) =>
     method: "POST",
     body: { date, meal_type: mealType, lang },
   });
+
+// ---- water ----
+export const getWater = (date) => request(`/api/water/${date}`);
+
+export const setWater = (date, ml) =>
+  request(`/api/water/${date}`, { method: "PUT", body: { ml } });

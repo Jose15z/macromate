@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../AuthContext";
-import AuthHero from "../components/AuthHero";
+import AuthLayout from "../components/AuthLayout";
 import { useT } from "../i18n";
 
 export default function Login() {
@@ -30,21 +30,38 @@ export default function Login() {
   }
 
   return (
-    <div className="auth-page">
-      <AuthHero tagline={t("auth.loginTagline")} />
-      <form onSubmit={handleSubmit} className="form card">
+    <AuthLayout
+      title={t("auth.loginTitle")}
+      subtitle={t("auth.loginTagline")}
+      footer={
+        <>
+          <p className="muted">
+            {t("auth.noAccount")} <Link to="/register" className="link">{t("auth.createOne")}</Link>
+          </p>
+          <section className="login-features" aria-label={t("seo.heading")}>
+            <h2>{t("seo.heading")}</h2>
+            <ul>
+              <li>{t("seo.f1")}</li>
+              <li>{t("seo.f2")}</li>
+              <li>{t("seo.f3")}</li>
+              <li>{t("seo.f4")}</li>
+            </ul>
+          </section>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} className="form">
         <label>
           {t("auth.email")}
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            autoComplete="email"
-            required
-          />
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
         </label>
         <label>
-          {t("auth.password")}
+          <span className="row-between">
+            {t("auth.password")}
+            <Link to="/forgot" className="link small">
+              {t("auth.forgot")}
+            </Link>
+          </span>
           <input
             type="password"
             value={password}
@@ -53,27 +70,15 @@ export default function Login() {
             required
           />
         </label>
-        {error && <div className="error">{error}</div>}
-        <button className="btn primary" disabled={busy}>
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+        <button className="btn primary lg block" disabled={busy}>
           {busy ? t("auth.loggingIn") : t("auth.login")}
         </button>
-        <Link to="/forgot" className="muted small" style={{ textAlign: "center" }}>
-          {t("auth.forgot")}
-        </Link>
       </form>
-      <p className="muted">
-        {t("auth.noAccount")} <Link to="/register">{t("auth.createOne")}</Link>
-      </p>
-
-      <section className="login-features" aria-label={t("seo.heading")}>
-        <h2>{t("seo.heading")}</h2>
-        <ul>
-          <li>{t("seo.f1")}</li>
-          <li>{t("seo.f2")}</li>
-          <li>{t("seo.f3")}</li>
-          <li>{t("seo.f4")}</li>
-        </ul>
-      </section>
-    </div>
+    </AuthLayout>
   );
 }

@@ -33,11 +33,19 @@ export function shortDate(dateStr) {
 
 export const MEAL_TYPES = ["breakfast", "lunch", "dinner", "snack"];
 
+/** The meal someone is most likely logging right now. */
+export function guessMealByHour(h = new Date().getHours()) {
+  if (h < 11) return "breakfast";
+  if (h < 15) return "lunch";
+  if (h < 18) return "snack";
+  return "dinner";
+}
+
 /** Read the target date + meal from the URL, with safe defaults. */
 export function logTarget(searchParams) {
   const date = searchParams.get("date") || todayISO();
   const meal = MEAL_TYPES.includes(searchParams.get("meal"))
     ? searchParams.get("meal")
-    : "breakfast";
+    : guessMealByHour();
   return { date, meal };
 }
