@@ -154,6 +154,13 @@ _SQLITE_SCHEMA = """
         user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
         expires_at TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS water_logs (
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        date TEXT NOT NULL,
+        ml INTEGER NOT NULL CHECK (ml >= 0),
+        PRIMARY KEY (user_id, date)
+    );
 """
 
 # Same shape for PostgreSQL. Timestamps stay ISO-8601 TEXT so ordering and
@@ -244,6 +251,13 @@ _PG_SCHEMA = f"""
         user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
         expires_at TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS water_logs (
+        user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        date TEXT NOT NULL,
+        ml INTEGER NOT NULL CHECK (ml >= 0),
+        PRIMARY KEY (user_id, date)
+    );
 """
 
 # Session/reset tokens are stored as 64-char SHA-256 hex digests. Rows from
@@ -263,6 +277,9 @@ def _migrate_food_columns_sqlite(conn):
     for col in _FOOD_EXTRA_COLUMNS:
         if col not in existing:
             conn.execute(f"ALTER TABLE foods ADD COLUMN {col} REAL")
+    profile_cols = {row[1] for row in conn.execute("PRAGMA table_info(profiles)")}
+    if "water_goal_ml" not in profile_cols:
+        conn.execute("ALTER TABLE profiles ADD COLUMN water_goal_ml REAL NOT NULL DEFAULT 2000")
 
 
 def init_db():
@@ -278,6 +295,10 @@ def init_db():
                     cur.execute(
                         f"ALTER TABLE foods ADD COLUMN IF NOT EXISTS {col} DOUBLE PRECISION"
                     )
+                cur.execute(
+                    "ALTER TABLE profiles ADD COLUMN IF NOT EXISTS "
+                    "water_goal_ml DOUBLE PRECISION NOT NULL DEFAULT 2000"
+                )
                 for sql in _PURGE_PLAINTEXT_TOKENS:
                     cur.execute(sql)
         return

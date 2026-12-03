@@ -42,6 +42,7 @@ def _profile_dict(row) -> dict:
         "protein_goal": row["protein_goal"],
         "carbs_goal": row["carbs_goal"],
         "fat_goal": row["fat_goal"],
+        "water_goal_ml": row["water_goal_ml"],
     }
 
 

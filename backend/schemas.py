@@ -33,6 +33,7 @@ class ProfileUpdate(BaseModel):
     protein_goal: Optional[float] = Field(default=None, gt=0, le=2000)
     carbs_goal: Optional[float] = Field(default=None, gt=0, le=2000)
     fat_goal: Optional[float] = Field(default=None, gt=0, le=2000)
+    water_goal_ml: Optional[float] = Field(default=None, gt=0, le=10000)
 
 
 # ---------- Foods ----------
@@ -140,6 +141,12 @@ class CopyDayRequest(BaseModel):
 class WeightUpsert(BaseModel):
     date: str = Field(pattern=DATE_PATTERN)
     weight_kg: float = Field(gt=20, le=500)
+
+
+# ---------- water ----------
+
+class WaterSet(BaseModel):
+    ml: int = Field(ge=0, le=10000)
 
 
 # ---------- recipes ----------
