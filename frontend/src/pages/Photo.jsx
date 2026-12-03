@@ -3,6 +3,8 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import * as api from "../api";
 import Icon from "../components/Icon";
 import Loading from "../components/Loading";
+import { PageHeader } from "../components/ui/Basics";
+import { useToast } from "../components/ui/Feedback";
 import { useT } from "../i18n";
 import { MEAL_TYPES, logTarget } from "../utils";
 
@@ -53,6 +55,7 @@ async function prepareImage(file) {
 }
 
 export default function Photo() {
+  const toast = useToast();
   const { t } = useT();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -147,7 +150,8 @@ export default function Photo() {
           },
         });
       }
-      navigate(`/?date=${date}`);
+      toast(t("toast.photoAdded", { meal: t(`meals.${meal}`) }));
+      navigate(`/diary?date=${date}#meal-${meal}`);
     } catch (err) {
       setError(err.message || t("photo.saveError"));
       setSaving(false);
@@ -155,9 +159,12 @@ export default function Photo() {
   }
 
   return (
-    <div className="photo-page">
-      <h2>{t("photo.title")}</h2>
-      <p className="muted small">{t("photo.intro")}</p>
+    <div className="photo-page narrow stack">
+      <button type="button" className="btn ghost sm back-btn" onClick={() => navigate(-1)}>
+        <Icon name="chevronLeft" size={16} />
+        {t("common.backPlain")}
+      </button>
+      <PageHeader title={t("photo.title")} subtitle={t("photo.intro")} />
 
       {/* Two separate inputs: `capture` forces the camera on phones, so the
           library picker must be its own input WITHOUT the capture attribute. */}

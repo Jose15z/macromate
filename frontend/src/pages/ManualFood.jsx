@@ -1,10 +1,14 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import * as api from "../api";
+import Icon from "../components/Icon";
+import { PageHeader } from "../components/ui/Basics";
+import { useToast } from "../components/ui/Feedback";
 import { useT } from "../i18n";
 import { MEAL_TYPES, logTarget } from "../utils";
 
 export default function ManualFood() {
+  const toast = useToast();
   const { t } = useT();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -63,8 +67,10 @@ export default function ManualFood() {
           grams: amount,
           food_id: food.id,
         });
-        navigate(`/?date=${date}`);
+        toast(t("toast.added", { name: payload.name, meal: t(`meals.${meal}`) }));
+        navigate(`/diary?date=${date}#meal-${meal}`);
       } else {
+        toast(t("toast.foodCreated", { name: payload.name }));
         navigate(`/add?date=${date}&meal=${meal}`);
       }
     } catch (err) {
@@ -74,9 +80,12 @@ export default function ManualFood() {
   }
 
   return (
-    <div className="manual-page">
-      <h2>{t("manual.title")}</h2>
-      <p className="muted small">{t("manual.intro")}</p>
+    <div className="manual-page narrow stack">
+      <button type="button" className="btn ghost sm back-btn" onClick={() => navigate(-1)}>
+        <Icon name="chevronLeft" size={16} />
+        {t("common.backPlain")}
+      </button>
+      <PageHeader title={t("manual.title")} subtitle={t("manual.intro")} />
 
       <form className="card form" onSubmit={handleSubmit}>
         <label>
