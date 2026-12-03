@@ -26,7 +26,7 @@ export default function CalorieRing({ consumed, goal }) {
           cy={SIZE / 2}
           r={R}
           fill="none"
-          stroke="var(--bg-subtle)"
+          stroke="var(--ring-track, var(--bg-subtle))"
           strokeWidth={STROKE}
         />
         <circle
