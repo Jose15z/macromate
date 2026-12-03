@@ -1,20 +1,63 @@
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+import os
 
-from db import init_db
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from db import IS_POSTGRES, init_db
 from routers import ai, auth_routes, diary, foods, products, recipes, recognize, search, weights
 
-app = FastAPI(title="MacroMate API")
+# Interactive docs expose the full API surface; keep them for local work only
+# (or opt in explicitly with ENABLE_API_DOCS=1).
+_docs = not IS_POSTGRES or os.environ.get("ENABLE_API_DOCS") == "1"
+
+app = FastAPI(
+    title="MacroMate API",
+    docs_url="/docs" if _docs else None,
+    redoc_url=None,
+    openapi_url="/openapi.json" if _docs else None,
+)
+
+_DEFAULT_ORIGINS = "http://localhost:5173,https://mcrmt.vercel.app"
+ALLOWED_ORIGINS = [
+    o.strip()
+    for o in os.environ.get("CORS_ORIGINS", _DEFAULT_ORIGINS).split(",")
+    if o.strip()
+]
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "https://mcrmt.vercel.app",
-    ],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=ALLOWED_ORIGINS,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"],
+    max_age=600,
 )
+
+MAX_BODY_BYTES = 12 * 1024 * 1024  # photo uploads are capped at 10 MB
+
+_SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    "Cache-Control": "no-store",
+}
+
+
+@app.middleware("http")
+async def security_middleware(request: Request, call_next):
+    length = request.headers.get("content-length")
+    if length and length.isdigit() and int(length) > MAX_BODY_BYTES:
+        return JSONResponse({"detail": "Request body too large"}, status_code=413)
+
+    response = await call_next(request)
+    for name, value in _SECURITY_HEADERS.items():
+        if request.url.path in ("/docs",) and name == "Content-Security-Policy":
+            continue  # Swagger UI needs its own scripts
+        response.headers.setdefault(name, value)
+    return response
+
 
 init_db()
 

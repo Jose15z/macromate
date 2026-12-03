@@ -1,12 +1,16 @@
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
+import logging
+
+import ratelimit
 from auth import get_current_user
 from db import get_conn
 from recognition import gemini_structured
 from schemas import SuggestRequest
 
 router = APIRouter(prefix="/api", tags=["ai"])
+log = logging.getLogger("macromate.ai")
 
 
 class Suggestion(BaseModel):
@@ -55,6 +59,7 @@ MEAL_NAMES = {
 
 @router.post("/suggest")
 def suggest(payload: SuggestRequest, user: dict = Depends(get_current_user)):
+    ratelimit.hit(f"suggest:{user['id']}", limit=30, window=3600)
     conn = get_conn()
     try:
         profile = conn.execute(
@@ -111,11 +116,12 @@ def suggest(payload: SuggestRequest, user: dict = Depends(get_current_user)):
             "message": "AI suggestions need GEMINI_API_KEY configured on the server.",
         }
     if error is not None:
+        log.warning("Meal suggestions failed: %s", error)
         return {
             "available": True,
             "suggestions": [],
             "remaining": remaining,
-            "message": f"Suggestions are temporarily unavailable ({error}).",
+            "message": "Suggestions are temporarily unavailable — try again in a minute.",
         }
 
     try:

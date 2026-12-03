@@ -1,9 +1,14 @@
-fastapi
-uvicorn
-requests
-pydantic
-python-multipart
+# Pinned to audited versions (pip-audit clean as of 2026-12). Bump
+# deliberately and re-run `pip-audit` rather than floating to latest.
+fastapi==0.165.1
+uvicorn==0.55.0
+requests==2.34.2
+pydantic==2.14.4
+python-multipart==0.0.34
 # PostgreSQL driver — used automatically when DATABASE_URL is set
-psycopg[binary]
+psycopg[binary]==3.3.9
 # optional: enables photo food recognition when ANTHROPIC_API_KEY is set
-anthropic
+anthropic==2.16.0
+# transitive, floored above versions with published advisories
+starlette>=1.3.1
+urllib3>=2.8.0

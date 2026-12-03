@@ -11,11 +11,14 @@ The active provider is chosen at request time:
 """
 
 import base64
+import logging
 import os
 import re
 
 import requests
 from pydantic import BaseModel, Field
+
+log = logging.getLogger("macromate.recognition")
 
 
 class DetectedFood(BaseModel):
@@ -244,10 +247,12 @@ class GeminiProvider:
                 message="The image could not be analyzed. Try another photo or add foods manually.",
             )
         if error is not None:
+            # upstream detail (model names, provider messages) stays in the logs
+            log.warning("Gemini recognition failed: %s", error)
             return RecognitionResult(
                 available=True,
                 provider=self.name,
-                message=f"Recognition is temporarily unavailable ({error}) — try again in a minute.",
+                message="Recognition is temporarily unavailable — try again in a minute.",
             )
 
         try:
@@ -294,10 +299,11 @@ class ClaudeProvider:
                 output_format=RecognitionOutput,
             )
         except anthropic.APIError as e:
+            log.warning("Claude recognition failed: %r", e)
             return RecognitionResult(
                 available=True,
                 provider=self.name,
-                message=f"Recognition service error: {e.__class__.__name__}",
+                message="Recognition is temporarily unavailable — try again in a minute.",
             )
 
         if response.stop_reason == "refusal" or response.parsed_output is None:
