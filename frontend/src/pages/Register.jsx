@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../AuthContext";
-import AuthHero from "../components/AuthHero";
+import AuthLayout from "../components/AuthLayout";
 import { useT } from "../i18n";
 
 export default function Register() {
@@ -24,7 +24,7 @@ export default function Register() {
     setBusy(true);
     try {
       await register(email.trim(), password, displayName.trim());
-      navigate("/goals", { replace: true });
+      navigate("/", { replace: true });
     } catch (err) {
       setError(err.message || t("auth.registerFailed"));
     } finally {
@@ -33,27 +33,28 @@ export default function Register() {
   }
 
   return (
-    <div className="auth-page">
-      <AuthHero tagline={t("auth.registerTagline")} />
-      <form onSubmit={handleSubmit} className="form card">
+    <AuthLayout
+      title={t("auth.registerTitle")}
+      subtitle={t("auth.registerTagline")}
+      footer={
+        <p className="muted">
+          {t("auth.haveAccount")} <Link to="/login" className="link">{t("auth.login")}</Link>
+        </p>
+      }
+    >
+      <form onSubmit={handleSubmit} className="form">
         <label>
           {t("auth.name")}
           <input
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
-            autoComplete="name"
+            autoComplete="given-name"
             placeholder={t("auth.namePlaceholder")}
           />
         </label>
         <label>
           {t("auth.email")}
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            autoComplete="email"
-            required
-          />
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
         </label>
         <label>
           {t("auth.password")}
@@ -66,15 +67,17 @@ export default function Register() {
             minLength={8}
             placeholder={t("auth.passwordMin")}
           />
+          <span className="field-hint">{t("auth.passwordHint")}</span>
         </label>
-        {error && <div className="error">{error}</div>}
-        <button className="btn primary" disabled={busy}>
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+        <button className="btn primary lg block" disabled={busy}>
           {busy ? t("auth.creating") : t("auth.signup")}
         </button>
       </form>
-      <p className="muted">
-        {t("auth.haveAccount")} <Link to="/login">{t("auth.login")}</Link>
-      </p>
-    </div>
+    </AuthLayout>
   );
 }
