@@ -11,6 +11,7 @@ from auth import (
     get_bearer_token,
     get_current_user,
     hash_password,
+    hash_token,
     revoke_token,
     verify_password,
 )
@@ -130,7 +131,7 @@ def forgot_password(payload: ForgotPasswordRequest):
             conn.execute("DELETE FROM password_resets WHERE user_id = ?", (user["id"],))
             conn.execute(
                 "INSERT INTO password_resets (token, user_id, expires_at) VALUES (?, ?, ?)",
-                (token, user["id"], expires),
+                (hash_token(token), user["id"], expires),
             )
             conn.commit()
             link = f"{FRONTEND_URL}/reset?token={token}"
@@ -156,7 +157,7 @@ def reset_password(payload: ResetPasswordRequest):
     try:
         row = conn.execute(
             "SELECT user_id FROM password_resets WHERE token = ? AND expires_at > ?",
-            (payload.token, now),
+            (hash_token(payload.token), now),
         ).fetchone()
         if row is None:
             raise HTTPException(status_code=400, detail="Invalid or expired reset link")
@@ -195,7 +196,7 @@ def change_password(
         # log out every other device, keep this session
         conn.execute(
             "DELETE FROM auth_tokens WHERE user_id = ? AND token != ?",
-            (user["id"], token),
+            (user["id"], hash_token(token)),
         )
         conn.commit()
         return {"ok": True}
