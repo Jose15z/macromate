@@ -41,18 +41,30 @@ def verify_password(password: str, stored: str) -> bool:
     return hmac.compare_digest(candidate, digest)
 
 
+def hash_token(token: str) -> str:
+    """Tokens are stored as SHA-256 digests so a database leak does not hand
+    out live sessions or reset links. Tokens carry 256 bits of entropy, so a
+    plain (unsalted) hash is sufficient."""
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
 def create_token(conn, user_id: int) -> str:
     token = secrets.token_urlsafe(32)
     expires_at = _iso(_utc_now() + timedelta(days=TOKEN_TTL_DAYS))
+    # opportunistic cleanup of this user's expired sessions
+    conn.execute(
+        "DELETE FROM auth_tokens WHERE user_id = ? AND expires_at <= ?",
+        (user_id, _iso(_utc_now())),
+    )
     conn.execute(
         "INSERT INTO auth_tokens (token, user_id, expires_at) VALUES (?, ?, ?)",
-        (token, user_id, expires_at),
+        (hash_token(token), user_id, expires_at),
     )
     return token
 
 
 def revoke_token(conn, token: str):
-    conn.execute("DELETE FROM auth_tokens WHERE token = ?", (token,))
+    conn.execute("DELETE FROM auth_tokens WHERE token = ?", (hash_token(token),))
 
 
 def get_bearer_token(
@@ -77,7 +89,7 @@ def get_current_user(token: str = Depends(get_bearer_token)) -> dict:
             JOIN users u ON u.id = t.user_id
             WHERE t.token = ? AND t.expires_at > ?
             """,
-            (token, _iso(_utc_now())),
+            (hash_token(token), _iso(_utc_now())),
         ).fetchone()
     finally:
         conn.close()

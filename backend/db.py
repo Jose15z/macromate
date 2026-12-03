@@ -246,6 +246,14 @@ _PG_SCHEMA = f"""
     );
 """
 
+# Session/reset tokens are stored as 64-char SHA-256 hex digests. Rows from
+# before that change hold the raw token; drop them so no usable secret stays
+# at rest (affected users simply sign in again).
+_PURGE_PLAINTEXT_TOKENS = [
+    "DELETE FROM auth_tokens WHERE length(token) <> 64",
+    "DELETE FROM password_resets WHERE length(token) <> 64",
+]
+
 # Nullable nutrition columns added after the original schema shipped.
 _FOOD_EXTRA_COLUMNS = ["fiber_100g", "sugar_100g", "sodium_100g"]
 
@@ -270,10 +278,14 @@ def init_db():
                     cur.execute(
                         f"ALTER TABLE foods ADD COLUMN IF NOT EXISTS {col} DOUBLE PRECISION"
                     )
+                for sql in _PURGE_PLAINTEXT_TOKENS:
+                    cur.execute(sql)
         return
 
     conn = sqlite3.connect(DB_PATH)
     conn.executescript(_SQLITE_SCHEMA)
     _migrate_food_columns_sqlite(conn)
+    for sql in _PURGE_PLAINTEXT_TOKENS:
+        conn.execute(sql)
     conn.commit()
     conn.close()
