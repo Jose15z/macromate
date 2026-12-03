@@ -1,6 +1,8 @@
 import { BrowserMultiFormatReader } from "@zxing/browser";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import Icon from "../components/Icon";
+import { PageHeader } from "../components/ui/Basics";
 import { useT } from "../i18n";
 import { logTarget } from "../utils";
 
@@ -56,12 +58,20 @@ export default function Scan() {
   }
 
   return (
-    <div className="scan-page">
-      <h2>{t("scan.title")}</h2>
-      <p className="muted small">{t("scan.intro")}</p>
+    <div className="scan-page narrow stack">
+      <button type="button" className="btn ghost sm back-btn" onClick={() => navigate(-1)}>
+        <Icon name="chevronLeft" size={16} />
+        {t("common.backPlain")}
+      </button>
+      <PageHeader title={t("scan.title")} subtitle={t("scan.intro")} />
 
       {cameraError ? (
-        <div className="card empty">{cameraError}</div>
+        <div className="card empty">
+          <div className="empty-icon" aria-hidden="true">
+            <Icon name="camera" size={22} />
+          </div>
+          <p>{cameraError}</p>
+        </div>
       ) : (
         <div className="scanner-frame">
           {/* muted+playsInline required for mobile autoplay */}
@@ -70,8 +80,12 @@ export default function Scan() {
         </div>
       )}
 
-      <form onSubmit={submitManual} className="manual-barcode">
+      <form onSubmit={submitManual} className="manual-barcode card">
+        <label htmlFor="manual-code" className="strong small">
+          {t("scan.typeLabel")}
+        </label>
         <input
+          id="manual-code"
           inputMode="numeric"
           placeholder={t("scan.typePlaceholder")}
           value={manualCode}
@@ -82,9 +96,6 @@ export default function Scan() {
         </button>
       </form>
 
-      <button className="btn ghost" onClick={() => navigate(-1)}>
-        {t("common.back")}
-      </button>
     </div>
   );
 }
