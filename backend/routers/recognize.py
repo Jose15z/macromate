@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 
 from auth import get_current_user
+import ratelimit
 from recognition import get_provider
 
 router = APIRouter(prefix="/api", tags=["recognition"])
@@ -14,6 +15,7 @@ async def recognize_photo(
     image: UploadFile = File(...),
     user: dict = Depends(get_current_user),
 ):
+    ratelimit.hit(f"recognize:{user['id']}", limit=30, window=3600)
     media_type = image.content_type or ""
     if media_type not in ALLOWED_TYPES:
         raise HTTPException(

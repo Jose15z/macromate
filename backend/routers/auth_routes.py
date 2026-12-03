@@ -3,9 +3,10 @@ import os
 import secrets
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 
 import emailer
+import ratelimit
 from auth import (
     create_token,
     get_bearer_token,
@@ -55,7 +56,8 @@ def _auth_response(conn, user_id: int, email: str) -> dict:
 
 
 @router.post("/auth/register", status_code=201)
-def register(payload: RegisterRequest):
+def register(payload: RegisterRequest, request: Request):
+    ratelimit.hit(f"register:{ratelimit.client_ip(request)}", limit=5, window=3600)
     email = payload.email.lower()
     conn = get_conn()
     try:
@@ -82,7 +84,12 @@ def register(payload: RegisterRequest):
 
 
 @router.post("/auth/login")
-def login(payload: LoginRequest):
+def login(payload: LoginRequest, request: Request):
+    email = payload.email.lower()
+    ip = ratelimit.client_ip(request)
+    ratelimit.hit(f"login:{ip}", limit=30, window=900)
+    ratelimit.hit(f"login:{ip}:{email}", limit=10, window=900)
+    ratelimit.hit(f"login-acct:{email}", limit=50, window=900)
     conn = get_conn()
     try:
         user = conn.execute(
@@ -111,7 +118,9 @@ def logout(token: str = Depends(get_bearer_token)):
 
 
 @router.post("/auth/forgot")
-def forgot_password(payload: ForgotPasswordRequest):
+def forgot_password(payload: ForgotPasswordRequest, request: Request):
+    ratelimit.hit(f"forgot:{ratelimit.client_ip(request)}", limit=10, window=3600)
+    ratelimit.hit(f"forgot-acct:{payload.email.lower()}", limit=3, window=3600)
     if not emailer.is_configured():
         raise HTTPException(
             status_code=503,
@@ -151,7 +160,8 @@ def forgot_password(payload: ForgotPasswordRequest):
 
 
 @router.post("/auth/reset")
-def reset_password(payload: ResetPasswordRequest):
+def reset_password(payload: ResetPasswordRequest, request: Request):
+    ratelimit.hit(f"reset:{ratelimit.client_ip(request)}", limit=10, window=900)
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
     conn = get_conn()
     try:
@@ -181,6 +191,7 @@ def change_password(
     user: dict = Depends(get_current_user),
     token: str = Depends(get_bearer_token),
 ):
+    ratelimit.hit(f"chpw:{user['id']}", limit=10, window=900)
     conn = get_conn()
     try:
         row = conn.execute(
@@ -208,6 +219,7 @@ def change_password(
 def delete_account(
     payload: DeleteAccountRequest, user: dict = Depends(get_current_user)
 ):
+    ratelimit.hit(f"delete:{user['id']}", limit=10, window=900)
     conn = get_conn()
     try:
         row = conn.execute(

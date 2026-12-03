@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
+import ratelimit
 from auth import get_current_user
 from db import get_conn
 from recognition import gemini_structured
@@ -55,6 +56,7 @@ MEAL_NAMES = {
 
 @router.post("/suggest")
 def suggest(payload: SuggestRequest, user: dict = Depends(get_current_user)):
+    ratelimit.hit(f"suggest:{user['id']}", limit=30, window=3600)
     conn = get_conn()
     try:
         profile = conn.execute(
