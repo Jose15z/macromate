@@ -1,141 +1,124 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import * as api from "../api";
-import FoodListItem from "../components/FoodListItem";
 import Icon from "../components/Icon";
 import Loading from "../components/Loading";
+import PortionSheet from "../components/PortionSheet";
+import { EmptyState, ErrorBox, MacroInline, PageHeader, Segmented } from "../components/ui/Basics";
+import { useConfirm, useToast } from "../components/ui/Feedback";
+import Modal from "../components/ui/Modal";
+import { guessMealByHour, useDay } from "../hooks";
 import { useT } from "../i18n";
-import { MEAL_TYPES, logTarget } from "../utils";
+import { formatDate, MEAL_TYPES, todayISO } from "../utils";
 
-const TABS = ["recent", "saved", "frequent", "scanned", "recipes"];
+const TABS = ["recent", "frequent", "saved", "scanned", "recipes"];
 
-function QuantityDialog({ food, onConfirm, onCancel }) {
-  const { t } = useT();
-  const [grams, setGrams] = useState(Math.round(food.serving_size_g || 100));
-  const [busy, setBusy] = useState(false);
-  const scale = (Number(grams) || 0) / 100;
-
-  async function confirm() {
-    if (!Number(grams) || Number(grams) <= 0) return;
-    setBusy(true);
-    try {
-      await onConfirm(food, Number(grams));
-    } finally {
-      setBusy(false);
-    }
-  }
-
+function FoodRow({ food, onSelect, onDelete, deleteLabel }) {
   return (
-    <div className="overlay" onClick={onCancel}>
-      <div className="dialog card" onClick={(e) => e.stopPropagation()}>
-        <h3>{food.name}</h3>
-        {food.brand && <p className="muted small">{food.brand}</p>}
-        <label>
-          {t("qty.amount")}
-          <input
-            type="number"
-            min="1"
-            value={grams}
-            autoFocus
-            onChange={(e) => setGrams(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && confirm()}
-          />
-        </label>
-        {food.serving_size_g && (
-          <div className="chip-row">
-            {[0.5, 1, 2].map((mult) => (
-              <button
-                key={mult}
-                className="chip"
-                onClick={() => setGrams(Math.round(food.serving_size_g * mult))}
-              >
-                {mult} × {t("qty.serving")} ({Math.round(food.serving_size_g * mult)} g)
-              </button>
-            ))}
-          </div>
+    <li className="food-row">
+      <button type="button" className="list-item" onClick={() => onSelect(food)}>
+        {food.image_url ? (
+          <img src={food.image_url} alt="" className="food-thumb" loading="lazy" />
+        ) : (
+          <span className="food-thumb placeholder" aria-hidden="true">
+            <Icon name="utensils" size={16} />
+          </span>
         )}
-        <div className="macro-preview">
-          <span>{Math.round(food.kcal_100g * scale)} kcal</span>
-          <span>P {(food.protein_100g * scale).toFixed(1)} g</span>
-          <span>C {(food.carbs_100g * scale).toFixed(1)} g</span>
-          <span>F {(food.fat_100g * scale).toFixed(1)} g</span>
-        </div>
-        <div className="dialog-actions">
-          <button className="btn ghost" onClick={onCancel} disabled={busy}>
-            {t("common.cancel")}
-          </button>
-          <button className="btn primary" onClick={confirm} disabled={busy}>
-            {busy ? t("qty.adding") : t("qty.addToDiary")}
-          </button>
-        </div>
-      </div>
-    </div>
+        <span className="list-item-main">
+          <span className="list-item-title">{food.name}</span>
+          <span className="list-item-sub">
+            {food.brand ? `${food.brand} · ` : ""}
+            <MacroInline protein={food.protein_100g} carbs={food.carbs_100g} fat={food.fat_100g} />
+          </span>
+        </span>
+        <span className="list-item-side">
+          <strong>{Math.round(food.kcal_100g)}</strong>
+          <span className="xs muted">kcal/100 g</span>
+        </span>
+        <span className="food-row-add" aria-hidden="true">
+          <Icon name="plus" size={18} />
+        </span>
+      </button>
+      {onDelete && (
+        <button type="button" className="icon-btn sm danger food-row-delete" onClick={() => onDelete(food)} aria-label={deleteLabel}>
+          <Icon name="trash" size={15} />
+        </button>
+      )}
+    </li>
   );
 }
 
-function RecipeLogDialog({ recipe, onConfirm, onCancel }) {
+function RecipeLogDialog({ recipe, meal, onConfirm, onCancel }) {
   const { t } = useT();
   const [factor, setFactor] = useState(1);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const f = Number(factor) || 0;
 
   async function confirm() {
     if (f <= 0) return;
     setBusy(true);
+    setError("");
     try {
       await onConfirm(recipe, f);
-    } finally {
+    } catch (err) {
+      setError(err.message);
       setBusy(false);
     }
   }
 
   return (
-    <div className="overlay" onClick={onCancel}>
-      <div className="dialog card" onClick={(e) => e.stopPropagation()}>
-        <h3>{recipe.name}</h3>
-        <p className="muted small">{t("recipes.items", { n: recipe.items.length })}</p>
-        <label>
-          {t("recipe.portions")}
-          <input
-            type="number"
-            min="0.1"
-            step="0.1"
-            value={factor}
-            autoFocus
-            onChange={(e) => setFactor(e.target.value)}
-          />
-        </label>
+    <Modal
+      title={recipe.name}
+      subtitle={t("recipes.items", { n: recipe.items.length })}
+      onClose={busy ? undefined : onCancel}
+      actions={
+        <button type="button" className="btn primary lg block" onClick={confirm} disabled={busy || f <= 0}>
+          {busy ? t("qty.adding") : t("portion.addTo", { meal: t(`meals.${meal}`) })}
+        </button>
+      }
+    >
+      <div className="field">
+        <span>{t("recipe.portions")}</span>
         <div className="chip-row">
-          {[0.5, 1, 2].map((m) => (
-            <button key={m} className="chip" onClick={() => setFactor(m)}>
+          {[0.5, 1, 1.5, 2].map((m) => (
+            <button key={m} type="button" className={`chip${f === m ? " active" : ""}`} onClick={() => setFactor(m)}>
               {m}×
             </button>
           ))}
         </div>
-        <div className="macro-preview">
-          <span>{Math.round(recipe.totals.kcal * f)} kcal</span>
-          <span>P {(recipe.totals.protein * f).toFixed(1)} g</span>
-          <span>C {(recipe.totals.carbs * f).toFixed(1)} g</span>
-          <span>F {(recipe.totals.fat * f).toFixed(1)} g</span>
-        </div>
-        <div className="dialog-actions">
-          <button className="btn ghost" onClick={onCancel} disabled={busy}>
-            {t("common.cancel")}
-          </button>
-          <button className="btn primary" onClick={confirm} disabled={busy}>
-            {busy ? t("qty.adding") : t("recipe.logN", { n: recipe.items.length })}
-          </button>
-        </div>
+        <input type="number" min="0.1" step="0.1" value={factor} onChange={(e) => setFactor(e.target.value)} aria-label={t("recipe.portions")} />
       </div>
-    </div>
+      <div className="nutri-grid">
+        <div className="nutri-cell">
+          <span className="nutri-name">kcal</span>
+          <strong className="num">{Math.round(recipe.totals.kcal * f)}</strong>
+        </div>
+        {["protein", "carbs", "fat"].map((k) => (
+          <div key={k} className="nutri-cell">
+            <span className="nutri-name">
+              <span className={`dot c-${k}`} aria-hidden="true" />
+              {t(`dash.${k}`)}
+            </span>
+            <strong className="num">{(recipe.totals[k] * f).toFixed(1)} g</strong>
+          </div>
+        ))}
+      </div>
+      {error && <p className="error">{error}</p>}
+    </Modal>
   );
 }
 
 export default function AddFood() {
   const { t } = useT();
   const navigate = useNavigate();
+  const toast = useToast();
+  const confirmDialog = useConfirm();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { date, meal } = logTarget(searchParams);
+  const date = searchParams.get("date") || todayISO();
+  const meal = MEAL_TYPES.includes(searchParams.get("meal")) ? searchParams.get("meal") : guessMealByHour();
+  const { data: day } = useDay(date);
+  const searchRef = useRef(null);
 
   const [tab, setTab] = useState("recent");
   const [search, setSearch] = useState("");
@@ -149,11 +132,14 @@ export default function AddFood() {
   const [selected, setSelected] = useState(null);
   const [selectedRecipe, setSelectedRecipe] = useState(null);
 
-  // own library / recipes
+  const query = search.trim();
+  const searching = query.length >= 2;
+
+  // own library (tab list, or library matches while searching)
   useEffect(() => {
     let alive = true;
     setError("");
-    if (tab === "recipes") {
+    if (tab === "recipes" && !searching) {
       setRecipes(null);
       api
         .listRecipes()
@@ -164,22 +150,25 @@ export default function AddFood() {
       };
     }
     setFoods(null);
-    const timer = setTimeout(() => {
-      api
-        .listFoods(tab, search.trim())
-        .then((data) => alive && setFoods(data.foods))
-        .catch((err) => alive && setError(err.message || t("add.loadError")));
-    }, search ? 250 : 0);
+    const list = searching ? "saved" : tab;
+    const timer = setTimeout(
+      () => {
+        api
+          .listFoods(list, searching ? query : "")
+          .then((data) => alive && setFoods(data.foods))
+          .catch((err) => alive && setError(err.message || t("add.loadError")));
+      },
+      searching ? 250 : 0
+    );
     return () => {
       alive = false;
       clearTimeout(timer);
     };
-  }, [tab, search, t]);
+  }, [tab, query, searching, t]);
 
   // OpenFoodFacts text search (debounced, min 3 chars)
   useEffect(() => {
-    const q = search.trim();
-    if (tab === "recipes" || q.length < 3) {
+    if (query.length < 3) {
       setOffResults(null);
       setOffLoading(false);
       setOffError("");
@@ -190,223 +179,281 @@ export default function AddFood() {
     setOffError("");
     const timer = setTimeout(() => {
       api
-        .searchProducts(q)
-        .then((data) => {
-          if (!alive) return;
-          setOffResults(data.products);
-        })
+        .searchProducts(query)
+        .then((data) => alive && setOffResults(data.products))
         .catch((err) => {
           if (!alive) return;
           setOffResults(null);
           setOffError(err.message);
         })
         .finally(() => alive && setOffLoading(false));
-    }, 500);
+    }, 450);
     return () => {
       alive = false;
       clearTimeout(timer);
     };
-  }, [search, tab, offRetry]);
+  }, [query, offRetry]);
 
-  function setMeal(newMeal) {
-    setSearchParams({ date, meal: newMeal });
+  function setMeal(m) {
+    const next = { meal: m };
+    if (date !== todayISO()) next.date = date;
+    setSearchParams(next, { replace: true });
   }
 
-  async function handleConfirmOwn(food, grams) {
-    await api.addEntry({ date, meal_type: meal, grams, food_id: food.id });
-    navigate(`/?date=${date}`);
-  }
-
-  async function handleConfirmOff(product, grams) {
-    await api.addEntry({
-      date,
-      meal_type: meal,
-      grams,
-      food: {
-        name: product.name,
-        brand: product.brand,
-        barcode: product.barcode,
-        image_url: product.image,
-        source: "off",
-        kcal_100g: product.kcal_100g,
-        protein_100g: product.protein_100g,
-        carbs_100g: product.carbs_100g,
-        fat_100g: product.fat_100g,
-        fiber_100g: product.fiber_100g,
-        sugar_100g: product.sugar_100g,
-        sodium_100g: product.sodium_100g,
-        serving_size_g: product.serving_size_g,
-      },
+  function done(name, mealType) {
+    toast(t("toast.added", { name, meal: t(`meals.${mealType}`) }), {
+      action: { label: t("toast.addMore"), onClick: () => navigate(`/add?date=${date}&meal=${mealType}`) },
     });
-    navigate(`/?date=${date}`);
+    navigate(`/diary${date !== todayISO() ? `?date=${date}` : ""}#meal-${mealType}`);
   }
 
-  async function handleLogRecipe(recipe, factor) {
+  async function addSelected(grams, mealType) {
+    const food = selected;
+    if (food._off) {
+      await api.addEntry({
+        date,
+        meal_type: mealType,
+        grams,
+        food: {
+          name: food.name,
+          brand: food.brand,
+          barcode: food.barcode,
+          image_url: food.image,
+          source: "off",
+          kcal_100g: food.kcal_100g,
+          protein_100g: food.protein_100g,
+          carbs_100g: food.carbs_100g,
+          fat_100g: food.fat_100g,
+          fiber_100g: food.fiber_100g,
+          sugar_100g: food.sugar_100g,
+          sodium_100g: food.sodium_100g,
+          serving_size_g: food.serving_size_g,
+        },
+      });
+    } else {
+      await api.addEntry({ date, meal_type: mealType, grams, food_id: food.id });
+    }
+    done(food.name, mealType);
+  }
+
+  async function logRecipe(recipe, factor) {
     await api.logRecipe(recipe.id, date, meal, factor);
-    navigate(`/?date=${date}`);
+    done(recipe.name, meal);
   }
 
-  async function handleDeleteFood(food) {
-    if (!window.confirm(t("add.deleteFood", { name: food.name }))) return;
-    await api.deleteFood(food.id);
-    setFoods((prev) => prev.filter((f) => f.id !== food.id));
+  async function deleteFood(food) {
+    const ok = await confirmDialog({
+      title: t("confirm.removeFoodTitle"),
+      message: t("add.deleteFood", { name: food.name }),
+      confirmLabel: t("meal.remove"),
+      danger: true,
+    });
+    if (!ok) return;
+    try {
+      await api.deleteFood(food.id);
+      setFoods((prev) => prev.filter((f) => f.id !== food.id));
+      toast(t("toast.foodRemoved", { name: food.name }));
+    } catch (err) {
+      toast.error(err.message);
+    }
   }
 
-  const query = `date=${date}&meal=${meal}`;
-  const showOff = tab !== "recipes" && search.trim().length >= 3;
+  const q = `date=${date}&meal=${meal}`;
+  const remainingKcal = day ? day.goals.kcal - day.totals.kcal : null;
 
   return (
-    <div className="add-food">
-      <h2>{t("add.title")}</h2>
+    <div className="narrow add-page">
+      <PageHeader title={t("add.title")} subtitle={date === todayISO() ? t("add.subtitleToday") : t("add.subtitleDate", { date: formatDate(date) })} />
 
-      <div className="meal-select chip-row">
-        {MEAL_TYPES.map((m) => (
-          <button
-            key={m}
-            className={`chip${m === meal ? " active" : ""}`}
-            onClick={() => setMeal(m)}
-          >
-            {t(`meals.${m}`)}
-          </button>
-        ))}
+      <div className="field">
+        <span id="meal-label">{t("add.addingTo")}</span>
+        <Segmented
+          block
+          label={t("add.addingTo")}
+          value={meal}
+          onChange={setMeal}
+          options={MEAL_TYPES.map((m) => ({ value: m, label: t(`meals.${m}`) }))}
+        />
       </div>
 
-      <div className="quick-actions">
-        <button className="btn" onClick={() => navigate(`/scan?${query}`)}>
-          <Icon name="scan" />
-          {t("dash.scan")}
-        </button>
-        <button className="btn" onClick={() => navigate(`/photo?${query}`)}>
-          <Icon name="camera" />
-          {t("dash.photo")}
-        </button>
-        <button className="btn" onClick={() => navigate(`/manual?${query}`)}>
-          <Icon name="pencil" />
-          {t("dash.manual")}
-        </button>
+      <div className="search-field">
+        <Icon name="search" size={20} />
+        <input
+          ref={searchRef}
+          type="search"
+          enterKeyHint="search"
+          placeholder={t("add.searchPlaceholder")}
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          aria-label={t("add.searchPlaceholder")}
+          autoComplete="off"
+        />
       </div>
 
-      <input
-        className="search-input"
-        placeholder={t("add.search")}
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-      />
-
-      <div className="tabs">
-        {TABS.map((key) => (
-          <button
-            key={key}
-            className={`tab${tab === key ? " active" : ""}`}
-            onClick={() => setTab(key)}
-          >
-            {t(`add.${key}`)}
-          </button>
-        ))}
+      <div className="method-row">
+        <Link to={`/scan?${q}`} className="method">
+          <Icon name="scan" size={20} />
+          <span>{t("dash.scan")}</span>
+        </Link>
+        <Link to={`/photo?${q}`} className="method">
+          <Icon name="camera" size={20} />
+          <span>{t("dash.photo")}</span>
+        </Link>
+        <Link to={`/manual?${q}`} className="method">
+          <Icon name="pencil" size={20} />
+          <span>{t("add.create")}</span>
+        </Link>
       </div>
 
-      {error && <div className="error card">{error}</div>}
+      {error && <ErrorBox message={error} />}
 
-      {tab === "recipes" ? (
+      {searching ? (
         <>
-          {!recipes && !error && <Loading />}
-          {recipes && recipes.length === 0 && (
-            <div className="empty card">
-              <p className="muted small">{t("add.noRecipes")}</p>
-            </div>
-          )}
-          {recipes && recipes.length > 0 && (
-            <div className="food-list card">
-              {recipes.map((r) => (
-                <div key={r.id} className="food-item" onClick={() => setSelectedRecipe(r)}>
-                  <div className="food-item-main">
-                    <div className="food-item-name">{r.name}</div>
-                    <div className="food-item-sub num">
-                      {t("recipes.items", { n: r.items.length })} ·{" "}
-                      {Math.round(r.totals.kcal)} kcal {t("recipes.perRecipe")}
-                    </div>
-                  </div>
-                  <Icon name="chevronRight" />
-                </div>
-              ))}
-            </div>
-          )}
-          <Link to="/recipes" className="btn ghost" style={{ alignSelf: "start" }}>
-            {t("add.manageRecipes")}
-          </Link>
+          <section aria-labelledby="mine-title" className="stack-sm">
+            <h2 id="mine-title" className="list-title">{t("add.yourFoods")}</h2>
+            {!foods ? (
+              <Loading />
+            ) : foods.length === 0 ? (
+              <p className="muted small">{t("add.noOwnMatch", { q: query })}</p>
+            ) : (
+              <ul className="card flush food-results">
+                {foods.map((food) => (
+                  <FoodRow key={food.id} food={food} onSelect={setSelected} />
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section aria-labelledby="off-title" className="stack-sm">
+            <h2 id="off-title" className="list-title">
+              {t("add.offResults")}
+            </h2>
+            {query.length < 3 && <p className="muted small">{t("add.keepTyping")}</p>}
+            {offLoading && <Loading label={t("add.offSearching")} />}
+            {!offLoading && offError && (
+              <ErrorBox message={offError} onRetry={() => setOffRetry((n) => n + 1)} retryLabel={t("common.retry")} />
+            )}
+            {!offLoading && !offError && offResults && offResults.length === 0 && (
+              <EmptyState
+                icon="search"
+                title={t("add.noResultsTitle")}
+                text={t("add.offNone", { q: query })}
+                action={
+                  <Link to={`/manual?${q}`} className="btn sm">
+                    {t("add.create")}
+                  </Link>
+                }
+              />
+            )}
+            {!offLoading && offResults && offResults.length > 0 && (
+              <ul className="card flush food-results">
+                {offResults.map((p) => (
+                  <FoodRow key={p.barcode} food={{ ...p, id: p.barcode, image_url: p.image }} onSelect={() => setSelected({ ...p, _off: true })} />
+                ))}
+              </ul>
+            )}
+          </section>
         </>
       ) : (
-        <>
-          {!foods && !error && <Loading />}
-          {foods && foods.length === 0 && !showOff && (
-            <div className="empty card">
-              <p>{t("add.empty")}</p>
-              <p className="muted small">
-                {t(tab === "scanned" ? "add.emptyHintScan" : "add.emptyHintLog")}
-              </p>
-            </div>
-          )}
-          {foods && foods.length > 0 && (
-            <div className="food-list card">
+        <section className="stack-sm">
+          <div className="tabs" role="tablist" aria-label={t("add.lists")}>
+            {TABS.map((key) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={tab === key}
+                className={`tab${tab === key ? " active" : ""}`}
+                onClick={() => setTab(key)}
+              >
+                {t(`add.${key}`)}
+              </button>
+            ))}
+          </div>
+
+          {tab === "recipes" ? (
+            !recipes ? (
+              !error && <Loading />
+            ) : recipes.length === 0 ? (
+              <EmptyState
+                icon="chefHat"
+                title={t("add.noRecipesTitle")}
+                text={t("add.noRecipes")}
+                action={
+                  <Link to="/recipes" className="btn sm">
+                    {t("add.manageRecipes")}
+                  </Link>
+                }
+              />
+            ) : (
+              <>
+                <ul className="card flush food-results">
+                  {recipes.map((r) => (
+                    <li key={r.id} className="food-row">
+                      <button type="button" className="list-item" onClick={() => setSelectedRecipe(r)}>
+                        <span className="food-thumb placeholder" aria-hidden="true">
+                          <Icon name="chefHat" size={16} />
+                        </span>
+                        <span className="list-item-main">
+                          <span className="list-item-title">{r.name}</span>
+                          <span className="list-item-sub">{t("recipes.items", { n: r.items.length })}</span>
+                        </span>
+                        <span className="list-item-side">
+                          <strong>{Math.round(r.totals.kcal)}</strong>
+                          <span className="xs muted">kcal</span>
+                        </span>
+                        <span className="food-row-add" aria-hidden="true">
+                          <Icon name="plus" size={18} />
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <Link to="/recipes" className="btn ghost sm" style={{ alignSelf: "flex-start" }}>
+                  {t("add.manageRecipes")}
+                </Link>
+              </>
+            )
+          ) : !foods ? (
+            !error && <Loading />
+          ) : foods.length === 0 ? (
+            <EmptyState
+              icon={tab === "scanned" ? "scan" : "search"}
+              title={t("add.emptyTitle")}
+              text={t(tab === "scanned" ? "add.emptyHintScan" : "add.emptyHintSearch")}
+              action={
+                <button type="button" className="btn sm" onClick={() => searchRef.current?.focus()}>
+                  {t("add.startSearching")}
+                </button>
+              }
+            />
+          ) : (
+            <ul className="card flush food-results">
               {foods.map((food) => (
-                <FoodListItem
+                <FoodRow
                   key={food.id}
                   food={food}
                   onSelect={setSelected}
-                  onDelete={tab === "saved" ? handleDeleteFood : undefined}
+                  onDelete={tab === "saved" ? deleteFood : undefined}
+                  deleteLabel={t("add.removeFromLibrary", { name: food.name })}
                 />
               ))}
-            </div>
+            </ul>
           )}
-
-          {showOff && (
-            <>
-              <h3 className="section-label">{t("add.offResults")}</h3>
-              {offLoading && <Loading label={t("add.offSearching")} />}
-              {!offLoading && offError && (
-                <p className="error small">
-                  {offError}{" "}
-                  <button className="btn tiny" onClick={() => setOffRetry((n) => n + 1)}>
-                    {t("common.retry")}
-                  </button>
-                </p>
-              )}
-              {!offLoading && !offError && offResults && offResults.length === 0 && (
-                <p className="muted small">{t("add.offNone", { q: search.trim() })}</p>
-              )}
-              {!offLoading && offResults && offResults.length > 0 && (
-                <div className="food-list card">
-                  {offResults.map((p) => (
-                    <FoodListItem
-                      key={p.barcode}
-                      food={{
-                        ...p,
-                        id: p.barcode,
-                        image_url: p.image,
-                      }}
-                      onSelect={() => setSelected({ ...p, _off: true })}
-                    />
-                  ))}
-                </div>
-              )}
-            </>
-          )}
-        </>
+        </section>
       )}
 
       {selected && (
-        <QuantityDialog
+        <PortionSheet
           food={selected}
-          onConfirm={selected._off ? handleConfirmOff : handleConfirmOwn}
-          onCancel={() => setSelected(null)}
+          initialMeal={meal}
+          remainingKcal={remainingKcal}
+          onAdd={addSelected}
+          onClose={() => setSelected(null)}
         />
       )}
       {selectedRecipe && (
-        <RecipeLogDialog
-          recipe={selectedRecipe}
-          onConfirm={handleLogRecipe}
-          onCancel={() => setSelectedRecipe(null)}
-        />
+        <RecipeLogDialog recipe={selectedRecipe} meal={meal} onConfirm={logRecipe} onCancel={() => setSelectedRecipe(null)} />
       )}
     </div>
   );
