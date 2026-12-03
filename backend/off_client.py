@@ -61,6 +61,7 @@ def normalize_product(barcode: str, data: dict) -> dict:
 _SEARCH_FIELDS = "code,product_name,generic_name,brands,image_url,nutriments,serving_quantity"
 _search_cache: dict[str, tuple[float, list]] = {}
 _SEARCH_CACHE_TTL = 600  # seconds
+_SEARCH_CACHE_MAX = 500  # entries
 
 
 def _normalize_hits(products: list[dict]) -> list[dict]:
@@ -127,6 +128,10 @@ def search_products(query: str, page_size: int = 12) -> list[dict]:
             raise HTTPException(status_code=502, detail="Upstream API error")
         results = _normalize_hits(r.json().get("products", []))
 
+    if len(_search_cache) >= _SEARCH_CACHE_MAX:
+        # drop the oldest half so attacker-chosen queries can't grow it forever
+        for k in sorted(_search_cache, key=lambda k: _search_cache[k][0])[: _SEARCH_CACHE_MAX // 2]:
+            del _search_cache[k]
     _search_cache[key] = (time.time(), results)
     return results
 
