@@ -10,9 +10,11 @@ import ratelimit
 from auth import (
     create_token,
     get_bearer_token,
+    burn_password_check,
     get_current_user,
     hash_password,
     hash_token,
+    needs_rehash,
     revoke_token,
     verify_password,
 )
@@ -96,8 +98,16 @@ def login(payload: LoginRequest, request: Request):
             "SELECT id, email, password_hash FROM users WHERE email = ?",
             (payload.email.lower(),),
         ).fetchone()
-        if user is None or not verify_password(payload.password, user["password_hash"]):
+        if user is None:
+            burn_password_check(payload.password)
             raise HTTPException(status_code=401, detail="Invalid email or password")
+        if not verify_password(payload.password, user["password_hash"]):
+            raise HTTPException(status_code=401, detail="Invalid email or password")
+        if needs_rehash(user["password_hash"]):
+            conn.execute(
+                "UPDATE users SET password_hash = ? WHERE id = ?",
+                (hash_password(payload.password), user["id"]),
+            )
 
         result = _auth_response(conn, user["id"], user["email"])
         conn.commit()
