@@ -9,7 +9,11 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from db import get_conn
 
 TOKEN_TTL_DAYS = 30
-PBKDF2_ITERATIONS = 200_000
+# OWASP 2023 guidance for PBKDF2-HMAC-SHA256. Hashes made with the old
+# 200k setting ("salt$digest" format) still verify and are upgraded on login.
+PBKDF2_ITERATIONS = 600_000
+_LEGACY_ITERATIONS = 200_000
+_SCHEME = "pbkdf2_sha256"
 
 _bearer = HTTPBearer(auto_error=False)
 
@@ -22,23 +26,49 @@ def _iso(dt):
     return dt.strftime("%Y-%m-%dT%H:%M:%S")
 
 
+def _pbkdf2(password: str, salt: str, iterations: int) -> str:
+    return hashlib.pbkdf2_hmac(
+        "sha256", password.encode(), salt.encode(), iterations
+    ).hex()
+
+
 def hash_password(password: str) -> str:
     salt = secrets.token_hex(16)
-    digest = hashlib.pbkdf2_hmac(
-        "sha256", password.encode(), salt.encode(), PBKDF2_ITERATIONS
-    ).hex()
-    return f"{salt}${digest}"
+    digest = _pbkdf2(password, salt, PBKDF2_ITERATIONS)
+    return f"{_SCHEME}${PBKDF2_ITERATIONS}${salt}${digest}"
+
+
+def _parse(stored: str):
+    parts = stored.split("$")
+    if len(parts) == 4 and parts[0] == _SCHEME:
+        return int(parts[1]), parts[2], parts[3]
+    if len(parts) == 2:  # legacy format
+        return _LEGACY_ITERATIONS, parts[0], parts[1]
+    raise ValueError("unknown hash format")
 
 
 def verify_password(password: str, stored: str) -> bool:
     try:
-        salt, digest = stored.split("$", 1)
+        iterations, salt, digest = _parse(stored)
     except ValueError:
         return False
-    candidate = hashlib.pbkdf2_hmac(
-        "sha256", password.encode(), salt.encode(), PBKDF2_ITERATIONS
-    ).hex()
-    return hmac.compare_digest(candidate, digest)
+    return hmac.compare_digest(_pbkdf2(password, salt, iterations), digest)
+
+
+def needs_rehash(stored: str) -> bool:
+    try:
+        return _parse(stored)[0] < PBKDF2_ITERATIONS
+    except ValueError:
+        return True
+
+
+# Verified against when the email is unknown, so a failed login costs the
+# same time whether or not the account exists (no timing enumeration).
+_DUMMY_HASH = hash_password(secrets.token_hex(16))
+
+
+def burn_password_check(password: str):
+    verify_password(password, _DUMMY_HASH)
 
 
 def hash_token(token: str) -> str:
