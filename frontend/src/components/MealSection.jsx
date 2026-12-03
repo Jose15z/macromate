@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { useT } from "../i18n";
 import Icon from "./Icon";
+import { MacroInline } from "./ui/Basics";
+
+const MEAL_ICONS = { breakfast: "sun", lunch: "utensils", dinner: "moon", snack: "bookmark" };
 
 function EntryRow({ entry, onUpdateGrams, onDelete }) {
   const { t } = useT();
@@ -25,84 +28,86 @@ function EntryRow({ entry, onUpdateGrams, onDelete }) {
   }
 
   return (
-    <div className="entry-row">
+    <li className="entry">
       {entry.image_url ? (
-        <img src={entry.image_url} alt="" className="entry-thumb" />
+        <img src={entry.image_url} alt="" className="entry-thumb" loading="lazy" />
       ) : (
-        <div className="entry-thumb placeholder" aria-hidden="true">
-          <Icon name="utensils" size={15} />
-        </div>
+        <span className="entry-thumb placeholder" aria-hidden="true">
+          <Icon name="utensils" size={16} />
+        </span>
       )}
       <div className="entry-main">
-        <div className="entry-name">{entry.name}</div>
-        <div className="entry-sub">
-          {editing ? (
-            <span className="entry-edit">
+        <span className="entry-name">{entry.name}</span>
+        {editing ? (
+          <span className="entry-edit">
+            <span className="input-with-unit">
               <input
                 type="number"
                 min="1"
+                inputMode="decimal"
                 value={grams}
                 autoFocus
                 disabled={busy}
+                aria-label={t("meal.editAmount")}
                 onChange={(e) => setGrams(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && save()}
-              />
-              g{" "}
-              <button className="btn tiny" onClick={save} disabled={busy}>
-                {t("meal.save")}
-              </button>
-              <button
-                className="btn tiny ghost"
-                onClick={() => {
-                  setEditing(false);
-                  setGrams(entry.grams);
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") save();
+                  if (e.key === "Escape") {
+                    setEditing(false);
+                    setGrams(entry.grams);
+                  }
                 }}
-                disabled={busy}
-              >
-                {t("common.cancel")}
-              </button>
+              />
+              <span className="unit">g</span>
             </span>
-          ) : (
-            <>
-              {entry.grams} g · P {entry.protein} · C {entry.carbs} · F {entry.fat}
-            </>
-          )}
-        </div>
-      </div>
-      <div className="entry-side">
-        <div className="entry-kcal">{Math.round(entry.kcal)} kcal</div>
-        {!editing && (
-          <div className="entry-actions">
-            <button
-              className="icon-btn"
-              title={t("meal.editAmount")}
-              onClick={() => setEditing(true)}
-            >
-              <Icon name="pencil" size={14} />
+            <button type="button" className="btn sm primary" onClick={save} disabled={busy}>
+              {t("meal.save")}
             </button>
             <button
-              className="icon-btn danger"
-              title={t("meal.remove")}
-              onClick={() => onDelete(entry)}
+              type="button"
+              className="btn sm ghost"
+              onClick={() => {
+                setEditing(false);
+                setGrams(entry.grams);
+              }}
+              disabled={busy}
             >
-              <Icon name="x" size={14} />
+              {t("common.cancel")}
             </button>
-          </div>
+          </span>
+        ) : (
+          <span className="entry-sub">
+            <span className="num">{entry.grams} g</span>
+            {entry.brand && <span className="entry-brand"> · {entry.brand}</span>}
+            <MacroInline protein={entry.protein} carbs={entry.carbs} fat={entry.fat} />
+          </span>
         )}
       </div>
-    </div>
+      <div className="entry-side">
+        <span className="entry-kcal num">
+          {Math.round(entry.kcal)}
+          <span className="unit"> kcal</span>
+        </span>
+        {!editing && (
+          <span className="entry-actions">
+            <button type="button" className="icon-btn sm" aria-label={t("meal.editAmountOf", { name: entry.name })} title={t("meal.editAmount")} onClick={() => setEditing(true)}>
+              <Icon name="pencil" size={15} />
+            </button>
+            <button type="button" className="icon-btn sm danger" aria-label={t("meal.removeItem", { name: entry.name })} title={t("meal.remove")} onClick={() => onDelete(entry)}>
+              <Icon name="trash" size={15} />
+            </button>
+          </span>
+        )}
+      </div>
+    </li>
   );
 }
 
-export default function MealSection({
-  meal,
-  onAdd,
-  onUpdateGrams,
-  onDelete,
-  onCopyYesterday,
-}) {
+/* One meal of the diary: header with totals, entries, and add / copy actions. */
+export default function MealSection({ meal, onAdd, onUpdateGrams, onDelete, onCopyYesterday }) {
   const { t } = useT();
   const [copying, setCopying] = useState(false);
+  const count = meal.entries.length;
 
   async function copyYesterday() {
     setCopying(true);
@@ -114,43 +119,56 @@ export default function MealSection({
   }
 
   return (
-    <section className="meal card">
-      <div className="meal-head">
-        <h3>{t(`meals.${meal.meal_type}`)}</h3>
-        <span className="meal-kcal">
-          {meal.entries.length > 0 && `${Math.round(meal.totals.kcal)} kcal`}
+    <section className="card flush meal" aria-labelledby={`meal-${meal.meal_type}`}>
+      <header className="meal-head">
+        <span className="meal-icon" aria-hidden="true">
+          <Icon name={MEAL_ICONS[meal.meal_type]} size={18} />
         </span>
-      </div>
+        <div className="grow">
+          <h3 id={`meal-${meal.meal_type}`}>{t(`meals.${meal.meal_type}`)}</h3>
+          {count > 0 ? (
+            <MacroInline protein={meal.totals.protein} carbs={meal.totals.carbs} fat={meal.totals.fat} />
+          ) : (
+            <span className="small muted">{t("meal.nothingYet")}</span>
+          )}
+        </div>
+        {count > 0 && (
+          <span className="meal-kcal num">
+            {Math.round(meal.totals.kcal).toLocaleString()}
+            <span className="unit"> kcal</span>
+          </span>
+        )}
+        <button
+          type="button"
+          className="icon-btn outlined meal-add"
+          onClick={() => onAdd(meal.meal_type)}
+          aria-label={t("meal.addTo", { meal: t(`meals.${meal.meal_type}`) })}
+          title={t("meal.addTo", { meal: t(`meals.${meal.meal_type}`) })}
+        >
+          <Icon name="plus" />
+        </button>
+      </header>
 
-      {meal.entries.length === 0 ? (
-        <p className="muted small">{t("meal.noFoods")}</p>
-      ) : (
-        meal.entries.map((entry) => (
-          <EntryRow
-            key={entry.id}
-            entry={entry}
-            onUpdateGrams={onUpdateGrams}
-            onDelete={onDelete}
-          />
-        ))
+      {count > 0 && (
+        <ul className="entries">
+          {meal.entries.map((entry) => (
+            <EntryRow key={entry.id} entry={entry} onUpdateGrams={onUpdateGrams} onDelete={onDelete} />
+          ))}
+        </ul>
       )}
 
-      <div className="meal-actions">
-        <button className="btn ghost add-food-btn" onClick={() => onAdd(meal.meal_type)}>
-          <Icon name="plus" size={14} />
+      <footer className="meal-foot">
+        <button type="button" className="btn ghost sm" onClick={() => onAdd(meal.meal_type)}>
+          <Icon name="plus" size={15} />
           {t("meal.addFood")}
         </button>
-        {meal.entries.length === 0 && onCopyYesterday && (
-          <button
-            className="btn ghost add-food-btn"
-            onClick={copyYesterday}
-            disabled={copying}
-          >
-            <Icon name="copy" size={14} />
-            {t("meal.copyYesterday")}
+        {count === 0 && onCopyYesterday && (
+          <button type="button" className="btn ghost sm" onClick={copyYesterday} disabled={copying}>
+            <Icon name="copy" size={15} />
+            {copying ? t("common.loading") : t("meal.copyYesterday")}
           </button>
         )}
-      </div>
+      </footer>
     </section>
   );
 }
