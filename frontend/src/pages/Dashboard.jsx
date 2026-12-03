@@ -123,47 +123,36 @@ export default function Dashboard() {
 
   return (
     <div className="dashboard">
-      <div className="date-nav">
-        <button
-          className="icon-btn"
-          onClick={() => goTo(shiftDate(date, -1))}
-          title={t("dash.prevDay")}
-        >
-          <Icon name="chevronLeft" />
-        </button>
-        <div className="date-nav-center">
-          <span className="date-label">{formatDate(date)}</span>
-          <input
-            type="date"
-            value={date}
-            max={todayISO()}
-            onChange={(e) => e.target.value && goTo(e.target.value)}
-          />
-        </div>
-        <button
-          className="icon-btn"
-          onClick={() => goTo(shiftDate(date, 1))}
-          disabled={date >= todayISO()}
-          title={t("dash.nextDay")}
-        >
-          <Icon name="chevronRight" />
-        </button>
-      </div>
-
-      {error && (
-        <div className="error card">
-          {error}{" "}
-          <button className="btn tiny" onClick={load}>
-            {t("common.retry")}
+      <section className="today-hero">
+        <div className="date-nav">
+          <button
+            className="icon-btn"
+            onClick={() => goTo(shiftDate(date, -1))}
+            title={t("dash.prevDay")}
+          >
+            <Icon name="chevronLeft" />
+          </button>
+          <div className="date-nav-center">
+            <span className="date-label">{formatDate(date)}</span>
+            <input
+              type="date"
+              value={date}
+              max={todayISO()}
+              onChange={(e) => e.target.value && goTo(e.target.value)}
+            />
+          </div>
+          <button
+            className="icon-btn"
+            onClick={() => goTo(shiftDate(date, 1))}
+            disabled={date >= todayISO()}
+            title={t("dash.nextDay")}
+          >
+            <Icon name="chevronRight" />
           </button>
         </div>
-      )}
 
-      {!day && !error && <Loading label={t("dash.loading")} />}
-
-      {day && (
-        <>
-          <section className="card progress-card">
+        {day && (
+          <div className="progress-card">
             <h2 className="progress-title">
               {profile?.display_name
                 ? t("dash.usersDay", { name: profile.display_name })
@@ -195,8 +184,23 @@ export default function Dashboard() {
                 />
               </div>
             </div>
-          </section>
+          </div>
+        )}
+      </section>
 
+      {error && (
+        <div className="error card">
+          {error}{" "}
+          <button className="btn tiny" onClick={load}>
+            {t("common.retry")}
+          </button>
+        </div>
+      )}
+
+      {!day && !error && <Loading label={t("dash.loading")} />}
+
+      {day && (
+        <>
           <div className="quick-actions">
             <button className="btn" onClick={() => navigate(`/scan?date=${date}&meal=breakfast`)}>
               <Icon name="scan" />
