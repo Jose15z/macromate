@@ -219,6 +219,18 @@ def copy_day(payload: CopyDayRequest, user: dict = Depends(get_current_user)):
         conn.close()
 
 
+_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+
+
+def _csv_safe(value):
+    """Neutralize spreadsheet formula injection (CWE-1236): text cells that
+    start with a formula trigger are prefixed with a quote so Excel/Sheets
+    show them as text instead of evaluating them."""
+    if isinstance(value, str) and value.startswith(_FORMULA_PREFIXES):
+        return "'" + value
+    return value
+
+
 @router.get("/export.csv")
 def export_csv(user: dict = Depends(get_current_user)):
     """The user's full diary as CSV."""
@@ -250,7 +262,7 @@ def export_csv(user: dict = Depends(get_current_user)):
         def scaled(v):
             return round(v * g / 100.0, 2) if v is not None else ""
         writer.writerow([
-            r["date"], r["meal_type"], r["name"], r["brand"], g,
+            r["date"], r["meal_type"], _csv_safe(r["name"]), _csv_safe(r["brand"]), g,
             scaled(r["kcal_100g"]), scaled(r["protein_100g"]),
             scaled(r["carbs_100g"]), scaled(r["fat_100g"]),
             scaled(r["fiber_100g"]), scaled(r["sugar_100g"]),
