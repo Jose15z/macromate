@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { APP_STRINGS } from "./i18n.app";
 
 const STRINGS = {
   en: {
@@ -501,6 +502,9 @@ const STRINGS = {
     "seo.f4": "Recetas, registro de peso, gráficas de progreso y exportación CSV — gratis.",
   },
 };
+
+// redesign strings override / extend the base dictionaries
+for (const lang of Object.keys(STRINGS)) Object.assign(STRINGS[lang], APP_STRINGS[lang]);
 
 const LANG_KEY = "mm_lang";
 
