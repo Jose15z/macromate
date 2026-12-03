@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import * as api from "../api";
-import AuthHero from "../components/AuthHero";
+import AuthLayout from "../components/AuthLayout";
+import Icon from "../components/Icon";
 import { useT } from "../i18n";
 
 export default function Forgot() {
@@ -26,34 +27,36 @@ export default function Forgot() {
   }
 
   return (
-    <div className="auth-page">
-      <AuthHero tagline={t("forgot.text")} />
-      <h2>{t("forgot.title")}</h2>
+    <AuthLayout
+      title={t("forgot.title")}
+      subtitle={t("forgot.text")}
+      footer={
+        <p className="muted">
+          <Link to="/login" className="link">{t("forgot.back")}</Link>
+        </p>
+      }
+    >
       {sent ? (
-        <div className="card">
-          <p className="success">{t("forgot.sent")}</p>
+        <div className="alert">
+          <Icon name="checkCircle" size={18} className="c-accent" />
+          <span>{t("forgot.sent")}</span>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="form card">
+        <form onSubmit={handleSubmit} className="form">
           <label>
             {t("auth.email")}
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
-              required
-            />
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
           </label>
-          {error && <div className="error">{error}</div>}
-          <button className="btn primary" disabled={busy}>
+          {error && (
+            <p className="error" role="alert">
+              {error}
+            </p>
+          )}
+          <button className="btn primary lg block" disabled={busy}>
             {busy ? t("forgot.sending") : t("forgot.send")}
           </button>
         </form>
       )}
-      <p className="muted">
-        <Link to="/login">{t("auth.login")}</Link>
-      </p>
-    </div>
+    </AuthLayout>
   );
 }

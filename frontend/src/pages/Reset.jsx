@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import * as api from "../api";
-import AuthHero from "../components/AuthHero";
+import AuthLayout from "../components/AuthLayout";
+import Icon from "../components/Icon";
 import { useT } from "../i18n";
 
 export default function Reset() {
@@ -32,20 +33,26 @@ export default function Reset() {
   }
 
   return (
-    <div className="auth-page">
-      <AuthHero />
-      <h2>{t("reset.title")}</h2>
-      {!token && <div className="error card">{t("reset.invalid")}</div>}
+    <AuthLayout title={t("reset.title")} subtitle={t("reset.subtitle")}>
+      {!token && (
+        <div className="alert danger" role="alert">
+          <Icon name="alert" size={18} />
+          <span>{t("reset.invalid")}</span>
+        </div>
+      )}
       {done ? (
-        <div className="card">
-          <p className="success">{t("reset.done")}</p>
-          <Link to="/login" className="btn primary" style={{ marginTop: "0.5rem" }}>
+        <div className="stack">
+          <div className="alert">
+            <Icon name="checkCircle" size={18} className="c-accent" />
+            <span>{t("reset.done")}</span>
+          </div>
+          <Link to="/login" className="btn primary lg block">
             {t("auth.login")}
           </Link>
         </div>
       ) : (
         token && (
-          <form onSubmit={handleSubmit} className="form card">
+          <form onSubmit={handleSubmit} className="form">
             <label>
               {t("reset.newPassword")}
               <input
@@ -58,13 +65,17 @@ export default function Reset() {
                 placeholder={t("auth.passwordMin")}
               />
             </label>
-            {error && <div className="error">{error}</div>}
-            <button className="btn primary" disabled={busy}>
+            {error && (
+              <p className="error" role="alert">
+                {error}
+              </p>
+            )}
+            <button className="btn primary lg block" disabled={busy}>
               {busy ? t("reset.changing") : t("reset.confirm")}
             </button>
           </form>
         )
       )}
-    </div>
+    </AuthLayout>
   );
 }
