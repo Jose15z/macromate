@@ -4,6 +4,11 @@ from pydantic import BaseModel, Field, model_validator
 
 EMAIL_PATTERN = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
 DATE_PATTERN = r"^\d{4}-\d{2}-\d{2}$"
+# EAN/UPC/GTIN style product codes. Keeping them numeric also keeps them
+# safe to interpolate into the OpenFoodFacts URL path.
+BARCODE_PATTERN = r"^\d{4,32}$"
+# Only empty or absolute http(s) URLs: no javascript:, data:, file: etc.
+IMAGE_URL_PATTERN = r"^(https?://[^\s\"'<>]+)?$"
 
 MealType = Literal["breakfast", "lunch", "dinner", "snack"]
 FoodSource = Literal["off", "manual", "ai"]
@@ -38,8 +43,8 @@ class FoodCreate(BaseModel):
 
     name: str = Field(min_length=1, max_length=200)
     brand: str = Field(default="", max_length=200)
-    barcode: Optional[str] = Field(default=None, max_length=64)
-    image_url: str = Field(default="", max_length=1000)
+    barcode: Optional[str] = Field(default=None, pattern=BARCODE_PATTERN)
+    image_url: str = Field(default="", max_length=1000, pattern=IMAGE_URL_PATTERN)
     basis: Literal["per_100g", "per_serving"] = "per_100g"
     serving_size_g: Optional[float] = Field(default=None, gt=0, le=5000)
     kcal: float = Field(ge=0, le=10000)
@@ -88,8 +93,8 @@ class InlineFood(BaseModel):
 
     name: str = Field(min_length=1, max_length=200)
     brand: str = Field(default="", max_length=200)
-    barcode: Optional[str] = Field(default=None, max_length=64)
-    image_url: str = Field(default="", max_length=1000)
+    barcode: Optional[str] = Field(default=None, pattern=BARCODE_PATTERN)
+    image_url: str = Field(default="", max_length=1000, pattern=IMAGE_URL_PATTERN)
     source: FoodSource = "manual"
     kcal_100g: float = Field(ge=0, le=10000)
     protein_100g: float = Field(ge=0, le=1000)
