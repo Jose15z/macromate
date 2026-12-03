@@ -335,6 +335,47 @@ input:hover:not(:focus) { border-color: var(--border-strong); }
 .auth-hero-name span { color: var(--text); }
 .auth-hero .muted { font-size: 0.88rem; max-width: 30ch; }
 
+/* Food photography frames the auth screens: a rounded band on phones,
+   a full-height panel on wide screens. */
+.auth-page::before {
+  content: "";
+  display: block;
+  height: 220px;
+  margin: -1rem 0 0;
+  border-radius: var(--r-xl);
+  background:
+    linear-gradient(180deg, rgba(18, 53, 42, 0) 55%, rgba(18, 53, 42, 0.28)),
+    url("/backgrounds/salad-bowl.jpg") center 42% / cover no-repeat,
+    var(--bg-subtle);
+}
+.auth-page .auth-hero { margin-top: -3.4rem; position: relative; }
+.auth-page .auth-hero .logo-mark {
+  border-radius: 14px;
+  box-shadow: 0 0 0 5px var(--bg), var(--shadow-lg);
+}
+.auth-page .auth-hero-name { font-family: var(--display); font-size: 1.7rem; font-weight: 800; letter-spacing: -0.03em; }
+.auth-page .form.card { box-shadow: var(--shadow-sm); }
+
+@media (min-width: 900px) {
+  .auth-page {
+    position: relative;
+    left: 23vw;            /* centre the column in the right-hand 54vw */
+    margin-top: 3rem;
+  }
+  .auth-page::before {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 46vw;
+    height: auto;
+    margin: 0;
+    border-radius: 0;
+    background-position: center;
+    z-index: -1;
+  }
+  .auth-page .auth-hero { margin-top: 0; }
+  .auth-page .auth-hero .logo-mark { box-shadow: var(--shadow-sm); }
+}
+
 /* ---------- dashboard ---------- */
 
 .dashboard { display: flex; flex-direction: column; gap: 1.1rem; }
@@ -847,11 +888,8 @@ input:hover:not(:focus) { border-color: var(--border-strong); }
   text-align: left;
 }
 .login-features h2 {
-  font-size: 0.78rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted);
+  font-size: 1.05rem;
+  color: var(--text);
   margin-bottom: 0.6rem;
 }
 .login-features ul {
