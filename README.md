@@ -59,6 +59,16 @@ python -m venv .venv
 .venv/bin/uvicorn main:app --reload --port 8000
 ```
 
+**Backend tests** (offline — Gemini/Claude are stubbed, a temp SQLite DB is used):
+
+```bash
+cd backend
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m pytest tests -v
+```
+
+Set `LIVE_GEMINI_API_KEY` to also run a live photo-recognition check against the real Gemini API.
+
 **Frontend** (port 5173):
 
 ```bash
