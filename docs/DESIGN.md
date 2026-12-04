@@ -153,3 +153,22 @@ control, chips, cards, page header, progress ring, macro bar, stat, info tip,
 modal (bottom sheet on mobile), confirm dialog, toast, empty state, skeleton,
 bar/line/donut charts. All live in `frontend/src/components/ui/` and
 `frontend/src/styles/components.css`.
+
+## 7. Interaction rules
+
+- **Undo over confirm.** Actions that are easy to reverse (removing a
+  logged food) happen at once and offer Undo in a toast for 6 seconds.
+  Confirmation dialogs are only for what cannot be undone: deleting the
+  account, a library food or a recipe.
+- **Optimistic updates.** A removed row leaves immediately and totals
+  update before the server answers; a failure restores the server state
+  and shows an error toast.
+- **Show where things land.** After logging food the diary opens at that
+  meal and the new entries glow briefly.
+- **Theme changes cross-fade** (240 ms, View Transitions) instead of
+  jumping between white and black.
+- **System settings are respected:** reduced motion (no movement, fades
+  kept), increased contrast (darker secondary text and borders), reduced
+  transparency (solid bars instead of frosted ones).
+- **Onboarding finishes for good.** Completed steps stay done; once all
+  three are done the checklist says so and disappears permanently.
