@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../AuthContext";
 import CalorieOverview from "../components/CalorieOverview";
@@ -12,6 +12,24 @@ import { getLang, useT } from "../i18n";
 import { MEAL_TYPES, todayISO } from "../utils";
 
 const ONBOARD_KEY = "mm_onboarding_dismissed";
+const ONBOARD_STEPS_KEY = "mm_onboarding_steps";
+
+/* Steps stay done once completed (water is per day, so without this a
+   finished checklist would reappear every morning). */
+function readDoneSteps() {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(ONBOARD_STEPS_KEY) || "[]"));
+  } catch {
+    return new Set();
+  }
+}
+function saveDoneSteps(set) {
+  try {
+    localStorage.setItem(ONBOARD_STEPS_KEY, JSON.stringify([...set]));
+  } catch {
+    /* storage blocked */
+  }
+}
 const DEFAULT_GOALS = { kcal: 2000, protein: 150, carbs: 250, fat: 70 };
 
 function greetingKey() {
@@ -53,10 +71,21 @@ function Onboarding({ profile, hasLogged, hasWater, onDismiss }) {
       profile.carbs_goal === DEFAULT_GOALS.carbs &&
       profile.fat_goal === DEFAULT_GOALS.fat
     );
+  const [remembered] = useState(readDoneSteps);
+  const live = [Boolean(targetsSet), Boolean(hasLogged), Boolean(hasWater)];
+  const done = live.map((d, i) => d || remembered.has(i));
+
+  useEffect(() => {
+    if (live.some((d, i) => d && !remembered.has(i))) {
+      live.forEach((d, i) => d && remembered.add(i));
+      saveDoneSteps(remembered);
+    }
+  });
+
   const steps = [
-    { done: targetsSet, title: t("onboard.s1"), text: t("onboard.s1Text"), to: "/settings#targets", cta: t("onboard.s1Cta") },
-    { done: hasLogged, title: t("onboard.s2"), text: t("onboard.s2Text"), to: `/add?meal=${guessMealByHour()}`, cta: t("onboard.s2Cta") },
-    { done: hasWater, title: t("onboard.s3"), text: t("onboard.s3Text"), to: null, cta: null },
+    { done: done[0], title: t("onboard.s1"), text: t("onboard.s1Text"), to: "/settings#targets", cta: t("onboard.s1Cta") },
+    { done: done[1], title: t("onboard.s2"), text: t("onboard.s2Text"), to: `/add?meal=${guessMealByHour()}`, cta: t("onboard.s2Cta") },
+    { done: done[2], title: t("onboard.s3"), text: t("onboard.s3Text"), to: null, cta: null },
   ];
   return <OnboardingCard steps={steps} onDismiss={onDismiss} />;
 }
@@ -66,7 +95,22 @@ function OnboardingCard({ steps, onDismiss }) {
   // remember which steps were already done when the card mounted, so only a
   // step completed during this visit plays the check animation
   const [doneAtMount] = useState(() => steps.map((s) => s.done));
-  if (steps.every((s) => s.done)) return null;
+  const allDone = steps.every((s) => s.done);
+  const finishedOnLoad = doneAtMount.every(Boolean);
+
+  // finished: retire the card for good. If the last step was completed just
+  // now, let "You're all set" and the final tick show for a moment first.
+  useEffect(() => {
+    if (!allDone) return;
+    if (finishedOnLoad) {
+      onDismiss();
+      return;
+    }
+    const id = setTimeout(onDismiss, 2600);
+    return () => clearTimeout(id);
+  }, [allDone, finishedOnLoad, onDismiss]);
+
+  if (allDone && finishedOnLoad) return null;
   const doneCount = steps.filter((s) => s.done).length;
 
   return (
@@ -74,7 +118,9 @@ function OnboardingCard({ steps, onDismiss }) {
       <div className="card-head">
         <div className="stack-sm">
           <h2 id="onboard-title">{t("onboard.title")}</h2>
-          <p className="muted small">{t("onboard.subtitle", { done: doneCount, total: steps.length })}</p>
+          <p className={`small ${allDone ? "c-accent strong" : "muted"}`} role="status">
+            {allDone ? t("onboard.allSet") : t("onboard.subtitle", { done: doneCount, total: steps.length })}
+          </p>
         </div>
         <button type="button" className="btn ghost sm" onClick={onDismiss}>
           {t("onboard.dismiss")}
@@ -159,14 +205,14 @@ export default function Dashboard() {
   const name = profile?.display_name?.trim();
   const meal = guessMealByHour();
 
-  function dismissOnboarding() {
+  const dismissOnboarding = useCallback(() => {
     try {
       localStorage.setItem(ONBOARD_KEY, "1");
     } catch {
       /* storage blocked */
     }
     setOnboardDismissed(true);
-  }
+  }, []);
 
   const weekAvg = week
     ? Math.round(week.filter((d) => !d.empty).reduce((s, d) => s + d.kcal, 0) / Math.max(1, week.filter((d) => !d.empty).length))
