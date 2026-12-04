@@ -128,3 +128,37 @@ svg {
   .tab-item:active .icon,
   .list-item:active { transform: none !important; }
 }
+
+/* Touch: our own press feedback replaces the grey tap flash, and
+   manipulation removes any double-tap-zoom delay on controls. */
+button,
+a,
+[role="button"],
+input,
+select,
+label {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Size-specific tracking (Apple typography): tighter as type grows,
+   slightly open on the smallest labels for legibility. */
+.xs,
+.badge,
+.eq-label,
+.macro-row-foot,
+.stat-hint,
+.field-hint,
+.chart-label,
+.tab-item,
+.tab-add { letter-spacing: 0.01em; }
+.overview-big,
+.stat-value,
+.portion-kcal-value { font-variant-numeric: tabular-nums; }
+
+/* Theme switch cross-fade (View Transitions) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+  animation-timing-function: ease;
+}

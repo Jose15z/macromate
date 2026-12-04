@@ -130,3 +130,20 @@
   --shadow-card: none;
   --shadow-pop: 0 12px 36px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--border);
 }
+
+/* People who ask for more contrast get solid borders and darker
+   secondary text (Apple: prefers-contrast). */
+@media (prefers-contrast: more) {
+  :root {
+    --border: #b9bdc3;
+    --border-strong: #8b9098;
+    --text-2: #3d4148;
+    --text-3: #5b6068;
+  }
+  :root[data-theme="dark"] {
+    --border: #4a4d53;
+    --border-strong: #6b7078;
+    --text-2: #c9ced5;
+    --text-3: #a1a6ae;
+  }
+}

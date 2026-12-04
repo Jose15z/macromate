@@ -327,3 +327,13 @@
   }
   .topbar .row { gap: 0; }
 }
+
+/* Reduced transparency: frosted bars become solid (Apple materials). */
+@media (prefers-reduced-transparency: reduce) {
+  .topbar,
+  .tabbar {
+    background: var(--bg-raised);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
