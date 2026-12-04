@@ -551,3 +551,20 @@
   border-radius: 50%;
   background: var(--accent);
 }
+
+@media (pointer: coarse) {
+  .date-nav-label { min-height: 44px; }
+  .entry-actions { gap: var(--s-2); }
+  .meal-foot { gap: var(--s-2); }
+  .water-actions .btn { min-height: 44px; }
+  .settings-nav-item { min-height: 44px; display: inline-flex; align-items: center; }
+}
+@media (pointer: coarse) and (max-width: 480px) {
+  /* bigger targets leave less room: let food names wrap to two lines */
+  .entry-name {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+}

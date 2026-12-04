@@ -817,3 +817,20 @@ label.checkbox {
   flex-shrink: 0;
   text-transform: uppercase;
 }
+
+/* ---------- touch targets (taste-skill: 44px on touch, 8px apart) ---------- */
+
+@media (pointer: coarse) {
+  .icon-btn,
+  .icon-btn.sm { width: 44px; height: 44px; }
+  .btn,
+  .btn.sm,
+  .btn.tiny { min-height: 44px; }
+  .chip { min-height: 44px; }
+  .segmented > button { min-height: 40px; }
+  .tab { min-height: 44px; }
+  .toast-action { min-height: 44px; }
+  /* the visible "i" stays small; its hit area grows to 44px */
+  .infotip-btn { position: relative; }
+  .infotip-btn::after { content: ""; position: absolute; inset: -11px; }
+}
