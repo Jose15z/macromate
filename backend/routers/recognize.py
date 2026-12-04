@@ -6,8 +6,11 @@ from recognition import get_provider
 
 router = APIRouter(prefix="/api", tags=["recognition"])
 
-ALLOWED_TYPES = {"image/jpeg", "image/png", "image/gif", "image/webp"}
 MAX_IMAGE_BYTES = 10 * 1024 * 1024  # 10 MB
+
+# ISO-BMFF brands used by HEIC/HEIF stills (iPhone camera originals)
+_HEIC_BRANDS = {b"heic", b"heix", b"hevc", b"hevx", b"heim", b"heis"}
+_HEIF_BRANDS = {b"mif1", b"msf1"}
 
 
 def _sniff_image_type(data: bytes) -> str | None:
@@ -20,6 +23,12 @@ def _sniff_image_type(data: bytes) -> str | None:
         return "image/gif"
     if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
         return "image/webp"
+    if data[4:8] == b"ftyp":
+        brand = data[8:12]
+        if brand in _HEIC_BRANDS:
+            return "image/heic"
+        if brand in _HEIF_BRANDS:
+            return "image/heif"
     return None
 
 
@@ -29,12 +38,6 @@ async def recognize_photo(
     user: dict = Depends(get_current_user),
 ):
     ratelimit.hit(f"recognize:{user['id']}", limit=30, window=3600)
-    media_type = image.content_type or ""
-    if media_type not in ALLOWED_TYPES:
-        raise HTTPException(
-            status_code=415,
-            detail="Unsupported image type. Use JPEG, PNG, GIF or WebP.",
-        )
 
     # read at most one byte past the limit instead of buffering any size
     data = await image.read(MAX_IMAGE_BYTES + 1)
@@ -42,11 +45,22 @@ async def recognize_photo(
         raise HTTPException(status_code=413, detail="Image larger than 10 MB")
     if not data:
         raise HTTPException(status_code=400, detail="Empty image upload")
-    sniffed = _sniff_image_type(data)
-    if sniffed is None:
-        raise HTTPException(status_code=415, detail="File is not a valid image")
-    media_type = sniffed  # trust the bytes, not the client-declared type
+
+    # Trust the bytes, not the client-declared type: browsers label the same
+    # JPEG as image/jpeg, image/jpg, application/octet-stream or nothing at all.
+    media_type = _sniff_image_type(data)
+    if media_type is None:
+        raise HTTPException(
+            status_code=415,
+            detail="File is not a supported image. Use JPEG, PNG, GIF or WebP.",
+        )
 
     provider = get_provider()
+    if media_type not in provider.media_types:
+        raise HTTPException(
+            status_code=415,
+            detail="This photo format isn't supported. Use JPEG, PNG, GIF or WebP.",
+        )
+
     result = provider.recognize(data, media_type)
     return result.model_dump()

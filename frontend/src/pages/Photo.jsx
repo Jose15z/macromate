@@ -20,10 +20,13 @@ function itemMacros(item) {
 
 const MAX_DIMENSION = 1600;
 const RESIZE_THRESHOLD_BYTES = 2 * 1024 * 1024;
+// Formats every recognition provider accepts as-is
+const PASSTHROUGH_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 /** Downscale large photos client-side (phone cameras easily exceed the
- * upload limit) and normalize them to JPEG. Falls back to the original
- * file if the image can't be decoded. */
+ * upload limit) and normalize them to JPEG. Anything not already JPEG,
+ * PNG or WebP (HEIC, GIF, unlabeled files) is re-encoded when the browser
+ * can decode it. Falls back to the original file if it can't. */
 async function prepareImage(file) {
   const url = URL.createObjectURL(file);
   try {
@@ -34,7 +37,11 @@ async function prepareImage(file) {
       i.src = url;
     });
     const largest = Math.max(img.naturalWidth, img.naturalHeight);
-    if (largest <= MAX_DIMENSION && file.size <= RESIZE_THRESHOLD_BYTES) {
+    if (
+      PASSTHROUGH_TYPES.has(file.type) &&
+      largest <= MAX_DIMENSION &&
+      file.size <= RESIZE_THRESHOLD_BYTES
+    ) {
       return file;
     }
     const scale = Math.min(1, MAX_DIMENSION / largest);

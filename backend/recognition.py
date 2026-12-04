@@ -11,7 +11,9 @@ The active provider is chosen at request time:
 """
 
 import base64
+import json
 import logging
+import math
 import os
 import re
 
@@ -37,6 +39,82 @@ class RecognitionOutput(BaseModel):
     )
 
 
+def _num(value) -> float | None:
+    """Coerce a model-provided number ("150", "150 g", 150.0) to a finite float."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        out = float(value)
+    elif isinstance(value, str):
+        m = re.search(r"-?\d+(?:[.,]\d+)?", value)
+        if not m:
+            return None
+        out = float(m.group(0).replace(",", "."))
+    else:
+        return None
+    return out if math.isfinite(out) else None
+
+
+def clean_foods(raw_items) -> list[DetectedFood]:
+    """Turn whatever the model returned into usable DetectedFood rows.
+
+    Vision models occasionally omit a field, send numbers as strings, give
+    confidence as a percentage or produce a nonsense row. One bad row must
+    not throw away the whole photo, so each item is repaired or skipped on
+    its own.
+    """
+    foods: list[DetectedFood] = []
+    if not isinstance(raw_items, list):
+        return foods
+    for item in raw_items:
+        if isinstance(item, BaseModel):
+            item = item.model_dump()
+        if not isinstance(item, dict):
+            continue
+        name = str(item.get("name") or "").strip()
+        if not name:
+            continue
+        grams = _num(item.get("estimated_grams"))
+        kcal = _num(item.get("kcal_100g"))
+        if kcal is None:
+            continue  # no calorie estimate makes the row useless
+        conf = _num(item.get("confidence"))
+        if conf is None:
+            conf = 0.5
+        elif conf > 1:
+            conf = conf / 100  # "85" meant 85 %
+        foods.append(
+            DetectedFood(
+                name=name[:120],
+                estimated_grams=grams if grams and grams > 0 else 100.0,
+                kcal_100g=max(0.0, kcal),
+                protein_100g=max(0.0, _num(item.get("protein_100g")) or 0.0),
+                carbs_100g=max(0.0, _num(item.get("carbs_100g")) or 0.0),
+                fat_100g=max(0.0, _num(item.get("fat_100g")) or 0.0),
+                confidence=min(1.0, max(0.0, conf)),
+            )
+        )
+    return foods
+
+
+def parse_foods_json(text: str) -> list[DetectedFood] | None:
+    """Parse a model's JSON answer; None if it isn't JSON at all."""
+    text = (text or "").strip()
+    # tolerate a ```json fence even though JSON mode shouldn't emit one
+    fence = re.match(r"^```(?:json)?\s*(.*?)\s*```$", text, re.DOTALL)
+    if fence:
+        text = fence.group(1)
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return None
+    if isinstance(data, dict):
+        data = data.get("foods", [])
+    if not isinstance(data, list):
+        return None
+    return clean_foods(data)
+
+
 class RecognitionResult(BaseModel):
     available: bool
     provider: str
@@ -54,6 +132,7 @@ PROMPT = (
 
 class DisabledProvider:
     name = "disabled"
+    media_types = {"image/jpeg", "image/png", "image/gif", "image/webp"}
 
     def recognize(self, image_bytes: bytes, media_type: str) -> RecognitionResult:
         return RecognitionResult(
@@ -69,8 +148,10 @@ class DisabledProvider:
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 GEMINI_LIST_URL = "https://generativelanguage.googleapis.com/v1beta/models"
 
-# Used only if asking Google for its model list fails (name current as of late 2026)
-GEMINI_FALLBACK_MODEL = "gemini-3.8-flash"
+# Used only if asking Google for its model list fails. Google keeps the
+# "-latest" alias pointed at its current flash model, so it survives model
+# retirements; the pinned name is a second chance if the alias is overloaded.
+GEMINI_FALLBACK_MODELS = ["gemini-flash-latest", "gemini-2.5-flash"]
 
 # How many ranked models to attempt per photo before giving up
 GEMINI_MAX_ATTEMPTS = 4
@@ -116,21 +197,65 @@ def _gemini_candidates(api_key: str) -> list[str]:
                 for m in resp.json().get("models", [])
                 if "generateContent" in m.get("supportedGenerationMethods", [])
             ]
-        except (requests.RequestException, ValueError, KeyError):
-            return [GEMINI_FALLBACK_MODEL]  # transient; don't cache
+        except (requests.RequestException, ValueError, KeyError, TypeError):
+            return list(GEMINI_FALLBACK_MODELS)  # transient; don't cache
 
         flash = [n for n in names if "flash" in n and _model_score(n)]
         others = [n for n in names if "flash" not in n and _model_score(n)]
         ranked = sorted(flash, key=_model_score, reverse=True) + sorted(
             others, key=_model_score, reverse=True
         )
-        _gemini_candidates_cache = ranked or [GEMINI_FALLBACK_MODEL]
+        _gemini_candidates_cache = ranked or list(GEMINI_FALLBACK_MODELS)
 
     candidates = list(_gemini_candidates_cache)
     if _gemini_preferred in candidates:
         candidates.remove(_gemini_preferred)
         candidates.insert(0, _gemini_preferred)
     return candidates
+
+
+def reset_gemini_state():
+    """Forget the discovered model list and preferred model (tests, key rotation)."""
+    global _gemini_candidates_cache, _gemini_preferred
+    _gemini_candidates_cache = None
+    _gemini_preferred = None
+
+
+# Statuses where a different model may well succeed: retired (404), timeout
+# (408), rate-limited / no free quota for this model (429), server trouble (5xx)
+_RETRY_OTHER_MODEL = {404, 408, 429, 500, 502, 503, 504}
+
+
+def _is_key_error(status: int, payload) -> bool:
+    """True when the API key itself is rejected, so every model would fail."""
+    if status == 401:
+        return True
+    try:
+        err = payload["error"]
+    except (TypeError, KeyError):
+        return False
+    if not isinstance(err, dict):
+        return False
+    if err.get("status") == "UNAUTHENTICATED":
+        return True
+    for detail in err.get("details") or []:
+        if isinstance(detail, dict) and str(detail.get("reason", "")).startswith("API_KEY"):
+            return True
+    msg = str(err.get("message", "")).lower()
+    return "api key" in msg and ("invalid" in msg or "expired" in msg or "not valid" in msg)
+
+
+def _extract_text(data) -> str | None:
+    """The answer text of a generateContent response, minus thought parts."""
+    try:
+        parts = data["candidates"][0]["content"]["parts"]
+    except (KeyError, IndexError, TypeError):
+        return None
+    text = "".join(
+        p.get("text", "") for p in parts if isinstance(p, dict) and not p.get("thought")
+    )
+    return text or None
+
 
 # Gemini structured-output schema (OpenAPI-style subset) mirroring RecognitionOutput
 GEMINI_SCHEMA = {
@@ -188,15 +313,20 @@ def gemini_structured(parts: list, schema: dict) -> tuple[str | None, str | None
                 headers={"x-goog-api-key": api_key},
                 timeout=60,
             )
+        except requests.Timeout:
+            last_error = f"timeout on {model}"
+            continue  # an overloaded model can hang; another may answer
         except requests.RequestException:
             return None, "network"
 
+        try:
+            payload = resp.json()
+        except ValueError:
+            payload = None
+
         if resp.status_code == 200:
-            try:
-                data = resp.json()
-                text_parts = data["candidates"][0]["content"]["parts"]
-                text = "".join(p.get("text", "") for p in text_parts)
-            except (KeyError, IndexError, ValueError):
+            text = _extract_text(payload)
+            if text is None:
                 # blocked/empty candidates — a content issue, so switching
                 # models won't help
                 return None, "content"
@@ -204,23 +334,31 @@ def gemini_structured(parts: list, schema: dict) -> tuple[str | None, str | None
             return text, None
 
         try:
-            detail = resp.json()["error"]["message"][:200]
-        except (ValueError, KeyError, TypeError):
+            detail = str(payload["error"]["message"])[:200]
+        except (TypeError, KeyError):
             detail = ""
         last_error = f"HTTP {resp.status_code} on {model}. {detail}".strip()
+        log.info("Gemini model %s failed: %s", model, last_error)
 
-        if resp.status_code in (404, 429, 503):
-            # retired, rate-limited, or overloaded — another model may work
-            if _gemini_preferred == model:
-                _gemini_preferred = None
+        if _gemini_preferred == model:
+            _gemini_preferred = None
+        if _is_key_error(resp.status_code, payload):
+            break  # a bad key fails on every model alike
+        if resp.status_code in _RETRY_OTHER_MODEL or resp.status_code in (400, 403):
+            # 400/403 are often model-specific ("image input not supported",
+            # "no free-tier access to this model"): try the next one
             continue
-        break  # auth/config errors (400/401/403) affect every model alike
+        break
 
     return None, last_error
 
 
 class GeminiProvider:
     name = "gemini"
+    # Gemini reads HEIC/HEIF natively, so iPhone originals work too
+    media_types = {
+        "image/jpeg", "image/png", "image/gif", "image/webp", "image/heic", "image/heif",
+    }
 
     def recognize(self, image_bytes: bytes, media_type: str) -> RecognitionResult:
         parts = [
@@ -255,20 +393,21 @@ class GeminiProvider:
                 message="Recognition is temporarily unavailable — try again in a minute.",
             )
 
-        try:
-            output = RecognitionOutput.model_validate_json(text)
-        except ValueError:
+        foods = parse_foods_json(text)
+        if foods is None:
+            log.warning("Gemini returned non-JSON output: %r", text[:200])
             return RecognitionResult(
                 available=True,
                 provider=self.name,
                 message="The image could not be analyzed. Try another photo or add foods manually.",
             )
 
-        return RecognitionResult(available=True, provider=self.name, foods=output.foods)
+        return RecognitionResult(available=True, provider=self.name, foods=foods)
 
 
 class ClaudeProvider:
     name = "claude"
+    media_types = {"image/jpeg", "image/png", "image/gif", "image/webp"}
 
     def recognize(self, image_bytes: bytes, media_type: str) -> RecognitionResult:
         import anthropic
@@ -316,7 +455,7 @@ class ClaudeProvider:
         return RecognitionResult(
             available=True,
             provider=self.name,
-            foods=response.parsed_output.foods,
+            foods=clean_foods(response.parsed_output.foods),
         )
 
 
