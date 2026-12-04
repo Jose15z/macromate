@@ -37,7 +37,7 @@
   padding: var(--s-4) var(--s-3);
   background: var(--bg-raised);
   border-right: 1px solid var(--border);
-  transition: width var(--t-med);
+  transition: width 220ms var(--ease-in-out);
 }
 .sidebar-brand {
   display: flex;
@@ -107,7 +107,7 @@
 .content {
   min-height: 100dvh;
   margin-left: var(--sidebar-w);
-  transition: margin-left var(--t-med);
+  transition: margin-left 220ms var(--ease-in-out);
 }
 .shell.is-collapsed .content { margin-left: var(--sidebar-w-collapsed); }
 .content-inner {
@@ -251,9 +251,12 @@
     background: var(--solid);
     color: var(--on-solid);
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22), 0 0 0 4px var(--bg);
-    transition: transform var(--t-fast);
+    transition: transform var(--t-press);
   }
   .tab-add:active .tab-add-circle { transform: scale(0.94); }
+  .tab-item { transition: color var(--t-fast); }
+  .tab-item .icon { transition: transform var(--t-press); }
+  .tab-item:active .icon { transform: scale(0.9); }
 }
 
 /* ---------- unauthenticated layout ---------- */

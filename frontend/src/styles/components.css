@@ -56,11 +56,11 @@
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
-  transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast),
-    transform var(--t-fast);
+  transition: background-color var(--t-fast), border-color var(--t-fast), color var(--t-fast),
+    transform var(--t-press);
 }
 .btn:hover:not(:disabled) { background: var(--surface-2); }
-.btn:active:not(:disabled) { transform: scale(0.98); }
+.btn:active:not(:disabled) { transform: scale(var(--press)); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn .icon { flex-shrink: 0; }
 
@@ -117,9 +117,10 @@
   background: transparent;
   color: var(--text-2);
   cursor: pointer;
-  transition: background var(--t-fast), color var(--t-fast);
+  transition: background-color var(--t-fast), color var(--t-fast), transform var(--t-press);
 }
 .icon-btn:hover:not(:disabled) { background: var(--surface-2); color: var(--text); }
+.icon-btn:active:not(:disabled) { transform: scale(0.94); }
 .icon-btn.outlined { border-color: var(--border-strong); background: var(--surface); }
 .icon-btn.danger:hover:not(:disabled) { background: var(--danger-soft); color: var(--danger); }
 .icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
@@ -257,9 +258,11 @@ label.checkbox {
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
-  transition: background var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+  transition: background-color var(--t-fast), color var(--t-fast), border-color var(--t-fast),
+    transform var(--t-press);
 }
 .chip:hover { color: var(--text); border-color: var(--text-3); }
+.chip:active { transform: scale(var(--press)); }
 .chip.active {
   background: var(--solid);
   border-color: var(--solid);
@@ -293,9 +296,11 @@ label.checkbox {
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  transition: background var(--t-fast), color var(--t-fast), box-shadow var(--t-fast);
+  transition: background-color var(--t-fast), color var(--t-fast), box-shadow var(--t-fast),
+    transform var(--t-press);
 }
 .segmented > button:hover { color: var(--text); }
+.segmented > button:active { transform: scale(var(--press)); }
 .segmented > button[aria-pressed="true"],
 .segmented > button.active {
   background: var(--surface);
@@ -491,8 +496,9 @@ label.checkbox {
   background: transparent;
   border: 0;
   cursor: pointer;
-  transition: background var(--t-fast);
+  transition: background-color var(--t-fast), transform var(--t-press);
 }
+.list-item:active:not(.static) { transform: scale(0.99); }
 .list-item + .list-item,
 .food-item + .food-item { border-top: 1px solid var(--border); }
 .list-item:hover,

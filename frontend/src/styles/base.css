@@ -108,13 +108,23 @@ svg {
 .c-water { color: var(--water); }
 .c-accent { color: var(--accent); }
 
+/* Reduced motion = no movement, but keep the short fades and colour
+   changes that explain what happened (Emil: "fewer and gentler, not zero").
+   Movement-specific overrides live next to each component. */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+  :root { --press: 1; }
+  html { scroll-behavior: auto; }
+  .skeleton,
+  .scan-line { animation: none; }
+  .ring-progress,
+  .meter-fill,
+  .bar-fill,
+  .sidebar,
+  .content { transition: none; }
+  .quicklog-btn:hover,
+  .method:hover,
+  .icon-btn:active,
+  .tab-add:active .tab-add-circle,
+  .tab-item:active .icon,
+  .list-item:active { transform: none !important; }
 }

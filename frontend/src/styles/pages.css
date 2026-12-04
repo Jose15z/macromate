@@ -96,9 +96,10 @@
   background: var(--surface-2);
   font-size: var(--fs-sm);
   font-weight: 600;
-  transition: background var(--t-fast);
+  transition: background-color var(--t-fast), transform var(--t-press), box-shadow var(--t-press);
 }
 .quicklog-btn:hover { background: var(--surface-3); }
+.quicklog-btn:active { transform: scale(var(--press)); }
 .quicklog-btn .icon { color: var(--text-2); }
 
 .meal-summary { list-style: none; margin: 0; padding: 0 0 var(--s-2); }
@@ -302,9 +303,18 @@
   font-size: var(--fs-sm);
   font-weight: 600;
   text-align: center;
-  transition: background var(--t-fast);
+  transition: background-color var(--t-fast), transform var(--t-press);
 }
 .method:hover { background: var(--surface-2); }
+.method:active { transform: scale(var(--press)); }
+
+/* taste-skill: a linked card lifts 2px under a real pointer (never on touch) */
+@media (hover: hover) and (pointer: fine) {
+  .quicklog-btn:hover,
+  .method:hover { transform: translateY(-2px); }
+  .quicklog-btn:hover:active,
+  .method:hover:active { transform: translateY(-2px) scale(var(--press)); }
+}
 @media (max-width: 420px) {
   .method { flex-direction: column; gap: 4px; min-height: 64px; font-size: var(--fs-xs); }
 }
@@ -362,6 +372,7 @@
 /* ---------- scan / photo / manual / recipes ---------- */
 
 .scanner-frame {
+  container-type: size;
   position: relative;
   aspect-ratio: 4 / 3;
   border-radius: var(--r-md);
@@ -386,10 +397,11 @@
   height: 2px;
   background: var(--accent);
   box-shadow: 0 0 12px var(--accent);
-  animation: scanline 2.2s ease-in-out infinite alternate;
+  top: 25%;
+  animation: scanline 2.2s var(--ease-in-out) infinite alternate;
   z-index: 1;
 }
-@keyframes scanline { from { top: 25%; } to { top: 75%; } }
+@keyframes scanline { to { transform: translateY(50cqh); } }
 .manual-barcode { display: grid; grid-template-columns: 1fr auto; gap: var(--s-2) var(--s-3); align-items: end; }
 .manual-barcode label { grid-column: 1 / -1; }
 
