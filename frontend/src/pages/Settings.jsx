@@ -4,7 +4,7 @@ import * as api from "../api";
 import { useAuth } from "../AuthContext";
 import Icon from "../components/Icon";
 import { PageHeader, Segmented } from "../components/ui/Basics";
-import { useConfirm, useToast } from "../components/ui/Feedback";
+import { useToast } from "../components/ui/Feedback";
 import InfoTip from "../components/ui/InfoTip";
 import Modal from "../components/ui/Modal";
 import ModalCancel from "../components/ui/ModalCancel";
@@ -328,7 +328,6 @@ function Account() {
   const { logout } = useAuth();
   const navigate = useNavigate();
   const toast = useToast();
-  const confirm = useConfirm();
   const [currentPw, setCurrentPw] = useState("");
   const [newPw, setNewPw] = useState("");
   const [pwBusy, setPwBusy] = useState(false);
@@ -368,8 +367,6 @@ function Account() {
   }
 
   async function signOut() {
-    const ok = await confirm({ title: t("confirm.logoutTitle"), message: t("confirm.logoutText"), confirmLabel: t("account.logout") });
-    if (!ok) return;
     await logout();
     navigate("/login");
   }

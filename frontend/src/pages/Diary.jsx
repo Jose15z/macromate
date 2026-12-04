@@ -8,20 +8,37 @@ import MealSection from "../components/MealSection";
 import SuggestDialog from "../components/SuggestDialog";
 import WaterCard from "../components/WaterCard";
 import { ErrorBox, PageHeader } from "../components/ui/Basics";
-import { useConfirm, useToast } from "../components/ui/Feedback";
+import { useToast } from "../components/ui/Feedback";
 import { useDay } from "../hooks";
 import { useT } from "../i18n";
 import { shiftDate, todayISO } from "../utils";
+
+const MACROS = ["kcal", "protein", "carbs", "fat"];
+const r1 = (n) => Math.round(n * 10) / 10;
+
+/* Day payload with one entry taken out and the totals adjusted, so the UI
+   updates before the server answers. */
+function withoutEntry(day, entry) {
+  const minus = (totals) => Object.fromEntries(MACROS.map((m) => [m, r1(totals[m] - entry[m])]));
+  return {
+    ...day,
+    totals: minus(day.totals),
+    meals: day.meals.map((m) =>
+      m.meal_type === entry.meal_type
+        ? { ...m, entries: m.entries.filter((e) => e.id !== entry.id), totals: minus(m.totals) }
+        : m
+    ),
+  };
+}
 
 export default function Diary() {
   const { t } = useT();
   const navigate = useNavigate();
   const location = useLocation();
   const toast = useToast();
-  const confirm = useConfirm();
   const [searchParams, setSearchParams] = useSearchParams();
   const date = searchParams.get("date") || todayISO();
-  const { data: day, error, reload } = useDay(date);
+  const { data: day, error, reload, setData } = useDay(date);
   const [suggesting, setSuggesting] = useState(false);
   // entries just added from the logging flow get a brief highlight (once)
   const [newIds] = useState(() => new Set(location.state?.newEntryIds || []));
@@ -50,24 +67,39 @@ export default function Diary() {
     }
   }
 
+  /* Removing a logged food is easy to reverse, so it happens at once and
+     offers Undo instead of asking first (Apple: confirm only what can't be
+     undone). The row leaves immediately and its neighbours close the gap. */
   async function handleDelete(entry) {
-    const ok = await confirm({
-      title: t("confirm.removeTitle"),
-      message: t("meal.removeConfirm", {
-        name: entry.name,
-        meal: t(`meals.${entry.meal_type}`).toLowerCase(),
-      }),
-      confirmLabel: t("meal.remove"),
-      danger: true,
-    });
-    if (!ok) return;
+    setData((d) => (d ? withoutEntry(d, entry) : d));
     try {
       await api.deleteEntry(entry.id);
-      await reload({ silent: true });
-      toast(t("toast.removed", { name: entry.name }));
     } catch (err) {
+      reload({ silent: true });
       toast.error(err.message);
+      return;
     }
+    reload({ silent: true });
+    toast(t("toast.removed", { name: entry.name }), {
+      duration: 6000,
+      action: {
+        label: t("toast.undo"),
+        onClick: async () => {
+          try {
+            await api.addEntry({
+              date: entry.date,
+              meal_type: entry.meal_type,
+              grams: entry.grams,
+              food_id: entry.food_id,
+            });
+            await reload({ silent: true });
+            toast(t("toast.restored", { name: entry.name }));
+          } catch (err) {
+            toast.error(err.message);
+          }
+        },
+      },
+    });
   }
 
   async function handleCopyYesterday(mealType) {
