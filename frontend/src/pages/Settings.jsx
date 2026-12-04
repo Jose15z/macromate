@@ -7,6 +7,7 @@ import { PageHeader, Segmented } from "../components/ui/Basics";
 import { useConfirm, useToast } from "../components/ui/Feedback";
 import InfoTip from "../components/ui/InfoTip";
 import Modal from "../components/ui/Modal";
+import ModalCancel from "../components/ui/ModalCancel";
 import { useT } from "../i18n";
 import { useTheme } from "../theme";
 
@@ -43,9 +44,7 @@ function TargetCalculator({ onApply, onClose }) {
       onClose={onClose}
       actions={
         <>
-          <button type="button" className="btn ghost" onClick={onClose}>
-            {t("common.cancel")}
-          </button>
+          <ModalCancel>{t("common.cancel")}</ModalCancel>
           <button type="button" className="btn primary" disabled={!result} onClick={() => onApply(result)}>
             {t("goals.applyCalc")}
           </button>
@@ -452,9 +451,7 @@ function Account() {
           onClose={deleteBusy ? undefined : () => setDeleting(false)}
           actions={
             <>
-              <button type="button" className="btn ghost" onClick={() => setDeleting(false)} disabled={deleteBusy}>
-                {t("common.cancel")}
-              </button>
+              <ModalCancel disabled={deleteBusy}>{t("common.cancel")}</ModalCancel>
               <button type="submit" form="delete-form" className="btn danger solid" disabled={!deletePw || deleteBusy}>
                 {deleteBusy ? t("common.loading") : t("account.deleteBtn")}
               </button>

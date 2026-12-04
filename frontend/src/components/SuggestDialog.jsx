@@ -5,6 +5,7 @@ import { useT } from "../i18n";
 import Loading from "./Loading";
 import { MacroInline } from "./ui/Basics";
 import Modal from "./ui/Modal";
+import ModalCancel from "./ui/ModalCancel";
 
 /* AI meal ideas that fit what is left of today's targets. */
 export default function SuggestDialog({ date, onClose }) {
@@ -29,9 +30,7 @@ export default function SuggestDialog({ date, onClose }) {
       subtitle={t("suggest.subtitle")}
       onClose={onClose}
       actions={
-        <button type="button" className="btn" onClick={onClose}>
-          {t("common.close")}
-        </button>
+        <ModalCancel className="btn">{t("common.close")}</ModalCancel>
       }
     >
       {error && <p className="error">{error}</p>}

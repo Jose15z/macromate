@@ -600,8 +600,10 @@ label.checkbox {
   justify-content: center;
   padding: var(--s-4);
   background: var(--overlay);
-  animation: fade-in var(--t-med);
+  animation: fade-in 200ms ease;
 }
+/* exits are faster than entrances and use ease-out (Emil) */
+.overlay[data-closing] { animation: fade-out 200ms var(--ease-out) forwards; pointer-events: none; }
 .dialog {
   position: relative;
   width: 100%;
@@ -616,8 +618,10 @@ label.checkbox {
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-pop);
-  animation: pop-in var(--t-med);
+  /* modals stay centred: transform-origin center is correct here */
+  animation: pop-in 240ms var(--ease-out);
 }
+.overlay[data-closing] .dialog { animation: pop-out 160ms var(--ease-out) forwards; }
 .dialog.card { padding: var(--s-6); }
 .dialog.wide { max-width: 560px; }
 .dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); }
@@ -640,8 +644,9 @@ label.checkbox {
     border-radius: var(--r-lg) var(--r-lg) 0 0;
     border-bottom: 0;
     padding: var(--s-5) var(--s-5) calc(var(--s-5) + env(safe-area-inset-bottom));
-    animation: sheet-up var(--t-med);
+    animation: sheet-up 420ms var(--ease-drawer);
   }
+  .overlay[data-closing] .dialog { animation: sheet-down 200ms var(--ease-out) forwards; }
   .dialog::before {
     content: "";
     align-self: center;
@@ -656,8 +661,17 @@ label.checkbox {
 }
 
 @keyframes fade-in { from { opacity: 0; } }
-@keyframes pop-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes pop-in { from { opacity: 0; transform: translateY(6px) scale(0.97); } }
+@keyframes pop-out { to { opacity: 0; transform: scale(0.97); } }
 @keyframes sheet-up { from { transform: translateY(100%); } }
+@keyframes sheet-down { to { transform: translateY(100%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog,
+  .dialog.card { animation: fade-in 160ms ease; }
+  .overlay[data-closing] .dialog { animation: fade-out 120ms ease forwards; }
+}
 
 /* ---------- toast ---------- */
 
@@ -688,7 +702,23 @@ label.checkbox {
   font-weight: 500;
   box-shadow: var(--shadow-pop);
   pointer-events: auto;
-  animation: pop-in var(--t-med);
+  /* Sonner-style: a transition (interruptible when toasts stack), 400ms ease
+     in from below; leaving is faster */
+  transition: opacity 400ms ease, transform 400ms ease;
+  @starting-style {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+.toast[data-leaving] {
+  opacity: 0;
+  transform: translateY(8px) scale(0.97);
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast { transition-property: opacity; }
+  .toast[data-leaving] { transform: none; }
 }
 .toast .toast-icon { color: var(--accent); flex-shrink: 0; }
 :root:not([data-theme="dark"]) .toast .toast-icon { color: #2bd483; }
@@ -741,8 +771,14 @@ label.checkbox {
   letter-spacing: 0;
   text-align: left;
   box-shadow: var(--shadow-pop);
-  animation: fade-in var(--t-fast);
+  /* scales from the trigger above it, not from its own centre */
+  transform-origin: top center;
+  animation: tip-in 140ms var(--ease-out);
 }
+.infotip-pop[data-instant] { animation: none; }
+@keyframes tip-in { from { opacity: 0; scale: 0.97; } }
+.infotip.align-end .infotip-pop { transform-origin: top right; }
+.infotip.align-start .infotip-pop { transform-origin: top left; }
 .infotip.align-end .infotip-pop { left: auto; right: -8px; transform: none; }
 .infotip.align-start .infotip-pop { left: -8px; transform: none; }
 

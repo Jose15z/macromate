@@ -2,6 +2,39 @@ import { createContext, useCallback, useContext, useMemo, useRef, useState } fro
 import { useT } from "../../i18n";
 import Icon from "../Icon";
 import Modal from "./Modal";
+import { prefersReducedMotion, useModalClose } from "./modalClose";
+
+const TOAST_EXIT_MS = 200;
+
+/* Confirm buttons close through the modal so the sheet animates out. */
+function ConfirmActions({ dialog, resultRef, cancelLabel, confirmLabel }) {
+  const close = useModalClose();
+  return (
+    <>
+      <button
+        type="button"
+        className="btn ghost"
+        onClick={() => {
+          resultRef.current = false;
+          close();
+        }}
+      >
+        {cancelLabel}
+      </button>
+      <button
+        type="button"
+        className={`btn ${dialog.danger ? "danger solid" : "primary"}`}
+        onClick={() => {
+          resultRef.current = true;
+          close();
+        }}
+        data-autofocus
+      >
+        {confirmLabel}
+      </button>
+    </>
+  );
+}
 
 /* App-wide feedback: toasts for completed actions and a promise-based
    confirm dialog for destructive ones.
@@ -15,9 +48,18 @@ export function FeedbackProvider({ children }) {
   const [toasts, setToasts] = useState([]);
   const [dialog, setDialog] = useState(null);
   const resolver = useRef(null);
+  const resultRef = useRef(false);
   const nextId = useRef(1);
 
-  const dismiss = useCallback((id) => setToasts((list) => list.filter((x) => x.id !== id)), []);
+  // toasts leave with a short fade/slide, then unmount
+  const dismiss = useCallback((id) => {
+    if (prefersReducedMotion()) {
+      setToasts((list) => list.filter((x) => x.id !== id));
+      return;
+    }
+    setToasts((list) => list.map((x) => (x.id === id ? { ...x, leaving: true } : x)));
+    setTimeout(() => setToasts((list) => list.filter((x) => x.id !== id)), TOAST_EXIT_MS);
+  }, []);
 
   const push = useCallback(
     (message, { kind = "success", action, duration = 4000 } = {}) => {
@@ -37,12 +79,15 @@ export function FeedbackProvider({ children }) {
     (opts) =>
       new Promise((resolve) => {
         resolver.current = resolve;
+        resultRef.current = false;
         setDialog(opts);
       }),
     []
   );
 
-  function close(result) {
+  function close() {
+    const result = resultRef.current;
+    resultRef.current = false;
     resolver.current?.(result);
     resolver.current = null;
     setDialog(null);
@@ -54,7 +99,7 @@ export function FeedbackProvider({ children }) {
 
       <div className="toast-region" role="status" aria-live="polite">
         {toasts.map((x) => (
-          <div key={x.id} className={`toast${x.kind === "error" ? " error" : ""}`}>
+          <div key={x.id} className={`toast${x.kind === "error" ? " error" : ""}`} data-leaving={x.leaving || undefined}>
             <Icon
               name={x.kind === "error" ? "alert" : "checkCircle"}
               size={18}
@@ -80,21 +125,14 @@ export function FeedbackProvider({ children }) {
       {dialog && (
         <Modal
           title={dialog.title}
-          onClose={() => close(false)}
+          onClose={close}
           actions={
-            <>
-              <button type="button" className="btn ghost" onClick={() => close(false)}>
-                {dialog.cancelLabel || t("common.cancel")}
-              </button>
-              <button
-                type="button"
-                className={`btn ${dialog.danger ? "danger solid" : "primary"}`}
-                onClick={() => close(true)}
-                data-autofocus
-              >
-                {dialog.confirmLabel || t("common.confirm")}
-              </button>
-            </>
+            <ConfirmActions
+              dialog={dialog}
+              resultRef={resultRef}
+              cancelLabel={dialog.cancelLabel || t("common.cancel")}
+              confirmLabel={dialog.confirmLabel || t("common.confirm")}
+            />
           }
         >
           {dialog.message && <p className="muted">{dialog.message}</p>}
