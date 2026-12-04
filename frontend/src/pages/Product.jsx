@@ -90,7 +90,7 @@ export default function Product() {
     setSaving(true);
     setAddError("");
     try {
-      await api.addEntry({
+      const entry = await api.addEntry({
         date,
         meal_type: meal,
         grams: g,
@@ -113,7 +113,9 @@ export default function Product() {
       toast(t("toast.added", { name: product.name, meal: t(`meals.${meal}`) }), {
         action: { label: t("toast.scanAnother"), onClick: () => navigate(`/scan?date=${date}&meal=${meal}`) },
       });
-      navigate(`/diary${date !== todayISO() ? `?date=${date}` : ""}#meal-${meal}`);
+      navigate(`/diary${date !== todayISO() ? `?date=${date}` : ""}#meal-${meal}`, {
+        state: { newEntryIds: [entry.id] },
+      });
     } catch (err) {
       setAddError(err.message || t("product.failed"));
       setSaving(false);

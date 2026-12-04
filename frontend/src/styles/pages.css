@@ -175,6 +175,8 @@
 /* ---------- water ---------- */
 
 .water-card .card-head { margin-bottom: var(--s-3); }
+.water-card .card-head > span { white-space: nowrap; }
+.water-card .card-head h2 { min-width: 0; }
 .glasses { display: flex; gap: 4px; }
 .glass {
   flex: 1;
@@ -567,4 +569,23 @@
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
   }
+}
+
+/* ---------- state-change moments (Emil: rare + meaningful = allowed) ---------- */
+
+/* the food you just logged glows briefly where it landed */
+.entry.is-new { animation: entry-new 1800ms var(--ease-out); }
+@keyframes entry-new {
+  0%, 35% { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+  100% { background: transparent; box-shadow: inset 3px 0 0 transparent; }
+}
+
+/* an onboarding step completed during this visit checks itself off */
+.onboard-step.just-done .onboard-check { animation: check-pop 360ms var(--ease-out); }
+.onboard-step.just-done .onboard-check .icon { animation: check-draw 320ms 80ms var(--ease-out) both; }
+@keyframes check-pop { from { transform: scale(0.8); opacity: 0.4; } }
+@keyframes check-draw { from { clip-path: inset(0 100% 0 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .onboard-step.just-done .onboard-check,
+  .onboard-step.just-done .onboard-check .icon { animation: none; }
 }

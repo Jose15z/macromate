@@ -200,17 +200,20 @@ export default function AddFood() {
     setSearchParams(next, { replace: true });
   }
 
-  function done(name, mealType) {
+  function done(name, mealType, newEntryIds = []) {
     toast(t("toast.added", { name, meal: t(`meals.${mealType}`) }), {
       action: { label: t("toast.addMore"), onClick: () => navigate(`/add?date=${date}&meal=${mealType}`) },
     });
-    navigate(`/diary${date !== todayISO() ? `?date=${date}` : ""}#meal-${mealType}`);
+    navigate(`/diary${date !== todayISO() ? `?date=${date}` : ""}#meal-${mealType}`, {
+      state: { newEntryIds },
+    });
   }
 
   async function addSelected(grams, mealType) {
     const food = selected;
+    let entry;
     if (food._off) {
-      await api.addEntry({
+      entry = await api.addEntry({
         date,
         meal_type: mealType,
         grams,
@@ -231,9 +234,9 @@ export default function AddFood() {
         },
       });
     } else {
-      await api.addEntry({ date, meal_type: mealType, grams, food_id: food.id });
+      entry = await api.addEntry({ date, meal_type: mealType, grams, food_id: food.id });
     }
-    done(food.name, mealType);
+    done(food.name, mealType, [entry.id]);
   }
 
   async function logRecipe(recipe, factor) {

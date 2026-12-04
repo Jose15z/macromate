@@ -58,6 +58,14 @@ function Onboarding({ profile, hasLogged, hasWater, onDismiss }) {
     { done: hasLogged, title: t("onboard.s2"), text: t("onboard.s2Text"), to: `/add?meal=${guessMealByHour()}`, cta: t("onboard.s2Cta") },
     { done: hasWater, title: t("onboard.s3"), text: t("onboard.s3Text"), to: null, cta: null },
   ];
+  return <OnboardingCard steps={steps} onDismiss={onDismiss} />;
+}
+
+function OnboardingCard({ steps, onDismiss }) {
+  const { t } = useT();
+  // remember which steps were already done when the card mounted, so only a
+  // step completed during this visit plays the check animation
+  const [doneAtMount] = useState(() => steps.map((s) => s.done));
   if (steps.every((s) => s.done)) return null;
   const doneCount = steps.filter((s) => s.done).length;
 
@@ -74,7 +82,7 @@ function Onboarding({ profile, hasLogged, hasWater, onDismiss }) {
       </div>
       <ol className="onboard-steps">
         {steps.map((s, i) => (
-          <li key={i} className={`onboard-step${s.done ? " done" : ""}`}>
+          <li key={i} className={`onboard-step${s.done ? " done" : ""}${s.done && !doneAtMount[i] ? " just-done" : ""}`}>
             <span className="onboard-check" aria-hidden="true">
               {s.done ? <Icon name="check" size={16} strokeWidth={2.5} /> : i + 1}
             </span>

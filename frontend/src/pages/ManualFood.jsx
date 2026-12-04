@@ -61,14 +61,14 @@ export default function ManualFood() {
       const food = await api.createFood(payload);
       if (logNow) {
         const amount = Number(grams) || payload.serving_size_g || 100;
-        await api.addEntry({
+        const entry = await api.addEntry({
           date,
           meal_type: meal,
           grams: amount,
           food_id: food.id,
         });
         toast(t("toast.added", { name: payload.name, meal: t(`meals.${meal}`) }));
-        navigate(`/diary?date=${date}#meal-${meal}`);
+        navigate(`/diary?date=${date}#meal-${meal}`, { state: { newEntryIds: [entry.id] } });
       } else {
         toast(t("toast.foodCreated", { name: payload.name }));
         navigate(`/add?date=${date}&meal=${meal}`);

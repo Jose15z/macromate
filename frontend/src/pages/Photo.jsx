@@ -135,8 +135,9 @@ export default function Photo() {
     setSaving(true);
     setError("");
     try {
+      const newEntryIds = [];
       for (const item of included) {
-        await api.addEntry({
+        const entry = await api.addEntry({
           date,
           meal_type: meal,
           grams: Number(item.estimated_grams) || 100,
@@ -149,9 +150,10 @@ export default function Photo() {
             fat_100g: Number(item.fat_100g) || 0,
           },
         });
+        newEntryIds.push(entry.id);
       }
       toast(t("toast.photoAdded", { meal: t(`meals.${meal}`) }));
-      navigate(`/diary?date=${date}#meal-${meal}`);
+      navigate(`/diary?date=${date}#meal-${meal}`, { state: { newEntryIds } });
     } catch (err) {
       setError(err.message || t("photo.saveError"));
       setSaving(false);

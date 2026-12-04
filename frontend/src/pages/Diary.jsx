@@ -23,6 +23,8 @@ export default function Diary() {
   const date = searchParams.get("date") || todayISO();
   const { data: day, error, reload } = useDay(date);
   const [suggesting, setSuggesting] = useState(false);
+  // entries just added from the logging flow get a brief highlight (once)
+  const [newIds] = useState(() => new Set(location.state?.newEntryIds || []));
 
   // deep links like /diary#meal-lunch scroll to that meal once loaded
   useEffect(() => {
@@ -110,6 +112,7 @@ export default function Diary() {
                   onUpdateGrams={handleUpdateGrams}
                   onDelete={handleDelete}
                   onCopyYesterday={handleCopyYesterday}
+                  newIds={newIds}
                 />
               ))
             : [0, 1, 2, 3].map((i) => <div key={i} className="skeleton" style={{ height: 120 }} />)}

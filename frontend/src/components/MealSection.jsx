@@ -5,7 +5,7 @@ import { MacroInline } from "./ui/Basics";
 
 const MEAL_ICONS = { breakfast: "sun", lunch: "utensils", dinner: "moon", snack: "bookmark" };
 
-function EntryRow({ entry, onUpdateGrams, onDelete }) {
+function EntryRow({ entry, onUpdateGrams, onDelete, isNew }) {
   const { t } = useT();
   const [editing, setEditing] = useState(false);
   const [grams, setGrams] = useState(entry.grams);
@@ -28,7 +28,7 @@ function EntryRow({ entry, onUpdateGrams, onDelete }) {
   }
 
   return (
-    <li className="entry">
+    <li className={`entry${isNew ? " is-new" : ""}`}>
       {entry.image_url ? (
         <img src={entry.image_url} alt="" className="entry-thumb" loading="lazy" />
       ) : (
@@ -104,7 +104,7 @@ function EntryRow({ entry, onUpdateGrams, onDelete }) {
 }
 
 /* One meal of the diary: header with totals, entries, and add / copy actions. */
-export default function MealSection({ meal, onAdd, onUpdateGrams, onDelete, onCopyYesterday }) {
+export default function MealSection({ meal, onAdd, onUpdateGrams, onDelete, onCopyYesterday, newIds }) {
   const { t } = useT();
   const [copying, setCopying] = useState(false);
   const count = meal.entries.length;
@@ -152,7 +152,13 @@ export default function MealSection({ meal, onAdd, onUpdateGrams, onDelete, onCo
       {count > 0 && (
         <ul className="entries">
           {meal.entries.map((entry) => (
-            <EntryRow key={entry.id} entry={entry} onUpdateGrams={onUpdateGrams} onDelete={onDelete} />
+            <EntryRow
+              key={entry.id}
+              entry={entry}
+              onUpdateGrams={onUpdateGrams}
+              onDelete={onDelete}
+              isNew={newIds?.has(entry.id)}
+            />
           ))}
         </ul>
       )}
