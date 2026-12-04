@@ -316,3 +316,14 @@
   .auth-panel { padding: var(--s-4) var(--s-5); }
   .auth-panel-body { padding: var(--s-6) 0 var(--s-10); justify-content: flex-start; }
 }
+
+@media (pointer: coarse) {
+  .topbar .brand { min-height: 44px; }
+  .avatar-link {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+  }
+  .topbar .row { gap: 0; }
+}
