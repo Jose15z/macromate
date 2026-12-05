@@ -236,3 +236,23 @@ def test_one_bad_item_does_not_discard_the_others(gemini):
     broken = {"name": "Mystery sauce", "estimated_grams": 20}  # no nutrition at all
     gemini.responses = {None: [gemini_ok([APPLE, broken])]}
     assert [f.name for f in recognize().foods] == ["Apple"]
+
+
+def test_fallback_list_walks_every_pinned_model_when_discovery_fails(gemini):
+    """With ListModels down, each pinned fallback gets a try before giving up."""
+    gemini.list_fails = True
+    gemini.responses = {None: [gemini_error(503)], "gemini-3.5-flash-lite": [gemini_ok([APPLE])]}
+    result = recognize()
+    assert [c["model"] for c in gemini.calls] == recognition.GEMINI_FALLBACK_MODELS
+    assert result.foods[0].name == "Apple"
+
+
+def test_fallback_list_has_no_retired_models():
+    assert "gemini-2.5-flash" not in recognition.GEMINI_FALLBACK_MODELS
+    assert len(recognition.GEMINI_FALLBACK_MODELS) <= recognition.GEMINI_MAX_ATTEMPTS
+
+
+def test_flagship_without_version_number_ranks_after_flash(gemini):
+    """gemini-4-argon has no "x.y" version; it must not outrank flash models."""
+    gemini.models = ["gemini-4-argon", "gemini-3.8-flash", "gemini-3.8-live"]
+    assert recognition._gemini_candidates("test-key") == ["gemini-3.8-flash", "gemini-4-argon"]

@@ -150,8 +150,15 @@ GEMINI_LIST_URL = "https://generativelanguage.googleapis.com/v1beta/models"
 
 # Used only if asking Google for its model list fails. Google keeps the
 # "-latest" alias pointed at its current flash model, so it survives model
-# retirements; the pinned name is a second chance if the alias is overloaded.
-GEMINI_FALLBACK_MODELS = ["gemini-flash-latest", "gemini-2.5-flash"]
+# retirements; the pinned names (newest first, current as of Dec 2026) are
+# second chances if the alias is overloaded. Gemini 2.5 Flash was shut down
+# on 2026-12-01, so it is deliberately absent.
+GEMINI_FALLBACK_MODELS = [
+    "gemini-flash-latest",
+    "gemini-3.8-flash",
+    "gemini-3.7-flash",
+    "gemini-3.5-flash-lite",
+]
 
 # How many ranked models to attempt per photo before giving up
 GEMINI_MAX_ATTEMPTS = 4
