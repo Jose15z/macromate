@@ -1,10 +1,10 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import * as api from "../api";
 import Icon from "../components/Icon";
-import Loading from "../components/Loading";
-import { PageHeader } from "../components/ui/Basics";
+import { PageHeader, Segmented } from "../components/ui/Basics";
 import { useToast } from "../components/ui/Feedback";
+import Creature from "../game/art/Creature";
 import { useT } from "../i18n";
 import { MEAL_TYPES, logTarget } from "../utils";
 
@@ -61,6 +61,53 @@ async function prepareImage(file) {
   }
 }
 
+/* How sure the model says it is, in words. The number is not a measured
+   accuracy, so a percentage would promise more than we know. */
+const sureness = (c) => (c >= 0.8 ? "sure" : c >= 0.5 ? "maybe" : "unsure");
+const MACRO_FIELDS = [["kcal_100g", "kcal"], ["protein_100g", "protein"], ["carbs_100g", "carbs"], ["fat_100g", "fat"]];
+
+function DetectedFood({ item, onChange }) {
+  const { t } = useT();
+  const m = itemMacros(item);
+  const grams = Number(item.estimated_grams) || 0;
+  const kcalAt = (g) => Math.round(((Number(item.kcal_100g) || 0) * g) / 100);
+  const hasRange = !item.gramsEdited && item.grams_low > 0 && item.grams_high > item.grams_low;
+  const level = sureness(item.confidence);
+  const source = item.valuesEdited ? t("src.edited") : item.source === "usda" ? t("src.usda", { name: item.source_name }) : t("src.aiValues");
+  return (
+    <li className={`detected-item${item.included ? "" : " excluded"}`}>
+      <div className="detected-head">
+        <input type="checkbox" checked={item.included} onChange={(e) => onChange({ included: e.target.checked })} aria-label={t("photo.include", { name: item.name })} />
+        <input className="detected-name" value={item.name} maxLength={200} aria-label={t("photo.name")} onChange={(e) => onChange({ name: e.target.value })} />
+        <span className={`sure sure-${level}`}>{t(`photo.${level}`)}</span>
+      </div>
+      <div className="detected-amount">
+        <label>
+          <span className="small strong">{t("photo.portion")}</span>
+          <span className="input-with-unit"><input type="number" inputMode="decimal" min="1" max="5000" value={item.estimated_grams} onChange={(e) => onChange({ estimated_grams: e.target.value, gramsEdited: true })} /><span className="unit">g</span></span>
+        </label>
+        <div><strong className="detected-kcal num">{Math.round(m.kcal)} kcal</strong><span className="small muted num">P {m.protein.toFixed(1)} · C {m.carbs.toFixed(1)} · F {m.fat.toFixed(1)}</span></div>
+      </div>
+      {hasRange && (
+        <div className="range">
+          <span className="range-bar" aria-hidden="true"><i style={{ left: `${Math.max(0, Math.min(100, ((grams - item.grams_low) / (item.grams_high - item.grams_low)) * 100))}%` }} /></span>
+          <span className="small muted">{t("photo.range", { a: Math.round(item.grams_low), b: Math.round(item.grams_high) })} · {t("photo.kcalRange", { a: kcalAt(item.grams_low), b: kcalAt(item.grams_high) })}</span>
+        </div>
+      )}
+      <details>
+        <summary className="small">{t("photo.values")} · <span className="muted">{source}</span></summary>
+        <div className="detected-fields">
+          {MACRO_FIELDS.map(([field, k]) => (
+            <label key={field}>{k === "kcal" ? "kcal" : `${t(`dash.${k}`)} (g)`}
+              <input type="number" inputMode="decimal" min="0" step="any" value={item[field]} onChange={(e) => onChange({ [field]: e.target.value, valuesEdited: true })} />
+            </label>
+          ))}
+        </div>
+      </details>
+    </li>
+  );
+}
+
 export default function Photo() {
   const toast = useToast();
   const { t } = useT();
@@ -79,6 +126,11 @@ export default function Photo() {
   const [items, setItems] = useState([]);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const request = useRef(null);
+  const saved = useRef([]); // entries already stored, so a retry never doubles them
+
+  useEffect(() => () => request.current?.abort(), []);
+  useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
 
   async function pickFile(e) {
     const f = e.target.files?.[0];
@@ -87,14 +139,12 @@ export default function Photo() {
     setResult(null);
     setItems([]);
     setError("");
+    saved.current = [];
     setPreparing(true);
     try {
       const prepared = await prepareImage(f);
       setFile(prepared);
-      setPreviewUrl((old) => {
-        if (old) URL.revokeObjectURL(old);
-        return URL.createObjectURL(prepared);
-      });
+      setPreviewUrl(URL.createObjectURL(prepared));
     } finally {
       setPreparing(false);
     }
@@ -102,70 +152,60 @@ export default function Photo() {
 
   async function analyze() {
     if (!file) return;
+    const controller = new AbortController();
+    request.current = controller;
     setAnalyzing(true);
     setError("");
     try {
-      const data = await api.recognizePhoto(file);
+      const data = await api.recognizePhoto(file, controller.signal);
       setResult(data);
-      setItems(
-        (data.foods || []).map((f, i) => ({ ...f, _key: i, included: true }))
-      );
+      setItems((data.foods || []).map((f, i) => ({ ...f, _key: i, included: true })));
     } catch (err) {
-      setError(err.message || t("photo.analyzeError"));
+      if (!controller.signal.aborted) setError(err.message || t("photo.analyzeError"));
     } finally {
-      setAnalyzing(false);
+      if (request.current === controller) setAnalyzing(false);
     }
   }
 
-  function updateItem(key, field, value) {
-    setItems((prev) =>
-      prev.map((it) => (it._key === key ? { ...it, [field]: value } : it))
-    );
-  }
-
+  const change = (key, fields) => setItems((prev) => prev.map((it) => (it._key === key ? { ...it, ...fields } : it)));
   const included = items.filter((it) => it.included);
-  const totals = included.reduce(
-    (acc, it) => {
-      const m = itemMacros(it);
-      return {
-        kcal: acc.kcal + m.kcal,
-        protein: acc.protein + m.protein,
-        carbs: acc.carbs + m.carbs,
-        fat: acc.fat + m.fat,
-      };
-    },
-    { kcal: 0, protein: 0, carbs: 0, fat: 0 }
-  );
+  const totals = included.map(itemMacros).reduce((a, m) => ({ kcal: a.kcal + m.kcal, protein: a.protein + m.protein, carbs: a.carbs + m.carbs, fat: a.fat + m.fat }), { kcal: 0, protein: 0, carbs: 0, fat: 0 });
+  const badPortion = included.some((it) => !(Number(it.estimated_grams) > 0));
 
   async function confirm() {
-    if (included.length === 0) return;
+    if (included.length === 0 || badPortion) return;
     setSaving(true);
     setError("");
     try {
-      const newEntryIds = [];
       for (const item of included) {
+        if (saved.current.some((s) => s.key === item._key)) continue;
         const entry = await api.addEntry({
           date,
           meal_type: meal,
-          grams: Number(item.estimated_grams) || 100,
+          grams: Number(item.estimated_grams),
           food: {
-            name: item.name || "Detected food",
+            name: item.name.trim() || t("photo.name"),
             source: "ai",
             kcal_100g: Number(item.kcal_100g) || 0,
             protein_100g: Number(item.protein_100g) || 0,
             carbs_100g: Number(item.carbs_100g) || 0,
             fat_100g: Number(item.fat_100g) || 0,
+            fiber_100g: item.fiber_100g ?? null,
           },
         });
-        newEntryIds.push(entry.id);
+        saved.current.push({ key: item._key, id: entry.id });
       }
       toast(t("toast.photoAdded", { meal: t(`meals.${meal}`) }));
-      navigate(`/diary?date=${date}#meal-${meal}`, { state: { newEntryIds } });
+      navigate(`/diary?date=${date}#meal-${meal}`, { state: { newEntryIds: saved.current.map((s) => s.id) } });
     } catch (err) {
       setError(err.message || t("photo.saveError"));
       setSaving(false);
     }
   }
+
+  const manual = `/manual?date=${date}&meal=${meal}`;
+  const nothing = result && items.length === 0;
+  const pose = analyzing ? "playing" : items.length ? "happy" : "idle";
 
   return (
     <div className="photo-page narrow stack">
@@ -177,218 +217,50 @@ export default function Photo() {
 
       {/* Two separate inputs: `capture` forces the camera on phones, so the
           library picker must be its own input WITHOUT the capture attribute. */}
-      <input
-        ref={cameraInputRef}
-        type="file"
-        accept="image/jpeg,image/png,image/webp,image/gif"
-        capture="environment"
-        hidden
-        onChange={pickFile}
-      />
-      <input
-        ref={libraryInputRef}
-        type="file"
-        accept="image/jpeg,image/png,image/webp,image/gif"
-        hidden
-        onChange={pickFile}
-      />
+      <input ref={cameraInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" capture="environment" hidden onChange={pickFile} data-testid="camera" />
+      <input ref={libraryInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden onChange={pickFile} data-testid="library" />
+
+      <div className={`photo-stage${previewUrl ? " has-photo" : ""}`}>
+        {previewUrl && <img src={previewUrl} alt="" />}
+        {analyzing && <span className="scan-line" aria-hidden="true" />}
+        <div className="photo-helper">
+          <Creature form="toastle" accessory="glasses" pose={pose} size={previewUrl ? 104 : 170} />
+          <p className="bubble" role="status">{preparing ? t("photo.preparing") : analyzing ? t("photo.looking") : items.length ? t("photo.detectedHint") : nothing ? result.message || t("photo.noFoods") : t("photo.helper")}</p>
+        </div>
+      </div>
 
       {!previewUrl && (
         <div className="photo-pickers">
-          <button
-            className="btn primary big"
-            onClick={() => cameraInputRef.current.click()}
-            disabled={preparing}
-          >
-            <Icon name="camera" />
-            {t("photo.take")}
-          </button>
-          <button
-            className="btn big"
-            onClick={() => libraryInputRef.current.click()}
-            disabled={preparing}
-          >
-            <Icon name="image" />
-            {t("photo.upload")}
-          </button>
+          <button type="button" className="btn primary big" onClick={() => cameraInputRef.current.click()} disabled={preparing}><Icon name="camera" />{t("photo.take")}</button>
+          <button type="button" className="btn big" onClick={() => libraryInputRef.current.click()} disabled={preparing}><Icon name="image" />{t("photo.upload")}</button>
+          <button type="button" className="btn ghost" onClick={() => navigate(manual)}>{t("photo.byHand")}</button>
         </div>
       )}
 
-      {preparing && <Loading label={t("photo.preparing")} />}
-
-      {previewUrl && (
-        <div className="photo-preview card">
-          <img src={previewUrl} alt="" />
-          <div className="dialog-actions">
-            <button
-              className="btn ghost"
-              onClick={() => cameraInputRef.current.click()}
-              disabled={analyzing || preparing}
-            >
-              {t("photo.retake")}
-            </button>
-            <button
-              className="btn ghost"
-              onClick={() => libraryInputRef.current.click()}
-              disabled={analyzing || preparing}
-            >
-              {t("photo.chooseAnother")}
-            </button>
-            {!result && (
-              <button
-                className="btn primary"
-                onClick={analyze}
-                disabled={analyzing || preparing}
-              >
-                {analyzing ? t("photo.analyzing") : t("photo.analyze")}
-              </button>
-            )}
-          </div>
+      {previewUrl && !items.length && (
+        <div className="photo-pickers">
+          {analyzing ? <button type="button" className="btn big" onClick={() => { request.current?.abort(); setAnalyzing(false); }}>{t("photo.stop")}</button>
+            : !result && <button type="button" className="btn primary big" onClick={analyze} disabled={preparing}>{t("photo.analyze")}</button>}
+          {!analyzing && <div className="row wrap">
+            <button type="button" className="btn grow" onClick={() => cameraInputRef.current.click()} disabled={preparing}>{t("photo.retake")}</button>
+            <button type="button" className="btn grow" onClick={() => libraryInputRef.current.click()} disabled={preparing}>{t("photo.chooseAnother")}</button>
+            <button type="button" className={`btn grow${nothing || error ? " primary" : ""}`} onClick={() => navigate(manual)}>{t("photo.byHand")}</button>
+          </div>}
         </div>
       )}
-
-      {analyzing && <Loading label={t("photo.identifying")} />}
-      {error && <div className="error card">{error}</div>}
-
-      {result && !result.available && (
-        <div className="empty card">
-          <p>{result.message}</p>
-          <button
-            className="btn primary"
-            onClick={() => navigate(`/manual?date=${date}&meal=${meal}`)}
-          >
-            {t("product.enterManually")}
-          </button>
-        </div>
-      )}
-
-      {result && result.available && items.length === 0 && (
-        <div className="empty card">
-          <p>{result.message || t("photo.noFoods")}</p>
-          <button
-            className="btn primary"
-            onClick={() => navigate(`/manual?date=${date}&meal=${meal}`)}
-          >
-            {t("product.enterManually")}
-          </button>
-        </div>
-      )}
+      {!items.length && <p className="small muted">{t("photo.privacy")}</p>}
+      {error && <div className="alert danger" role="alert"><Icon name="alert" size={18} /><span>{error}</span></div>}
 
       {items.length > 0 && (
-        <div className="card form">
-          <h3>{t("photo.detected")}</h3>
-          <p className="muted small">{t("photo.detectedHint")}</p>
-
-          {items.map((item) => {
-            const m = itemMacros(item);
-            return (
-              <div
-                key={item._key}
-                className={`detected-item${item.included ? "" : " excluded"}`}
-              >
-                <div className="detected-head">
-                  <label className="checkbox">
-                    <input
-                      type="checkbox"
-                      checked={item.included}
-                      onChange={(e) => updateItem(item._key, "included", e.target.checked)}
-                    />
-                  </label>
-                  <input
-                    className="detected-name"
-                    value={item.name}
-                    onChange={(e) => updateItem(item._key, "name", e.target.value)}
-                  />
-                  <span className="muted small num">
-                    {Math.round(item.confidence * 100)}%
-                  </span>
-                </div>
-                <div className="detected-fields">
-                  <label>
-                    {t("photo.portion")}
-                    <input
-                      type="number" min="1"
-                      value={item.estimated_grams}
-                      onChange={(e) => updateItem(item._key, "estimated_grams", e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    kcal/100g
-                    <input
-                      type="number" min="0" step="any"
-                      value={item.kcal_100g}
-                      onChange={(e) => updateItem(item._key, "kcal_100g", e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    P/100g
-                    <input
-                      type="number" min="0" step="any"
-                      value={item.protein_100g}
-                      onChange={(e) => updateItem(item._key, "protein_100g", e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    C/100g
-                    <input
-                      type="number" min="0" step="any"
-                      value={item.carbs_100g}
-                      onChange={(e) => updateItem(item._key, "carbs_100g", e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    F/100g
-                    <input
-                      type="number" min="0" step="any"
-                      value={item.fat_100g}
-                      onChange={(e) => updateItem(item._key, "fat_100g", e.target.value)}
-                    />
-                  </label>
-                </div>
-                <div className="muted small num">
-                  → {Math.round(m.kcal)} kcal · P {m.protein.toFixed(1)} · C{" "}
-                  {m.carbs.toFixed(1)} · F {m.fat.toFixed(1)}
-                </div>
-              </div>
-            );
-          })}
-
-          <label>
-            {t("photo.addToMeal")}
-            <div className="chip-row">
-              {MEAL_TYPES.map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  className={`chip${m === meal ? " active" : ""}`}
-                  onClick={() => setMeal(m)}
-                >
-                  {t(`meals.${m}`)}
-                </button>
-              ))}
-            </div>
-          </label>
-
-          <div className="macro-preview">
-            <span>{Math.round(totals.kcal)} kcal</span>
-            <span>P {totals.protein.toFixed(1)} g</span>
-            <span>C {totals.carbs.toFixed(1)} g</span>
-            <span>F {totals.fat.toFixed(1)} g</span>
-          </div>
-
-          <div className="dialog-actions">
-            <button className="btn ghost" onClick={() => navigate(-1)} disabled={saving}>
-              {t("common.cancel")}
-            </button>
-            <button
-              className="btn primary"
-              onClick={confirm}
-              disabled={saving || included.length === 0}
-            >
-              {saving ? t("common.saving") : t("photo.addN", { n: included.length })}
-            </button>
-          </div>
-        </div>
+        <section className="card stack" aria-labelledby="detected-title">
+          <h2 id="detected-title">{t("photo.detected")}</h2>
+          <p className="note warn small">{t("photo.estimateNote")}</p>
+          <ul className="detected">{items.map((item) => <DetectedFood key={item._key} item={item} onChange={(f) => change(item._key, f)} />)}</ul>
+          <div className="field"><span>{t("photo.addToMeal")}</span><Segmented block label={t("photo.addToMeal")} value={meal} onChange={setMeal} options={MEAL_TYPES.map((m) => ({ value: m, label: t(`meals.${m}`) }))} /></div>
+          <div className="macro-preview"><span>{t("photo.total")}: {Math.round(totals.kcal)} kcal</span><span>P {totals.protein.toFixed(1)} g</span><span>C {totals.carbs.toFixed(1)} g</span><span>F {totals.fat.toFixed(1)} g</span></div>
+          <button type="button" className="btn primary lg block" onClick={confirm} disabled={saving || included.length === 0 || badPortion}>{saving ? t("common.saving") : t("photo.addN", { n: included.length })}</button>
+          <button type="button" className="btn ghost" onClick={() => libraryInputRef.current.click()} disabled={saving}>{t("photo.chooseAnother")}</button>
+        </section>
       )}
     </div>
   );

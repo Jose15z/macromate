@@ -589,3 +589,33 @@
   .onboard-step.just-done .onboard-check,
   .onboard-step.just-done .onboard-check .icon { animation: none; }
 }
+
+/* ---------- label gaps, photo helper, sources ---------- */
+.note.warn { background: var(--c-yellow); color: var(--text); }
+.missing { border: 0; margin: 0; display: grid; gap: var(--s-2); min-width: 0; }
+.missing legend { float: left; padding: 0; }
+.missing-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--s-2); }
+.label-table td, .label-table th { padding-block: 8px; }
+.row.wrap { flex-wrap: wrap; }
+.photo-stage { position: relative; overflow: hidden; border-radius: var(--r-lg); background: radial-gradient(ellipse 90% 34% at 50% 104%, var(--c-grass) 98%, transparent), var(--c-sky); }
+.photo-stage > img { width: 100%; max-height: 420px; object-fit: cover; }
+.photo-helper { display: flex; align-items: flex-end; gap: var(--s-2); padding: var(--s-4); }
+.photo-stage.has-photo .photo-helper { padding: var(--s-2) var(--s-4) var(--s-3); background: var(--c-cream); }
+.bubble { align-self: center; padding: 10px 16px; border-radius: 22px 22px 22px 6px; background: var(--bg-raised); font-weight: 700; }
+.photo-stage .scan-line { position: absolute; inset: 0 0 auto; }
+.detected { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
+.detected-head input[type="checkbox"] { width: 26px; height: 26px; min-height: 26px; accent-color: var(--accent); flex-shrink: 0; }
+.sure { padding: 4px 10px; border-radius: 12px; font-size: var(--fs-xs); font-weight: 700; background: var(--c-mint); }
+.sure-maybe { background: var(--c-yellow); }
+.sure-unsure { background: var(--c-coral); }
+.detected-amount { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s-3); }
+.detected-amount .input-with-unit { width: 130px; }
+.detected-amount > div { display: grid; justify-items: end; }
+.detected-kcal { font: 600 1.4rem var(--font-title); }
+.range { display: grid; gap: 4px; }
+.range-bar { position: relative; height: 8px; margin: 6px 7px; border-radius: 4px; background: var(--c-peach); }
+.range-bar i { position: absolute; top: -4px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--carbs); border: 3px solid var(--bg-raised); }
+.detected summary { cursor: pointer; min-height: 32px; font-weight: 700; }
+.detected-fields { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 8px; }
+.detected-fields input { min-height: 44px; }
+@media (max-width: 520px) { .detected-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
