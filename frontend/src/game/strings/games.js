@@ -1,0 +1,10 @@
+export default {
+  en: {
+    "mg.title": "Camp games", "mg.sub": "Short and calm. The reward is the same whatever your score.", "mg.berry_catch": "Berry Catch", "mg.berry_catch.how": "Move the basket under the falling fruit. Drag, or use the left and right arrow keys.", "mg.garden_match": "Garden Match", "mg.garden_match.how": "Turn over two cards at a time and find the pairs. There is no timer.", "mg.camp_cooking": "Camp Cooking", "mg.camp_cooking.how": "Watch the order of the ingredients, then add them in the same order.",
+    "mg.start": "Play", "mg.again": "Play again", "mg.quit": "Leave", "mg.score": "Score: {n}", "mg.time": "{n} s", "mg.over": "Nice work!", "mg.reward": "+{xp} XP · +{coins} acorns", "mg.noReward": "You have earned today's game rewards. Play as much as you like, just for fun.", "mg.basket": "Basket", "mg.card": "Card {n}", "mg.pairs": "{a} of {b} pairs", "mg.watch": "Watch…", "mg.yourTurn": "Your turn", "mg.round": "Round {n}", "mg.left": "Move left", "mg.right": "Move right",
+  },
+  es: {
+    "mg.title": "Juegos del campamento", "mg.sub": "Cortos y tranquilos. La recompensa es la misma con cualquier puntuación.", "mg.berry_catch": "Lluvia de frutas", "mg.berry_catch.how": "Mueve la canasta bajo las frutas que caen. Arrastra o usa las flechas izquierda y derecha.", "mg.garden_match": "Parejas del huerto", "mg.garden_match.how": "Voltea dos cartas a la vez y encuentra las parejas. No hay tiempo límite.", "mg.camp_cooking": "Orden de cocina", "mg.camp_cooking.how": "Mira el orden de los ingredientes y agrégalos en el mismo orden.",
+    "mg.start": "Jugar", "mg.again": "Jugar otra vez", "mg.quit": "Salir", "mg.score": "Puntos: {n}", "mg.time": "{n} s", "mg.over": "¡Bien hecho!", "mg.reward": "+{xp} XP · +{coins} bellotas", "mg.noReward": "Ya recibiste las recompensas de juegos de hoy. Juega cuanto quieras, solo por gusto.", "mg.basket": "Canasta", "mg.card": "Carta {n}", "mg.pairs": "{a} de {b} parejas", "mg.watch": "Mira…", "mg.yourTurn": "Tu turno", "mg.round": "Ronda {n}", "mg.left": "Mover a la izquierda", "mg.right": "Mover a la derecha",
+  },
+};

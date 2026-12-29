@@ -52,7 +52,7 @@ function KitchenPage() {
       </ul>
       <section className="card stack">
         <div><h2>{t("kit.share")}</h2><p className="muted">{t("kit.shareText")}</p></div>
-        {entries.length === 0 ? <EmptyState title="" text={t("kit.shareNone")} /> : <ul className="share-list">{entries.map((e) => <li key={e.id}><span className="grow">{e.food?.name || e.name}</span><button type="button" className="btn sm" onClick={() => setSharing(e)} aria-label={`${t("kit.shareBtn")}: ${e.food?.name || e.name}`}>{t("kit.shareBtn")}</button></li>)}</ul>}
+        {entries.length === 0 ? <EmptyState title="" text={t("kit.shareNone")} /> : <ul className="share-list">{entries.map((e) => <li key={e.id}><span className="grow">{e.name}</span><button type="button" className="btn sm" onClick={() => setSharing(e)} aria-label={`${t("kit.shareBtn")}: ${e.name}`}>{t("kit.shareBtn")}</button></li>)}</ul>}
       </section>
       {open && <CookModal recipe={open} ready={can(open)} onClose={() => setOpen(null)} />}
       {sharing && <CookModal entry={sharing} ready onClose={() => setSharing(null)} />}
@@ -68,7 +68,7 @@ function CookModal({ recipe, entry, ready, onClose }) {
   const [result, setResult] = useState(null);
   const id = useRef(gameApi.newRequestId());
   const friend = state.creatures.find((c) => c.id === who);
-  const food = entry && (entry.food?.name || entry.name);
+  const food = entry && (entry.name);
 
   async function go() {
     setPhase("cooking");
