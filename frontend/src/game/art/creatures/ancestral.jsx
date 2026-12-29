@@ -34,14 +34,14 @@ export function Fraylo({ p, mood }) {
 export function Kunturi({ p, mood }) {
   return (
     <>
-      <g className="c-tail"><path d="M62 118 L52 138 L68 130 L72 140 L80 130 L88 140 L92 130 L108 138 L98 118Z" fill={p.wingDark} strokeLinejoin="round" stroke={p.wingDark} strokeWidth="3" /></g>
+      <g className="c-tail"><path d="M62 118 L64 137 L74 131 L80 138 L86 131 L96 137 L98 118Z" fill={p.wingDark} strokeLinejoin="round" stroke={p.wingDark} strokeWidth="3" /></g>
       <g className="c-body">
         <path d="M80 62 C52 62 42 86 44 106 C46 124 62 131 80 131 C98 131 114 124 116 106 C118 86 108 62 80 62Z" fill={p.body} />
         <path d="M80 86 C66 86 60 100 62 112 C64 124 72 128 80 128 C88 128 96 124 98 112 C100 100 94 86 80 86Z" fill={p.belly} />
         <path d="M66 129 l-6 6 m6 -6 v7 m0 -7 l6 6 M94 129 l-6 6 m6 -6 v7 m0 -7 l6 6" stroke={p.beak} strokeWidth="3.5" strokeLinecap="round" />
       </g>
-      <g className="c-arm-l"><path d="M50 78 C22 72 4 88 2 112 C12 108 14 112 18 118 C24 112 28 114 32 120 C38 112 50 106 56 96Z" fill={p.wingDark} /><path d="M46 84 C30 82 18 92 14 106 C26 102 42 102 52 94Z" fill={p.wing} /></g>
-      <g className="c-arm-r"><path d="M110 78 C138 72 156 88 158 112 C148 108 146 112 142 118 C136 112 132 114 128 120 C122 112 110 106 104 96Z" fill={p.wingDark} /><path d="M114 84 C130 82 142 92 146 106 C134 102 118 102 108 94Z" fill={p.wing} /></g>
+      <g className="c-arm-l"><path d="M52 76 C30 78 20 98 22 126 C27 128 31 125 32 121 C35 127 41 127 42 122 C46 127 52 125 52 119 C60 108 62 92 60 82Z" fill={p.wingDark} /><path d="M52 80 C36 82 29 94 28 108 C38 104 50 104 58 98Z" fill={p.wing} /><path d="M27 110 C36 105 48 106 56 101" stroke={p.collar} strokeWidth="5" fill="none" strokeLinecap="round" /></g>
+      <g className="c-arm-r"><path d="M108 76 C130 78 140 98 138 126 C133 128 129 125 128 121 C125 127 119 127 118 122 C114 127 108 125 108 119 C100 108 98 92 100 82Z" fill={p.wingDark} /><path d="M108 80 C124 82 131 94 132 108 C122 104 110 104 102 98Z" fill={p.wing} /><path d="M133 110 C124 105 112 106 104 101" stroke={p.collar} strokeWidth="5" fill="none" strokeLinecap="round" /></g>
       <g className="c-head">
         <path d="M52 48 C52 28 64 18 80 18 C96 18 108 28 108 48 C108 66 96 74 80 74 C64 74 52 66 52 48Z" fill={p.head} />
         <Eye x={66} y={44} r={5.6} mood={mood} /><Eye x={94} y={44} r={5.6} mood={mood} />
