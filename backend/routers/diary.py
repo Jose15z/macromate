@@ -262,7 +262,7 @@ def export_csv(user: dict = Depends(get_current_user)):
     ])
     for r in rows:
         g = r["grams"]
-        def scaled(v):
+        def scaled(v, g=g):
             return round(v * g / 100.0, 2) if v is not None else ""
         writer.writerow([
             r["date"], r["meal_type"], _csv_safe(r["name"]), _csv_safe(r["brand"]), g,

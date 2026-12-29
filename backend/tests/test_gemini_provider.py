@@ -7,7 +7,7 @@ import requests
 
 import recognition
 from conftest import APPLE, JPEG, FakeResponse, gemini_error, gemini_ok
-from recognition import GeminiProvider, _model_score
+from recognition import GeminiProvider
 
 
 def recognize():
