@@ -20,7 +20,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request(path, { method = "GET", body, formData, raw = false } = {}) {
+export async function request(path, { method = "GET", body, formData, raw = false } = {}) {
   const headers = {};
   const token = getToken();
   if (token) headers["Authorization"] = `Bearer ${token}`;
