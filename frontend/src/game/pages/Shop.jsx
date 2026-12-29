@@ -47,7 +47,7 @@ function ShopPage() {
               {owned ? <span className="tag ok">{t("shop.owned")}</span>
                 : item.level > state.level ? <span className="tag">{t("shop.level", { n: item.level })}</span>
                   : missing > 0 ? <span className="good-short"><Coins n={item.price} /><span className="small muted">{t("shop.short", { n: missing })}</span></span>
-                    : <button type="button" className="btn primary" onClick={() => buy(item)} aria-label={`${t("shop.buy")}: ${tr(item.name)}, ${t("g.coins", { n: item.price })}`}>{t("shop.buy")} <Coins n={item.price} /></button>}
+                    : <button type="button" className="btn primary" onClick={() => buy(item)}>{t("shop.buy")} <Coins n={item.price} /><span className="sr-only">: {tr(item.name)}</span></button>}
             </li>
           );
         })}

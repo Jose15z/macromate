@@ -16,12 +16,12 @@ export default function Decorate() {
 }
 function Editor() {
   const { t } = useT();
-  const { state, by, tr, act } = useGame();
+  const { state, by, tr, act, nameOf } = useGame();
   const [slot, setSlot] = useState(null);
   const placed = useMemo(() => state.placed.filter((p) => p.habitat === state.habitat), [state.placed, state.habitat]);
   const mine = Object.keys(state.decorations).filter((id) => { const h = by.decorations[id].habitat; return !h || h === state.habitat; });
   const team = useMemo(() => state.creatures.filter((c) => c.team_slot === 0), [state.creatures]);
-  const labels = { pet: () => "", slot: (n, item) => t("deco.slot", { n: n + 1, item: item ? tr(by.decorations[item].name) : t("deco.empty") }) };
+  const labels = { pet: nameOf, slot: (n, item) => t("deco.slot", { n: n + 1, item: item ? tr(by.decorations[item].name) : t("deco.empty") }) };
   async function put(item) {
     const s = slot;
     setSlot(null);
