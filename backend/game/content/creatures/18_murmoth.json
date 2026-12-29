@@ -1,0 +1,37 @@
+{
+  "id": "murmoth",
+  "number": 18,
+  "name": "Murmoth",
+  "family": "dusk",
+  "element": "night",
+  "rarity": "uncommon",
+  "habitats": [
+    "forest"
+  ],
+  "specialty": "mushroom",
+  "stage": 1,
+  "wild": true,
+  "starter": false,
+  "description": {
+    "en": "A velvet moth that hides teaspoons and is delighted when you find them.",
+    "es": "Una polilla de terciopelo que esconde cucharitas y se pone feliz cuando las encuentras."
+  },
+  "personality": {
+    "en": "Mischievous",
+    "es": "Traviesa"
+  },
+  "ability": {
+    "en": "Night Errand: explores after dark",
+    "es": "Recado nocturno: explora de noche"
+  },
+  "behaviors": [
+    "stargazing",
+    "leaf_rest",
+    "deep_sleep"
+  ],
+  "evolves": [],
+  "assets": {
+    "pack": "original",
+    "license": "proprietary-original"
+  }
+}
