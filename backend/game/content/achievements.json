@@ -1,0 +1,122 @@
+[
+  {
+    "id": "first_meal",
+    "source": "event",
+    "ref": "meal_logged",
+    "target": 1,
+    "name": {
+      "en": "First page",
+      "es": "Primera página"
+    }
+  },
+  {
+    "id": "friends_3",
+    "source": "unlock",
+    "ref": "dex",
+    "target": 3,
+    "name": {
+      "en": "Good company",
+      "es": "Buena compañía"
+    }
+  },
+  {
+    "id": "friends_8",
+    "source": "unlock",
+    "ref": "dex",
+    "target": 8,
+    "name": {
+      "en": "Full camp",
+      "es": "Campamento lleno"
+    }
+  },
+  {
+    "id": "friends_20",
+    "source": "unlock",
+    "ref": "dex",
+    "target": 20,
+    "name": {
+      "en": "Matepedia complete",
+      "es": "Matepedia completa"
+    }
+  },
+  {
+    "id": "first_dish",
+    "source": "unlock",
+    "ref": "recipe",
+    "target": 1,
+    "name": {
+      "en": "Something smells good",
+      "es": "Algo huele rico"
+    }
+  },
+  {
+    "id": "chef",
+    "source": "unlock",
+    "ref": "recipe",
+    "target": 12,
+    "name": {
+      "en": "Camp chef",
+      "es": "Chef del campamento"
+    }
+  },
+  {
+    "id": "grown_up",
+    "source": "event",
+    "ref": "evolve",
+    "target": 1,
+    "name": {
+      "en": "Look at you now",
+      "es": "Mírate ahora"
+    }
+  },
+  {
+    "id": "explorer",
+    "source": "unlock",
+    "ref": "habitat",
+    "target": 4,
+    "name": {
+      "en": "Every horizon",
+      "es": "Todos los horizontes"
+    }
+  },
+  {
+    "id": "aurora",
+    "source": "unlock",
+    "ref": "variant",
+    "target": 1,
+    "name": {
+      "en": "A different light",
+      "es": "Una luz distinta"
+    }
+  },
+  {
+    "id": "watcher",
+    "source": "unlock",
+    "ref": "behavior",
+    "target": 15,
+    "name": {
+      "en": "Quiet observer",
+      "es": "Observador silencioso"
+    }
+  },
+  {
+    "id": "decorator",
+    "source": "unlock",
+    "ref": "decor",
+    "target": 6,
+    "name": {
+      "en": "Feels like home",
+      "es": "Como en casa"
+    }
+  },
+  {
+    "id": "level_10",
+    "source": "level",
+    "ref": "",
+    "target": 10,
+    "name": {
+      "en": "Seasoned adventurer",
+      "es": "Aventura con experiencia"
+    }
+  }
+]
