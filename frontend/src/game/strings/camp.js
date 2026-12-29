@@ -12,7 +12,7 @@ export default {
     "camp.friendUp": "You and {name} are closer now", "camp.levelUp": "Level {n}!", "camp.levelUpText": "Your camp is growing. There may be new things in the shop, the kitchen or on the map.",
     "camp.motion": "Pan the camp by dragging",
     "start.title": "Welcome to your camp", "start.text": "A quiet place where creatures rest, cook and keep you company while you keep your food diary.", "start.choose": "Who joins you first?", "start.chooseHint": "You can meet the others later. There is no wrong choice.", "start.name": "Give it a name", "start.namePlaceholder": "Optional", "start.begin": "Set up camp", "start.skip": "I only want the nutrition tracker", "start.skipHint": "You can turn the camp on again in Settings.", "start.ready": "Your camp is ready", "start.promise": "Your friends never get sick, sad or leave, whatever you eat and however long you are away.", "start.next": "Choose a friend", "start.step": "Step {a} of {b}",
-    "err.camp": "The camp could not load",
+    "err.camp": "The camp could not load", "crash.title": "This page tripped over a root", "crash.text": "Your data is safe. Reloading usually fixes it.", "crash.reload": "Reload",
   },
   es: {
     "nav.camp": "Campamento", "nav.collection": "Matepedia", "nav.collectionShort": "Colección", "nav.menu": "Menú", "nav.log": "Registrar comida", "nav.logShort": "Registrar", "nav.today": "Hoy", "nav.kitchen": "Cocina", "nav.reports": "Informes",
@@ -27,6 +27,6 @@ export default {
     "camp.friendUp": "{name} y tú son más cercanos", "camp.levelUp": "¡Nivel {n}!", "camp.levelUpText": "Tu campamento crece. Puede haber novedades en la tienda, la cocina o el mapa.",
     "camp.motion": "Arrastra para recorrer el campamento",
     "start.title": "Este es tu campamento", "start.text": "Un lugar tranquilo donde las criaturas descansan, cocinan y te acompañan mientras llevas tu diario de comidas.", "start.choose": "¿Quién te acompaña primero?", "start.chooseHint": "Después podrás conocer a los demás. No hay elección equivocada.", "start.name": "Ponle un nombre", "start.namePlaceholder": "Opcional", "start.begin": "Montar el campamento", "start.skip": "Solo quiero el registro nutricional", "start.skipHint": "Puedes volver a activar el campamento en Ajustes.", "start.ready": "Tu campamento está listo", "start.promise": "Tus amigos nunca se enferman, se entristecen ni se van, comas lo que comas y tardes lo que tardes en volver.", "start.next": "Elegir compañía", "start.step": "Paso {a} de {b}",
-    "err.camp": "No se pudo cargar el campamento",
+    "err.camp": "No se pudo cargar el campamento", "crash.title": "Esta página tropezó con una raíz", "crash.text": "Tus datos están a salvo. Recargar suele arreglarlo.", "crash.reload": "Recargar",
   },
 };
