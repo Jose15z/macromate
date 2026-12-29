@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { useAuth } from "../AuthContext";
+import { useAuth, usePrefs } from "../AuthContext";
 import GameIcon from "../game/art/GameIcon";
 import { useGame } from "../game/GameContext";
 import { useT } from "../i18n";
@@ -135,6 +135,7 @@ function TabBar() {
 export default function AppShell({ children }) {
   const location = useLocation();
   const { enabled, state } = useGame();
+  const prefs = usePrefs();
   const home = enabled && location.pathname === "/";
   const mode = home ? (state && !state.started ? " on-start" : " on-camp") : "";
   const [collapsed, setCollapsed] = useState(() => {
@@ -162,7 +163,7 @@ export default function AppShell({ children }) {
   }, [location.pathname]);
 
   return (
-    <div className={`shell${collapsed ? " is-collapsed" : ""}${mode}`}>
+    <div className={`shell${collapsed ? " is-collapsed" : ""}${mode}${prefs.hide_calories ? " hide-kcal" : ""}${prefs.hide_targets ? " hide-targets" : ""}`}>
       <Sidebar collapsed={collapsed} onToggle={toggle} />
       <TopBar />
       <main className="content" id="main">

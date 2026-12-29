@@ -1,3 +1,4 @@
+import { usePrefs } from "../AuthContext";
 import { useT } from "../i18n";
 import InfoTip from "./ui/InfoTip";
 import MacroRow from "./ui/MacroRow";
@@ -9,9 +10,21 @@ const fmt = (n) => Math.round(n).toLocaleString();
    goal − eaten = left equation, and the three macros. */
 export default function CalorieOverview({ totals, goals, showMacros = true, ringSize = 196 }) {
   const { t } = useT();
+  const prefs = usePrefs();
   const left = goals.kcal - totals.kcal;
   const over = left < 0;
   const pct = goals.kcal > 0 ? Math.round((totals.kcal / goals.kcal) * 100) : 0;
+
+  // without targets or calories the day is a plain record, not a budget
+  if (prefs.hide_targets || prefs.hide_calories)
+    return (
+      <div className="overview-plain">
+        {!prefs.hide_calories && <p><span className="overview-big num">{fmt(totals.kcal)}</span> <span className="muted">kcal {t("overview.logged")}</span></p>}
+        {showMacros && ["protein", "carbs", "fat"].map((k) => prefs.hide_targets
+          ? <div key={k} className="row-between"><span><span className={`dot c-${k}`} aria-hidden="true" /> {t(`dash.${k}`)}</span><strong className="num">{fmt(totals[k])} g</strong></div>
+          : <MacroRow key={k} name={t(`dash.${k}`)} color={`var(--${k})`} consumed={totals[k]} goal={goals[k]} />)}
+      </div>
+    );
 
   return (
     <div className="overview">

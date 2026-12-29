@@ -6,6 +6,7 @@ import { Donut, LineChart } from "../components/ui/Charts";
 import InfoTip from "../components/ui/InfoTip";
 import MacroRow from "../components/ui/MacroRow";
 import { useDay, useRange } from "../hooks";
+import { usePrefs } from "../AuthContext";
 import { useT } from "../i18n";
 import { MEAL_TYPES, todayISO } from "../utils";
 
@@ -22,6 +23,7 @@ function energySplit(obj) {
 
 export default function Nutrition() {
   const { t } = useT();
+  const prefs = usePrefs();
   const [searchParams, setSearchParams] = useSearchParams();
   const date = searchParams.get("date") || todayISO();
   const { data: day, error, reload } = useDay(date);
@@ -109,9 +111,9 @@ export default function Nutrition() {
           </div>
           {day ? (
             <div className="stack">
-              <MacroRow name={t("product.calories")} color="var(--accent)" consumed={day.totals.kcal} goal={day.goals.kcal} unit="kcal" info={t("help.calorieGoal")} />
+              {!prefs.hide_calories && <MacroRow bare={prefs.hide_targets} name={t("product.calories")} color="var(--accent)" consumed={day.totals.kcal} goal={day.goals.kcal} unit="kcal" info={t("help.calorieGoal")} />}
               {MACROS.map((m) => (
-                <MacroRow key={m} name={t(`dash.${m}`)} color={COLOR[m]} consumed={day.totals[m]} goal={day.goals[m]} info={t(`help.${m}`)} />
+                <MacroRow key={m} bare={prefs.hide_targets} name={t(`dash.${m}`)} color={COLOR[m]} consumed={day.totals[m]} goal={day.goals[m]} info={t(`help.${m}`)} />
               ))}
             </div>
           ) : (
@@ -179,7 +181,7 @@ export default function Nutrition() {
             week.filter((d) => !d.empty).length >= 2 ? (
               <LineChart
                 points={week.map((d) => ({ date: d.date, value: d.empty ? null : d.protein }))}
-                goal={day.goals.protein}
+                goal={prefs.hide_targets ? undefined : day.goals.protein}
                 unit="g"
                 color="var(--protein)"
                 label={t("nutrition.proteinWeek")}
