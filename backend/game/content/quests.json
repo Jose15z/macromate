@@ -1,0 +1,158 @@
+[
+  {
+    "id": "d_meal",
+    "period": "daily",
+    "kind": "meal_logged",
+    "target": 1,
+    "xp": 10,
+    "coins": 8,
+    "nutrition": true,
+    "name": {
+      "en": "Note down one meal",
+      "es": "Anota una comida"
+    }
+  },
+  {
+    "id": "d_diary",
+    "period": "daily",
+    "kind": "view_diary",
+    "target": 1,
+    "xp": 5,
+    "coins": 5,
+    "nutrition": true,
+    "name": {
+      "en": "Look through your diary",
+      "es": "Hojea tu diario"
+    }
+  },
+  {
+    "id": "d_pet",
+    "period": "daily",
+    "kind": "pet",
+    "target": 3,
+    "xp": 8,
+    "coins": 8,
+    "nutrition": false,
+    "name": {
+      "en": "Say hello to your friends 3 times",
+      "es": "Saluda a tus amigos 3 veces"
+    }
+  },
+  {
+    "id": "d_gather",
+    "period": "daily",
+    "kind": "gather",
+    "target": 1,
+    "xp": 8,
+    "coins": 8,
+    "nutrition": false,
+    "name": {
+      "en": "Collect what the helpers found",
+      "es": "Recoge lo que encontraron los ayudantes"
+    }
+  },
+  {
+    "id": "d_label",
+    "period": "daily",
+    "kind": "read_label",
+    "target": 1,
+    "xp": 8,
+    "coins": 8,
+    "nutrition": true,
+    "name": {
+      "en": "Read one nutrition card",
+      "es": "Lee una ficha de nutrición"
+    }
+  },
+  {
+    "id": "d_decor",
+    "period": "daily",
+    "kind": "decorate",
+    "target": 1,
+    "xp": 8,
+    "coins": 8,
+    "nutrition": false,
+    "name": {
+      "en": "Move something around camp",
+      "es": "Mueve algo en el campamento"
+    }
+  },
+  {
+    "id": "d_cook",
+    "period": "daily",
+    "kind": "cook",
+    "target": 1,
+    "xp": 10,
+    "coins": 10,
+    "nutrition": false,
+    "name": {
+      "en": "Cook a camp dish",
+      "es": "Cocina un plato del campamento"
+    }
+  },
+  {
+    "id": "w_visit",
+    "period": "weekly",
+    "kind": "visit",
+    "target": 4,
+    "xp": 25,
+    "coins": 25,
+    "nutrition": false,
+    "name": {
+      "en": "Greet 4 visitors",
+      "es": "Saluda a 4 visitantes"
+    }
+  },
+  {
+    "id": "w_travel",
+    "period": "weekly",
+    "kind": "travel",
+    "target": 1,
+    "xp": 20,
+    "coins": 20,
+    "nutrition": false,
+    "name": {
+      "en": "Visit another habitat",
+      "es": "Visita otro hábitat"
+    }
+  },
+  {
+    "id": "w_cook",
+    "period": "weekly",
+    "kind": "cook",
+    "target": 4,
+    "xp": 25,
+    "coins": 25,
+    "nutrition": false,
+    "name": {
+      "en": "Cook 4 camp dishes",
+      "es": "Cocina 4 platos del campamento"
+    }
+  },
+  {
+    "id": "w_report",
+    "period": "weekly",
+    "kind": "view_report",
+    "target": 1,
+    "xp": 15,
+    "coins": 15,
+    "nutrition": true,
+    "name": {
+      "en": "Open your weekly report",
+      "es": "Abre tu informe semanal"
+    }
+  },
+  {
+    "id": "w_play",
+    "period": "weekly",
+    "kind": "minigame",
+    "target": 3,
+    "xp": 20,
+    "coins": 20,
+    "nutrition": false,
+    "name": {
+      "en": "Play 3 minigames",
+      "es": "Juega 3 minijuegos"
+    }
+  }
+]
