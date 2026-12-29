@@ -10,7 +10,7 @@ from recognition import clean_foods, parse_foods_json
 
 def test_valid_item_passes_through_unchanged():
     [food] = clean_foods([APPLE])
-    assert food.model_dump() == {k: float(v) if k != "name" else v for k, v in APPLE.items()}
+    assert food.model_dump(include=set(APPLE)) == {k: float(v) if k != "name" else v for k, v in APPLE.items()}
 
 
 @pytest.mark.parametrize("raw,expected", [(85, 0.85), (100, 1.0), ("90%", 0.9), (1.7e3, 1.0), (-0.2, 0.0)])

@@ -127,7 +127,7 @@ def test_upstream_failure_is_reported_without_leaking_details(client, gemini):
 def test_response_shape_matches_what_the_frontend_reads(client, gemini):
     body = upload(client, JPEG).json()
     assert set(body) == {"available", "provider", "foods", "message"}
-    assert set(body["foods"][0]) == set(APPLE)
+    assert set(APPLE) | {"source", "source_name", "grams_low", "grams_high"} <= set(body["foods"][0])
 
 
 # --- sniffer unit tests ---------------------------------------------------------

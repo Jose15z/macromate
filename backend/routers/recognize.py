@@ -1,8 +1,9 @@
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi.concurrency import run_in_threadpool
 
 from auth import get_current_user
 import ratelimit
-from recognition import get_provider
+from recognition import get_provider, ground_foods
 
 router = APIRouter(prefix="/api", tags=["recognition"])
 
@@ -62,5 +63,7 @@ async def recognize_photo(
             detail="This photo format isn't supported. Use JPEG, PNG, GIF or WebP.",
         )
 
-    result = provider.recognize(data, media_type)
+    # blocking HTTP call: keep it off the event loop so other requests proceed
+    result = await run_in_threadpool(provider.recognize, data, media_type)
+    result.foods = ground_foods(result.foods)
     return result.model_dump()
