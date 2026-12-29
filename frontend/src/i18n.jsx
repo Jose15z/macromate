@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { APP_STRINGS } from "./i18n.app";
+import { FOOD_STRINGS } from "./i18n.food";
 import { GAME_STRINGS } from "./game/strings";
 
 const STRINGS = {
@@ -505,7 +506,7 @@ const STRINGS = {
 };
 
 // redesign strings override / extend the base dictionaries
-for (const lang of Object.keys(STRINGS)) Object.assign(STRINGS[lang], APP_STRINGS[lang], GAME_STRINGS[lang]);
+for (const lang of Object.keys(STRINGS)) Object.assign(STRINGS[lang], APP_STRINGS[lang], FOOD_STRINGS[lang], GAME_STRINGS[lang]);
 
 const LANG_KEY = "mm_lang";
 
