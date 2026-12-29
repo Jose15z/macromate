@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from db import IS_POSTGRES, init_db
-from routers import ai, auth_routes, diary, foods, products, recipes, recognize, search, water, weights
+from routers import ai, auth_routes, diary, foods, game, products, recipes, recognize, search, water, weights
 
 # Interactive docs expose the full API surface; keep them for local work only
 # (or opt in explicitly with ENABLE_API_DOCS=1).
@@ -71,6 +71,7 @@ app.include_router(weights.router)
 app.include_router(water.router)
 app.include_router(recipes.router)
 app.include_router(ai.router)
+app.include_router(game.router)
 
 
 @app.get("/api/health")
