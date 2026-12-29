@@ -1,0 +1,792 @@
+{
+ "labels": {
+  "products": 60,
+  "values": 240,
+  "invented_zeros": 0,
+  "wrong_values": 0,
+  "products_with_invented_zeros_pct": 0.0
+ },
+ "reference_lookup": {
+  "dev": {
+   "single_food": {
+    "dishes": 20,
+    "dishes_fully_matched": 17,
+    "ingredient_coverage_pct": 85.0,
+    "weight_coverage_pct": 84.2,
+    "errors_on_fully_matched": {
+     "kcal": {
+      "n": 17,
+      "mae": 3.26,
+      "mae_ci95": [
+       1.1,
+       6.17
+      ],
+      "median_ae": 0.0,
+      "rmse": 6.23,
+      "bias": 3.17,
+      "wape_pct": 2.9,
+      "n_pct": 17,
+      "mape_pct": 2.5,
+      "median_ape_pct": 0.0,
+      "within_pct": {
+       "5": 88.2,
+       "10": 88.2,
+       "15": 94.1,
+       "20": 100.0,
+       "30": 100.0
+      }
+     },
+     "protein": {
+      "n": 17,
+      "mae": 0.44,
+      "mae_ci95": [
+       0.19,
+       0.7
+      ],
+      "median_ae": 0.15,
+      "rmse": 0.68,
+      "bias": 0.24,
+      "wape_pct": 8.9,
+      "n_pct": 8,
+      "mape_pct": 8.3,
+      "median_ape_pct": 9.1,
+      "within_pct": {
+       "5": 12.5,
+       "10": 87.5,
+       "15": 100.0,
+       "20": 100.0,
+       "30": 100.0
+      }
+     },
+     "carbs": {
+      "n": 17,
+      "mae": 1.0,
+      "mae_ci95": [
+       0.38,
+       1.76
+      ],
+      "median_ae": 0.17,
+      "rmse": 1.81,
+      "bias": -0.29,
+      "wape_pct": 6.6,
+      "n_pct": 15,
+      "mape_pct": 4.9,
+      "median_ape_pct": 4.0,
+      "within_pct": {
+       "5": 60.0,
+       "10": 73.3,
+       "15": 93.3,
+       "20": 100.0,
+       "30": 100.0
+      }
+     },
+     "fat": {
+      "n": 17,
+      "mae": 0.47,
+      "mae_ci95": [
+       0.13,
+       0.93
+      ],
+      "median_ae": 0.05,
+      "rmse": 1.01,
+      "bias": 0.45,
+      "wape_pct": 12.0,
+      "n_pct": 6,
+      "mape_pct": 18.3,
+      "median_ape_pct": 23.7,
+      "within_pct": {
+       "5": 33.3,
+       "10": 33.3,
+       "15": 33.3,
+       "20": 33.3,
+       "30": 83.3
+      }
+     }
+    }
+   },
+   "composite_meal": {
+    "dishes": 40,
+    "dishes_fully_matched": 15,
+    "ingredient_coverage_pct": 90.0,
+    "weight_coverage_pct": 89.4,
+    "errors_on_fully_matched": {
+     "kcal": {
+      "n": 15,
+      "mae": 76.09,
+      "mae_ci95": [
+       21.88,
+       154.95
+      ],
+      "median_ae": 21.99,
+      "rmse": 154.9,
+      "bias": 60.82,
+      "wape_pct": 23.9,
+      "n_pct": 15,
+      "mape_pct": 32.6,
+      "median_ape_pct": 6.6,
+      "within_pct": {
+       "5": 40.0,
+       "10": 53.3,
+       "15": 60.0,
+       "20": 73.3,
+       "30": 80.0
+      }
+     },
+     "protein": {
+      "n": 15,
+      "mae": 5.0,
+      "mae_ci95": [
+       2.25,
+       8.52
+      ],
+      "median_ae": 0.75,
+      "rmse": 8.25,
+      "bias": 4.75,
+      "wape_pct": 26.9,
+      "n_pct": 14,
+      "mape_pct": 78.8,
+      "median_ape_pct": 16.2,
+      "within_pct": {
+       "5": 21.4,
+       "10": 35.7,
+       "15": 50.0,
+       "20": 57.1,
+       "30": 64.3
+      }
+     },
+     "carbs": {
+      "n": 15,
+      "mae": 13.44,
+      "mae_ci95": [
+       1.52,
+       32.73
+      ],
+      "median_ae": 1.64,
+      "rmse": 34.27,
+      "bias": 11.32,
+      "wape_pct": 45.1,
+      "n_pct": 14,
+      "mape_pct": 38.8,
+      "median_ape_pct": 7.4,
+      "within_pct": {
+       "5": 28.6,
+       "10": 71.4,
+       "15": 71.4,
+       "20": 78.6,
+       "30": 78.6
+      }
+     },
+     "fat": {
+      "n": 15,
+      "mae": 2.56,
+      "mae_ci95": [
+       1.1,
+       4.25
+      ],
+      "median_ae": 0.82,
+      "rmse": 4.09,
+      "bias": 0.12,
+      "wape_pct": 17.3,
+      "n_pct": 13,
+      "mape_pct": 18.2,
+      "median_ape_pct": 4.6,
+      "within_pct": {
+       "5": 53.8,
+       "10": 61.5,
+       "15": 61.5,
+       "20": 69.2,
+       "30": 69.2
+      }
+     }
+    }
+   },
+   "portion_estimation": {
+    "dishes": 15,
+    "dishes_fully_matched": 8,
+    "ingredient_coverage_pct": 82.1,
+    "weight_coverage_pct": 84.1,
+    "errors_on_fully_matched": {
+     "kcal": {
+      "n": 8,
+      "mae": 113.1,
+      "mae_ci95": [
+       29.24,
+       205.49
+      ],
+      "median_ae": 41.27,
+      "rmse": 174.06,
+      "bias": 96.0,
+      "wape_pct": 53.5,
+      "n_pct": 8,
+      "mape_pct": 51.8,
+      "median_ape_pct": 26.1,
+      "within_pct": {
+       "5": 25.0,
+       "10": 25.0,
+       "15": 50.0,
+       "20": 50.0,
+       "30": 50.0
+      }
+     },
+     "protein": {
+      "n": 8,
+      "mae": 5.51,
+      "mae_ci95": [
+       1.62,
+       9.88
+      ],
+      "median_ae": 2.12,
+      "rmse": 8.25,
+      "bias": 4.38,
+      "wape_pct": 56.1,
+      "n_pct": 7,
+      "mape_pct": 114.1,
+      "median_ape_pct": 30.6,
+      "within_pct": {
+       "5": 42.9,
+       "10": 42.9,
+       "15": 42.9,
+       "20": 42.9,
+       "30": 42.9
+      }
+     },
+     "carbs": {
+      "n": 8,
+      "mae": 23.17,
+      "mae_ci95": [
+       5.96,
+       44.47
+      ],
+      "median_ae": 3.37,
+      "rmse": 37.48,
+      "bias": 23.0,
+      "wape_pct": 105.2,
+      "n_pct": 8,
+      "mape_pct": 119.9,
+      "median_ape_pct": 12.8,
+      "within_pct": {
+       "5": 25.0,
+       "10": 50.0,
+       "15": 50.0,
+       "20": 62.5,
+       "30": 62.5
+      }
+     },
+     "fat": {
+      "n": 8,
+      "mae": 1.05,
+      "mae_ci95": [
+       0.15,
+       2.51
+      ],
+      "median_ae": 0.16,
+      "rmse": 2.18,
+      "bias": -0.93,
+      "wape_pct": 10.2,
+      "n_pct": 5,
+      "mape_pct": 14.4,
+      "median_ape_pct": 4.3,
+      "within_pct": {
+       "5": 60.0,
+       "10": 80.0,
+       "15": 80.0,
+       "20": 80.0,
+       "30": 80.0
+      }
+     }
+    }
+   },
+   "all": {
+    "dishes": 75,
+    "dishes_fully_matched": 40,
+    "ingredient_coverage_pct": 89.2,
+    "weight_coverage_pct": 87.9,
+    "errors_on_fully_matched": {
+     "kcal": {
+      "n": 40,
+      "mae": 52.54,
+      "mae_ci95": [
+       22.38,
+       90.23
+      ],
+      "median_ae": 5.79,
+      "rmse": 122.77,
+      "bias": 43.36,
+      "wape_pct": 25.0,
+      "n_pct": 40,
+      "mape_pct": 23.6,
+      "median_ape_pct": 3.0,
+      "within_pct": {
+       "5": 57.5,
+       "10": 62.5,
+       "15": 72.5,
+       "20": 80.0,
+       "30": 82.5
+      }
+     },
+     "protein": {
+      "n": 40,
+      "mae": 3.16,
+      "mae_ci95": [
+       1.67,
+       4.94
+      ],
+      "median_ae": 0.6,
+      "rmse": 6.27,
+      "bias": 2.76,
+      "wape_pct": 28.7,
+      "n_pct": 29,
+      "mape_pct": 67.9,
+      "median_ape_pct": 9.2,
+      "within_pct": {
+       "5": 24.1,
+       "10": 51.7,
+       "15": 62.1,
+       "20": 65.5,
+       "30": 69.0
+      }
+     },
+     "carbs": {
+      "n": 40,
+      "mae": 10.1,
+      "mae_ci95": [
+       3.31,
+       18.56
+      ],
+      "median_ae": 1.3,
+      "rmse": 26.89,
+      "bias": 8.72,
+      "wape_pct": 45.9,
+      "n_pct": 37,
+      "mape_pct": 42.6,
+      "median_ape_pct": 6.8,
+      "within_pct": {
+       "5": 40.5,
+       "10": 67.6,
+       "15": 75.7,
+       "20": 83.8,
+       "30": 83.8
+      }
+     },
+     "fat": {
+      "n": 40,
+      "mae": 1.37,
+      "mae_ci95": [
+       0.71,
+       2.14
+      ],
+      "median_ae": 0.19,
+      "rmse": 2.77,
+      "bias": 0.05,
+      "wape_pct": 14.8,
+      "n_pct": 24,
+      "mape_pct": 17.4,
+      "median_ape_pct": 6.7,
+      "within_pct": {
+       "5": 50.0,
+       "10": 58.3,
+       "15": 58.3,
+       "20": 62.5,
+       "30": 75.0
+      }
+     }
+    }
+   }
+  },
+  "test": {
+   "single_food": {
+    "dishes": 20,
+    "dishes_fully_matched": 17,
+    "ingredient_coverage_pct": 85.0,
+    "weight_coverage_pct": 80.1,
+    "errors_on_fully_matched": {
+     "kcal": {
+      "n": 17,
+      "mae": 7.47,
+      "mae_ci95": [
+       1.88,
+       15.48
+      ],
+      "median_ae": 0.0,
+      "rmse": 16.36,
+      "bias": -7.27,
+      "wape_pct": 9.6,
+      "n_pct": 17,
+      "mape_pct": 5.9,
+      "median_ape_pct": 0.0,
+      "within_pct": {
+       "5": 70.6,
+       "10": 70.6,
+       "15": 94.1,
+       "20": 94.1,
+       "30": 94.1
+      }
+     },
+     "protein": {
+      "n": 17,
+      "mae": 0.52,
+      "mae_ci95": [
+       0.04,
+       1.15
+      ],
+      "median_ae": 0.03,
+      "rmse": 1.25,
+      "bias": 0.24,
+      "wape_pct": 15.0,
+      "n_pct": 8,
+      "mape_pct": 21.1,
+      "median_ape_pct": 0.8,
+      "within_pct": {
+       "5": 62.5,
+       "10": 62.5,
+       "15": 62.5,
+       "20": 62.5,
+       "30": 62.5
+      }
+     },
+     "carbs": {
+      "n": 17,
+      "mae": 0.61,
+      "mae_ci95": [
+       0.2,
+       1.2
+      ],
+      "median_ae": 0.16,
+      "rmse": 1.22,
+      "bias": -0.05,
+      "wape_pct": 4.6,
+      "n_pct": 15,
+      "mape_pct": 3.5,
+      "median_ape_pct": 1.5,
+      "within_pct": {
+       "5": 80.0,
+       "10": 86.7,
+       "15": 100.0,
+       "20": 100.0,
+       "30": 100.0
+      }
+     },
+     "fat": {
+      "n": 17,
+      "mae": 0.62,
+      "mae_ci95": [
+       0.21,
+       1.11
+      ],
+      "median_ae": 0.03,
+      "rmse": 1.18,
+      "bias": -0.61,
+      "wape_pct": 36.7,
+      "n_pct": 6,
+      "mape_pct": 40.6,
+      "median_ape_pct": 48.1,
+      "within_pct": {
+       "5": 16.7,
+       "10": 33.3,
+       "15": 33.3,
+       "20": 33.3,
+       "30": 33.3
+      }
+     }
+    }
+   },
+   "composite_meal": {
+    "dishes": 40,
+    "dishes_fully_matched": 18,
+    "ingredient_coverage_pct": 90.8,
+    "weight_coverage_pct": 94.6,
+    "errors_on_fully_matched": {
+     "kcal": {
+      "n": 18,
+      "mae": 87.35,
+      "mae_ci95": [
+       33.8,
+       154.85
+      ],
+      "median_ae": 27.26,
+      "rmse": 153.71,
+      "bias": 83.95,
+      "wape_pct": 24.4,
+      "n_pct": 18,
+      "mape_pct": 33.6,
+      "median_ape_pct": 5.4,
+      "within_pct": {
+       "5": 50.0,
+       "10": 61.1,
+       "15": 66.7,
+       "20": 72.2,
+       "30": 72.2
+      }
+     },
+     "protein": {
+      "n": 18,
+      "mae": 4.14,
+      "mae_ci95": [
+       1.53,
+       7.26
+      ],
+      "median_ae": 0.67,
+      "rmse": 7.39,
+      "bias": 3.99,
+      "wape_pct": 17.7,
+      "n_pct": 15,
+      "mape_pct": 40.2,
+      "median_ape_pct": 5.3,
+      "within_pct": {
+       "5": 46.7,
+       "10": 66.7,
+       "15": 73.3,
+       "20": 73.3,
+       "30": 73.3
+      }
+     },
+     "carbs": {
+      "n": 18,
+      "mae": 17.7,
+      "mae_ci95": [
+       5.55,
+       33.14
+      ],
+      "median_ae": 2.14,
+      "rmse": 33.64,
+      "bias": 16.79,
+      "wape_pct": 61.3,
+      "n_pct": 17,
+      "mape_pct": 48.5,
+      "median_ape_pct": 10.2,
+      "within_pct": {
+       "5": 23.5,
+       "10": 47.1,
+       "15": 64.7,
+       "20": 64.7,
+       "30": 70.6
+      }
+     },
+     "fat": {
+      "n": 18,
+      "mae": 1.64,
+      "mae_ci95": [
+       0.81,
+       2.55
+      ],
+      "median_ae": 1.15,
+      "rmse": 2.54,
+      "bias": 0.42,
+      "wape_pct": 9.5,
+      "n_pct": 17,
+      "mape_pct": 9.5,
+      "median_ape_pct": 7.0,
+      "within_pct": {
+       "5": 41.2,
+       "10": 64.7,
+       "15": 82.4,
+       "20": 82.4,
+       "30": 94.1
+      }
+     }
+    }
+   },
+   "portion_estimation": {
+    "dishes": 15,
+    "dishes_fully_matched": 12,
+    "ingredient_coverage_pct": 91.9,
+    "weight_coverage_pct": 92.4,
+    "errors_on_fully_matched": {
+     "kcal": {
+      "n": 12,
+      "mae": 14.76,
+      "mae_ci95": [
+       2.41,
+       35.54
+      ],
+      "median_ae": 1.8,
+      "rmse": 35.34,
+      "bias": -11.39,
+      "wape_pct": 3.7,
+      "n_pct": 12,
+      "mape_pct": 3.8,
+      "median_ape_pct": 0.4,
+      "within_pct": {
+       "5": 75.0,
+       "10": 91.7,
+       "15": 91.7,
+       "20": 91.7,
+       "30": 100.0
+      }
+     },
+     "protein": {
+      "n": 12,
+      "mae": 2.49,
+      "mae_ci95": [
+       0.76,
+       5.29
+      ],
+      "median_ae": 0.91,
+      "rmse": 4.99,
+      "bias": 1.9,
+      "wape_pct": 8.6,
+      "n_pct": 12,
+      "mape_pct": 7.6,
+      "median_ape_pct": 5.4,
+      "within_pct": {
+       "5": 41.7,
+       "10": 91.7,
+       "15": 91.7,
+       "20": 91.7,
+       "30": 91.7
+      }
+     },
+     "carbs": {
+      "n": 12,
+      "mae": 3.01,
+      "mae_ci95": [
+       1.2,
+       5.41
+      ],
+      "median_ae": 0.74,
+      "rmse": 4.83,
+      "bias": 2.53,
+      "wape_pct": 11.6,
+      "n_pct": 12,
+      "mape_pct": 12.5,
+      "median_ape_pct": 5.1,
+      "within_pct": {
+       "5": 50.0,
+       "10": 66.7,
+       "15": 66.7,
+       "20": 75.0,
+       "30": 83.3
+      }
+     },
+     "fat": {
+      "n": 12,
+      "mae": 3.23,
+      "mae_ci95": [
+       0.58,
+       7.14
+      ],
+      "median_ae": 0.33,
+      "rmse": 6.89,
+      "bias": -2.97,
+      "wape_pct": 16.0,
+      "n_pct": 11,
+      "mape_pct": 19.4,
+      "median_ape_pct": 2.3,
+      "within_pct": {
+       "5": 63.6,
+       "10": 72.7,
+       "15": 72.7,
+       "20": 72.7,
+       "30": 72.7
+      }
+     }
+    }
+   },
+   "all": {
+    "dishes": 75,
+    "dishes_fully_matched": 47,
+    "ingredient_coverage_pct": 90.6,
+    "weight_coverage_pct": 92.4,
+    "errors_on_fully_matched": {
+     "kcal": {
+      "n": 47,
+      "mae": 39.92,
+      "mae_ci95": [
+       17.71,
+       69.88
+      ],
+      "median_ae": 4.29,
+      "rmse": 97.29,
+      "bias": 26.61,
+      "wape_pct": 15.0,
+      "n_pct": 47,
+      "mape_pct": 16.0,
+      "median_ape_pct": 2.4,
+      "within_pct": {
+       "5": 63.8,
+       "10": 72.3,
+       "15": 83.0,
+       "20": 85.1,
+       "30": 87.2
+      }
+     },
+     "protein": {
+      "n": 47,
+      "mae": 2.41,
+      "mae_ci95": [
+       1.21,
+       3.86
+      ],
+      "median_ae": 0.32,
+      "rmse": 5.28,
+      "bias": 2.1,
+      "wape_pct": 13.7,
+      "n_pct": 35,
+      "mape_pct": 24.7,
+      "median_ape_pct": 5.3,
+      "within_pct": {
+       "5": 48.6,
+       "10": 74.3,
+       "15": 77.1,
+       "20": 77.1,
+       "30": 77.1
+      }
+     },
+     "carbs": {
+      "n": 47,
+      "mae": 7.77,
+      "mae_ci95": [
+       2.95,
+       14.56
+      ],
+      "median_ae": 0.62,
+      "rmse": 20.98,
+      "bias": 7.06,
+      "wape_pct": 34.5,
+      "n_pct": 44,
+      "mape_pct": 23.3,
+      "median_ape_pct": 4.9,
+      "within_pct": {
+       "5": 50.0,
+       "10": 65.9,
+       "15": 77.3,
+       "20": 79.5,
+       "30": 84.1
+      }
+     },
+     "fat": {
+      "n": 47,
+      "mae": 1.67,
+      "mae_ci95": [
+       0.85,
+       2.83
+      ],
+      "median_ae": 0.31,
+      "rmse": 3.88,
+      "bias": -0.81,
+      "wape_pct": 13.6,
+      "n_pct": 34,
+      "mape_pct": 18.2,
+      "median_ape_pct": 7.0,
+      "within_pct": {
+       "5": 44.1,
+       "10": 61.8,
+       "15": 70.6,
+       "20": 70.6,
+       "30": 76.5
+      }
+     }
+    }
+   }
+  }
+ },
+ "adversarial": {
+  "inputs": 20,
+  "wrongly_matched": 0,
+  "examples": []
+ },
+ "photo_recognition": {
+  "status": "not_run",
+  "reason": "pass --live N with an API key to measure photo recognition"
+ }
+}
