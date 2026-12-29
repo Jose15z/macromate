@@ -1,0 +1,38 @@
+{
+  "id": "grovemoss",
+  "number": 4,
+  "name": "Grovemoss",
+  "family": "botanic",
+  "element": "plant",
+  "rarity": "rare",
+  "habitats": [
+    "meadow",
+    "forest"
+  ],
+  "specialty": "fruit",
+  "stage": 3,
+  "wild": false,
+  "starter": false,
+  "description": {
+    "en": "A walking garden. Its blossoms open in the order it met its friends.",
+    "es": "Un jardín que camina. Sus flores se abren en el orden en que conoció a sus amigos."
+  },
+  "personality": {
+    "en": "Patient and wise",
+    "es": "Paciente y sabio"
+  },
+  "ability": {
+    "en": "Living Garden: the orchard is never empty",
+    "es": "Jardín vivo: el huerto nunca está vacío"
+  },
+  "behaviors": [
+    "leaf_rest",
+    "stargazing",
+    "group_nap"
+  ],
+  "evolves": [],
+  "assets": {
+    "pack": "original",
+    "license": "proprietary-original"
+  }
+}
