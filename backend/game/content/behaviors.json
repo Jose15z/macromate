@@ -1,0 +1,66 @@
+[
+  {
+    "id": "tree_nap",
+    "name": {
+      "en": "Nap under a tree",
+      "es": "Siesta bajo un árbol"
+    },
+    "pose": "sleeping"
+  },
+  {
+    "id": "leaf_rest",
+    "name": {
+      "en": "Resting on a leaf",
+      "es": "Descanso sobre una hoja"
+    },
+    "pose": "sitting"
+  },
+  {
+    "id": "deep_sleep",
+    "name": {
+      "en": "Deep sleep",
+      "es": "Sueño profundo"
+    },
+    "pose": "sleeping"
+  },
+  {
+    "id": "butterfly_play",
+    "name": {
+      "en": "Playing with butterflies",
+      "es": "Juego con mariposas"
+    },
+    "pose": "playing"
+  },
+  {
+    "id": "stargazing",
+    "name": {
+      "en": "Stargazing",
+      "es": "Mirando las estrellas"
+    },
+    "pose": "sitting"
+  },
+  {
+    "id": "river_bath",
+    "name": {
+      "en": "River bath",
+      "es": "Baño en el río"
+    },
+    "pose": "playing"
+  },
+  {
+    "id": "fire_rest",
+    "name": {
+      "en": "Resting by the campfire",
+      "es": "Descanso junto a la fogata"
+    },
+    "pose": "sitting"
+  },
+  {
+    "id": "group_nap",
+    "name": {
+      "en": "Group nap",
+      "es": "Siesta grupal"
+    },
+    "pose": "sleeping"
+  }
+]
