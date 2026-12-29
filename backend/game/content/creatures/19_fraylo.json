@@ -1,0 +1,37 @@
+{
+  "id": "fraylo",
+  "number": 19,
+  "name": "Fraylo",
+  "family": "ancestral",
+  "element": "ancient",
+  "rarity": "rare",
+  "habitats": [
+    "andes"
+  ],
+  "specialty": "herb",
+  "stage": 1,
+  "wild": true,
+  "starter": false,
+  "description": {
+    "en": "Born in the high paramo, it drinks the mist and gives it back as streams. It grows one centimetre a year and is very pleased about it.",
+    "es": "Nació en el páramo: bebe la niebla y la devuelve en riachuelos. Crece un centímetro al año y está muy orgulloso."
+  },
+  "personality": {
+    "en": "Ancient and unhurried",
+    "es": "Antiguo y sin prisas"
+  },
+  "ability": {
+    "en": "Mist Keeper: brings rare herbs",
+    "es": "Guardián de niebla: trae hierbas raras"
+  },
+  "behaviors": [
+    "leaf_rest",
+    "stargazing",
+    "deep_sleep"
+  ],
+  "evolves": [],
+  "assets": {
+    "pack": "original",
+    "license": "proprietary-original"
+  }
+}
