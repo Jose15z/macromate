@@ -18,6 +18,9 @@ from fastapi import HTTPException, Request
 # from the right, so a client cannot spoof it by sending its own header.
 TRUSTED_PROXY_HOPS = int(os.environ.get("TRUSTED_PROXY_HOPS", "1"))
 
+# For local end-to-end runs only. Ignored whenever a real database is in use.
+_DISABLED = os.environ.get("RATE_LIMIT_DISABLED") == "1" and not os.environ.get("DATABASE_URL")
+
 _lock = threading.Lock()
 _hits: dict[str, deque] = {}
 _last_sweep = 0.0
@@ -44,6 +47,8 @@ def _sweep(now: float):
 
 def hit(key: str, limit: int, window: int):
     """Record one attempt for `key`; raise 429 when over `limit` per `window` s."""
+    if _DISABLED:
+        return
     now = time.monotonic()
     with _lock:
         _sweep(now)
