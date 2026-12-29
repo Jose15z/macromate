@@ -1,11 +1,51 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useT } from "../i18n";
 import Icon from "./Icon";
 import { MacroInline } from "./ui/Basics";
 
 const MEAL_ICONS = { breakfast: "sun", lunch: "utensils", dinner: "moon", snack: "bookmark" };
 
-function EntryRow({ entry, onUpdateGrams, onDelete, isNew }) {
+/* Row actions behind one button: keeps the notebook calm and every target
+   44px. Closes on Escape, outside click and choice. */
+function EntryMenu({ entry, actions }) {
+  const { t } = useT();
+  const [open, setOpen] = useState(false);
+  const box = useRef(null);
+  useEffect(() => {
+    if (!open) return;
+    box.current.querySelector(".entry-menu button")?.focus();
+    const away = (e) => !box.current?.contains(e.target) && setOpen(false);
+    const key = (e) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      box.current?.querySelector("button")?.focus();
+    };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", key);
+    };
+  }, [open]);
+  return (
+    <span className="entry-more" ref={box}>
+      <button type="button" className="icon-btn" aria-expanded={open} aria-label={t("entry.more", { name: entry.name })} onClick={() => setOpen(!open)}>
+        <Icon name="more" size={20} />
+      </button>
+      {open && (
+        <span className="entry-menu">
+          {actions.map(([icon, label, run]) => (
+            <button key={icon} type="button" className={icon === "trash" ? "danger" : ""} onClick={() => { setOpen(false); run(); }}>
+              <Icon name={icon} size={18} />{label}
+            </button>
+          ))}
+        </span>
+      )}
+    </span>
+  );
+}
+
+function EntryRow({ entry, onUpdateGrams, onDelete, onDuplicate, onSave, isNew }) {
   const { t } = useT();
   const [editing, setEditing] = useState(false);
   const [grams, setGrams] = useState(entry.grams);
@@ -78,6 +118,7 @@ function EntryRow({ entry, onUpdateGrams, onDelete, isNew }) {
         ) : (
           <span className="entry-sub">
             <span className="num">{entry.grams} g</span>
+            {entry.source === "ai" && <span className="tag-mini">{t("src.ai")}</span>}
             {entry.brand && <span className="entry-brand"> · {entry.brand}</span>}
             <MacroInline protein={entry.protein} carbs={entry.carbs} fat={entry.fat} />
           </span>
@@ -89,14 +130,12 @@ function EntryRow({ entry, onUpdateGrams, onDelete, isNew }) {
           <span className="unit"> kcal</span>
         </span>
         {!editing && (
-          <span className="entry-actions">
-            <button type="button" className="icon-btn sm" aria-label={t("meal.editAmountOf", { name: entry.name })} title={t("meal.editAmount")} onClick={() => setEditing(true)}>
-              <Icon name="pencil" size={15} />
-            </button>
-            <button type="button" className="icon-btn sm danger" aria-label={t("meal.removeItem", { name: entry.name })} title={t("meal.remove")} onClick={() => onDelete(entry)}>
-              <Icon name="trash" size={15} />
-            </button>
-          </span>
+          <EntryMenu entry={entry} actions={[
+            ["pencil", t("entry.edit"), () => setEditing(true)],
+            ["copy", t("entry.duplicate"), () => onDuplicate(entry)],
+            ["bookmark", t("entry.save"), () => onSave(entry)],
+            ["trash", t("meal.remove"), () => onDelete(entry)],
+          ]} />
         )}
       </div>
     </li>
@@ -104,7 +143,7 @@ function EntryRow({ entry, onUpdateGrams, onDelete, isNew }) {
 }
 
 /* One meal of the diary: header with totals, entries, and add / copy actions. */
-export default function MealSection({ meal, onAdd, onUpdateGrams, onDelete, onCopyYesterday, newIds }) {
+export default function MealSection({ meal, onAdd, onUpdateGrams, onDelete, onCopyYesterday, onDuplicate, onSave, onSaveRecipe, newIds }) {
   const { t } = useT();
   const [copying, setCopying] = useState(false);
   const count = meal.entries.length;
@@ -157,6 +196,8 @@ export default function MealSection({ meal, onAdd, onUpdateGrams, onDelete, onCo
               entry={entry}
               onUpdateGrams={onUpdateGrams}
               onDelete={onDelete}
+              onDuplicate={onDuplicate}
+              onSave={onSave}
               isNew={newIds?.has(entry.id)}
             />
           ))}
@@ -168,6 +209,12 @@ export default function MealSection({ meal, onAdd, onUpdateGrams, onDelete, onCo
           <Icon name="plus" size={15} />
           {t("meal.addFood")}
         </button>
+        {count > 1 && onSaveRecipe && (
+          <button type="button" className="btn ghost sm" onClick={() => onSaveRecipe(meal)}>
+            <Icon name="chefHat" size={15} />
+            {t("entry.recipe")}
+          </button>
+        )}
         {count === 0 && onCopyYesterday && (
           <button type="button" className="btn ghost sm" onClick={copyYesterday} disabled={copying}>
             <Icon name="copy" size={15} />

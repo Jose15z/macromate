@@ -619,3 +619,24 @@
 .detected-fields { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 8px; }
 .detected-fields input { min-height: 44px; }
 @media (max-width: 520px) { .detected-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- notebook diary, entry menu, honest reports ---------- */
+.meal { background: linear-gradient(90deg, transparent 27px, color-mix(in srgb, var(--c-coral) 55%, transparent) 27px 29px, transparent 29px) , var(--surface); overflow: visible; }
+.meal .meal-head, .meal .entry, .meal .meal-foot { padding-left: 42px; }
+.meal .entries { border-top-style: dashed; }
+.meal .entry + .entry { border-top: 1px dashed var(--border-strong); }
+.meal .entry:last-child { border-radius: 0; }
+.entry-more { position: relative; }
+.entry-more .icon-btn { width: 44px; height: 44px; border-radius: 50%; }
+.entry-menu { position: absolute; z-index: 20; right: 0; top: 46px; min-width: 220px; display: grid; padding: 6px; border-radius: var(--r-md); background: var(--bg-raised); box-shadow: var(--shadow-pop); }
+.entry-menu button { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 14px; background: none; color: var(--text); font-weight: 700; text-align: left; cursor: pointer; }
+.entry-menu button:hover, .entry-menu button:focus-visible { background: var(--surface-2); }
+.entry-menu .danger { color: var(--danger); }
+.tag-mini { display: inline-block; margin-right: 4px; padding: 2px 8px; border-radius: 10px; background: var(--c-lavender); color: var(--text); font-size: var(--fs-xs); font-weight: 700; }
+.st-full { background: var(--accent-soft); }
+.st-partial { background: var(--c-yellow); }
+.st-none { background: var(--surface-3); }
+.overview-plain { display: grid; gap: var(--s-3); }
+.hide-kcal .entry-kcal, .hide-kcal .meal-kcal, .hide-kcal .meal-summary-kcal { display: none; }
+.hide-targets .card-link[href="/settings#targets"] { display: none; }
+@media (max-width: 480px) { .meal { background: var(--surface); } .meal .meal-head, .meal .entry, .meal .meal-foot { padding-left: var(--s-4); } }
