@@ -16,7 +16,7 @@ export default function FoodListItem({ food, onSelect, onDelete }) {
           {food.brand && <span className="muted"> · {food.brand}</span>}
         </div>
         <div className="food-item-sub">
-          {Math.round(food.kcal_100g)} kcal · P {food.protein_100g.toFixed(1)} · C{" "}
+          <span className="kcal-info">{Math.round(food.kcal_100g)} kcal · </span>P {food.protein_100g.toFixed(1)} · C{" "}
           {food.carbs_100g.toFixed(1)} · F {food.fat_100g.toFixed(1)} (per 100 g)
         </div>
       </div>

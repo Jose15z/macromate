@@ -1,0 +1,182 @@
+[
+  {
+    "id": "apple",
+    "name": {
+      "en": "Apple",
+      "es": "Manzana"
+    },
+    "kind": "fruit",
+    "rarity": 1
+  },
+  {
+    "id": "banana",
+    "name": {
+      "en": "Banana",
+      "es": "Banano"
+    },
+    "kind": "fruit",
+    "rarity": 1
+  },
+  {
+    "id": "strawberry",
+    "name": {
+      "en": "Strawberry",
+      "es": "Fresa"
+    },
+    "kind": "fruit",
+    "rarity": 1
+  },
+  {
+    "id": "blueberry",
+    "name": {
+      "en": "Blueberry",
+      "es": "Arándano"
+    },
+    "kind": "fruit",
+    "rarity": 2
+  },
+  {
+    "id": "mango",
+    "name": {
+      "en": "Mango",
+      "es": "Mango"
+    },
+    "kind": "fruit",
+    "rarity": 2
+  },
+  {
+    "id": "carrot",
+    "name": {
+      "en": "Carrot",
+      "es": "Zanahoria"
+    },
+    "kind": "vegetable",
+    "rarity": 1
+  },
+  {
+    "id": "tomato",
+    "name": {
+      "en": "Tomato",
+      "es": "Tomate"
+    },
+    "kind": "vegetable",
+    "rarity": 1
+  },
+  {
+    "id": "corn",
+    "name": {
+      "en": "Corn",
+      "es": "Maíz"
+    },
+    "kind": "vegetable",
+    "rarity": 1
+  },
+  {
+    "id": "potato",
+    "name": {
+      "en": "Potato",
+      "es": "Papa"
+    },
+    "kind": "vegetable",
+    "rarity": 1
+  },
+  {
+    "id": "mushroom",
+    "name": {
+      "en": "Mushroom",
+      "es": "Hongo"
+    },
+    "kind": "mushroom",
+    "rarity": 2
+  },
+  {
+    "id": "rice",
+    "name": {
+      "en": "Rice",
+      "es": "Arroz"
+    },
+    "kind": "seed",
+    "rarity": 1
+  },
+  {
+    "id": "oats",
+    "name": {
+      "en": "Oats",
+      "es": "Avena"
+    },
+    "kind": "seed",
+    "rarity": 1
+  },
+  {
+    "id": "wheat",
+    "name": {
+      "en": "Wheat",
+      "es": "Trigo"
+    },
+    "kind": "seed",
+    "rarity": 1
+  },
+  {
+    "id": "cocoa",
+    "name": {
+      "en": "Cocoa",
+      "es": "Cacao"
+    },
+    "kind": "seed",
+    "rarity": 2
+  },
+  {
+    "id": "coffee",
+    "name": {
+      "en": "Coffee",
+      "es": "Café"
+    },
+    "kind": "seed",
+    "rarity": 2
+  },
+  {
+    "id": "honey",
+    "name": {
+      "en": "Honey",
+      "es": "Miel"
+    },
+    "kind": "comfort",
+    "rarity": 2
+  },
+  {
+    "id": "milk",
+    "name": {
+      "en": "Cloud milk",
+      "es": "Leche de nube"
+    },
+    "kind": "comfort",
+    "rarity": 1
+  },
+  {
+    "id": "egg",
+    "name": {
+      "en": "Camp egg",
+      "es": "Huevo del campamento"
+    },
+    "kind": "comfort",
+    "rarity": 1
+  },
+  {
+    "id": "herbs",
+    "name": {
+      "en": "Herbs",
+      "es": "Hierbas"
+    },
+    "kind": "herb",
+    "rarity": 1
+  },
+  {
+    "id": "seaweed",
+    "name": {
+      "en": "Seaweed",
+      "es": "Alga"
+    },
+    "kind": "water",
+    "rarity": 2
+  }
+]

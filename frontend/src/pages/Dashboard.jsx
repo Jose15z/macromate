@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../AuthContext";
+import { useAuth, usePrefs } from "../AuthContext";
 import CalorieOverview from "../components/CalorieOverview";
 import Icon from "../components/Icon";
 import SuggestDialog from "../components/SuggestDialog";
@@ -12,6 +12,24 @@ import { getLang, useT } from "../i18n";
 import { MEAL_TYPES, todayISO } from "../utils";
 
 const ONBOARD_KEY = "mm_onboarding_dismissed";
+const ONBOARD_STEPS_KEY = "mm_onboarding_steps";
+
+/* Steps stay done once completed (water is per day, so without this a
+   finished checklist would reappear every morning). */
+function readDoneSteps() {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(ONBOARD_STEPS_KEY) || "[]"));
+  } catch {
+    return new Set();
+  }
+}
+function saveDoneSteps(set) {
+  try {
+    localStorage.setItem(ONBOARD_STEPS_KEY, JSON.stringify([...set]));
+  } catch {
+    /* storage blocked */
+  }
+}
 const DEFAULT_GOALS = { kcal: 2000, protein: 150, carbs: 250, fat: 70 };
 
 function greetingKey() {
@@ -53,12 +71,46 @@ function Onboarding({ profile, hasLogged, hasWater, onDismiss }) {
       profile.carbs_goal === DEFAULT_GOALS.carbs &&
       profile.fat_goal === DEFAULT_GOALS.fat
     );
+  const [remembered] = useState(readDoneSteps);
+  const live = [Boolean(targetsSet), Boolean(hasLogged), Boolean(hasWater)];
+  const done = live.map((d, i) => d || remembered.has(i));
+
+  useEffect(() => {
+    if (live.some((d, i) => d && !remembered.has(i))) {
+      live.forEach((d, i) => d && remembered.add(i));
+      saveDoneSteps(remembered);
+    }
+  });
+
   const steps = [
-    { done: targetsSet, title: t("onboard.s1"), text: t("onboard.s1Text"), to: "/settings#targets", cta: t("onboard.s1Cta") },
-    { done: hasLogged, title: t("onboard.s2"), text: t("onboard.s2Text"), to: `/add?meal=${guessMealByHour()}`, cta: t("onboard.s2Cta") },
-    { done: hasWater, title: t("onboard.s3"), text: t("onboard.s3Text"), to: null, cta: null },
+    { done: done[0], title: t("onboard.s1"), text: t("onboard.s1Text"), to: "/settings#targets", cta: t("onboard.s1Cta") },
+    { done: done[1], title: t("onboard.s2"), text: t("onboard.s2Text"), to: `/add?meal=${guessMealByHour()}`, cta: t("onboard.s2Cta") },
+    { done: done[2], title: t("onboard.s3"), text: t("onboard.s3Text"), to: null, cta: null },
   ];
-  if (steps.every((s) => s.done)) return null;
+  return <OnboardingCard steps={steps} onDismiss={onDismiss} />;
+}
+
+function OnboardingCard({ steps, onDismiss }) {
+  const { t } = useT();
+  // remember which steps were already done when the card mounted, so only a
+  // step completed during this visit plays the check animation
+  const [doneAtMount] = useState(() => steps.map((s) => s.done));
+  const allDone = steps.every((s) => s.done);
+  const finishedOnLoad = doneAtMount.every(Boolean);
+
+  // finished: retire the card for good. If the last step was completed just
+  // now, let "You're all set" and the final tick show for a moment first.
+  useEffect(() => {
+    if (!allDone) return;
+    if (finishedOnLoad) {
+      onDismiss();
+      return;
+    }
+    const id = setTimeout(onDismiss, 2600);
+    return () => clearTimeout(id);
+  }, [allDone, finishedOnLoad, onDismiss]);
+
+  if (allDone && finishedOnLoad) return null;
   const doneCount = steps.filter((s) => s.done).length;
 
   return (
@@ -66,7 +118,9 @@ function Onboarding({ profile, hasLogged, hasWater, onDismiss }) {
       <div className="card-head">
         <div className="stack-sm">
           <h2 id="onboard-title">{t("onboard.title")}</h2>
-          <p className="muted small">{t("onboard.subtitle", { done: doneCount, total: steps.length })}</p>
+          <p className={`small ${allDone ? "c-accent strong" : "muted"}`} role="status">
+            {allDone ? t("onboard.allSet") : t("onboard.subtitle", { done: doneCount, total: steps.length })}
+          </p>
         </div>
         <button type="button" className="btn ghost sm" onClick={onDismiss}>
           {t("onboard.dismiss")}
@@ -74,7 +128,7 @@ function Onboarding({ profile, hasLogged, hasWater, onDismiss }) {
       </div>
       <ol className="onboard-steps">
         {steps.map((s, i) => (
-          <li key={i} className={`onboard-step${s.done ? " done" : ""}`}>
+          <li key={i} className={`onboard-step${s.done ? " done" : ""}${s.done && !doneAtMount[i] ? " just-done" : ""}`}>
             <span className="onboard-check" aria-hidden="true">
               {s.done ? <Icon name="check" size={16} strokeWidth={2.5} /> : i + 1}
             </span>
@@ -95,7 +149,7 @@ function Onboarding({ profile, hasLogged, hasWater, onDismiss }) {
   );
 }
 
-function buildInsights(t, day, water, streak) {
+function buildInsights(t, day, water, streak, quiet) {
   const out = [];
   const h = new Date().getHours();
   const { totals, goals } = day;
@@ -104,6 +158,9 @@ function buildInsights(t, day, water, streak) {
   if (streak >= 3) out.push({ icon: "trophy", tone: "gold", text: t("insight.streak", { n: streak }) });
   if (count === 0) {
     out.push({ icon: "utensils", tone: "", text: t("insight.empty") });
+  } else if (quiet) {
+    // no remarks about amounts for people who chose not to see them
+    return out.length ? out : [{ icon: "checkCircle", tone: "accent", text: t("insight.logged") }];
   } else if (totals.kcal > goals.kcal) {
     out.push({ icon: "alert", tone: "warning", text: t("insight.over", { n: Math.round(totals.kcal - goals.kcal).toLocaleString() }) });
   } else {
@@ -124,6 +181,7 @@ function buildInsights(t, day, water, streak) {
 export default function Dashboard() {
   const { t } = useT();
   const { profile } = useAuth();
+  const prefs = usePrefs();
   const navigate = useNavigate();
   const today = todayISO();
   const { data: day, error, reload } = useDay(today);
@@ -151,14 +209,14 @@ export default function Dashboard() {
   const name = profile?.display_name?.trim();
   const meal = guessMealByHour();
 
-  function dismissOnboarding() {
+  const dismissOnboarding = useCallback(() => {
     try {
       localStorage.setItem(ONBOARD_KEY, "1");
     } catch {
       /* storage blocked */
     }
     setOnboardDismissed(true);
-  }
+  }, []);
 
   const weekAvg = week
     ? Math.round(week.filter((d) => !d.empty).reduce((s, d) => s + d.kcal, 0) / Math.max(1, week.filter((d) => !d.empty).length))
@@ -186,7 +244,9 @@ export default function Dashboard() {
       {error && <ErrorBox message={error} onRetry={() => reload()} retryLabel={t("common.retry")} />}
 
       <div className="grid">
-        {!onboardDismissed && (day || week) && (
+        {/* holds the place while loading, so the cards below do not jump */}
+        {!onboardDismissed && !(day && week && water) && <div className="skeleton span-12 onboarding-wait" aria-hidden="true" />}
+        {!onboardDismissed && day && week && water && (
           <Onboarding profile={profile} hasLogged={hasLoggedEver} hasWater={(water?.ml || 0) > 0} onDismiss={dismissOnboarding} />
         )}
 
@@ -278,7 +338,7 @@ export default function Dashboard() {
           </div>
           {day ? (
             <ul className="insights">
-              {buildInsights(t, day, water, streak).map((x, i) => (
+              {buildInsights(t, day, water, streak, prefs.hide_calories || prefs.hide_targets).map((x, i) => (
                 <li key={i} className={`insight ${x.tone}`}>
                   <span className="insight-icon" aria-hidden="true">
                     <Icon name={x.icon} size={16} />
@@ -296,11 +356,11 @@ export default function Dashboard() {
           </button>
         </section>
 
-        <section className="card span-8" aria-labelledby="week-title">
+        <section className="card span-8 kcal-info" aria-labelledby="week-title">
           <div className="card-head">
             <div className="stack-sm">
               <h2 id="week-title">{t("home.week")}</h2>
-              {week && <p className="muted small num">{t("home.weekAvg", { n: weekAvg.toLocaleString() })}</p>}
+              {week && <p className="muted small num kcal-info">{t("home.weekAvg", { n: weekAvg.toLocaleString() })}</p>}
             </div>
             <Link to="/trends" className="card-link">
               {t("home.allProgress")}
@@ -313,7 +373,7 @@ export default function Dashboard() {
             ) : (
               <BarChart
                 points={week.map((d) => ({ date: d.date, value: d.kcal }))}
-                goal={day?.goals.kcal || profile?.kcal_goal}
+                goal={prefs.hide_targets ? 0 : day?.goals.kcal || profile?.kcal_goal}
                 label={t("home.week")}
               />
             )
@@ -346,7 +406,7 @@ export default function Dashboard() {
                       {t(`meals.${e.meal_type}`)} · {e.grams} g
                     </span>
                   </div>
-                  <div className="list-item-side">
+                  <div className="list-item-side kcal-info">
                     <strong>{Math.round(e.kcal)}</strong>
                     <span className="xs muted">kcal</span>
                   </div>

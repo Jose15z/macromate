@@ -1,12 +1,17 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import * as api from "../api";
-import { useAuth } from "../AuthContext";
+import { useAuth, usePrefs } from "../AuthContext";
 import Icon from "../components/Icon";
 import { PageHeader, Segmented } from "../components/ui/Basics";
 import { useConfirm, useToast } from "../components/ui/Feedback";
 import InfoTip from "../components/ui/InfoTip";
 import Modal from "../components/ui/Modal";
+import ModalCancel from "../components/ui/ModalCancel";
+import * as gameApi from "../game/api";
+import { useGame } from "../game/GameContext";
+import SoundSettings from "../game/components/SoundSettings";
+import { readQuality, saveQuality } from "../game/useMotion";
 import { useT } from "../i18n";
 import { useTheme } from "../theme";
 
@@ -43,9 +48,7 @@ function TargetCalculator({ onApply, onClose }) {
       onClose={onClose}
       actions={
         <>
-          <button type="button" className="btn ghost" onClick={onClose}>
-            {t("common.cancel")}
-          </button>
+          <ModalCancel>{t("common.cancel")}</ModalCancel>
           <button type="button" className="btn primary" disabled={!result} onClick={() => onApply(result)}>
             {t("goals.applyCalc")}
           </button>
@@ -329,7 +332,6 @@ function Account() {
   const { logout } = useAuth();
   const navigate = useNavigate();
   const toast = useToast();
-  const confirm = useConfirm();
   const [currentPw, setCurrentPw] = useState("");
   const [newPw, setNewPw] = useState("");
   const [pwBusy, setPwBusy] = useState(false);
@@ -359,9 +361,9 @@ function Account() {
     }
   }
 
-  async function exportCsv() {
+  async function download(format) {
     try {
-      await api.downloadExport();
+      await api.downloadExport(format);
       toast(t("toast.exported"));
     } catch (err) {
       toast.error(err.message || t("account.exportError"));
@@ -369,8 +371,6 @@ function Account() {
   }
 
   async function signOut() {
-    const ok = await confirm({ title: t("confirm.logoutTitle"), message: t("confirm.logoutText"), confirmLabel: t("account.logout") });
-    if (!ok) return;
     await logout();
     navigate("/login");
   }
@@ -419,10 +419,10 @@ function Account() {
             <strong>{t("account.export")}</strong>
             <p className="muted small">{t("settings.exportText")}</p>
           </div>
-          <button type="button" className="btn" onClick={exportCsv}>
-            <Icon name="download" size={16} />
-            {t("settings.download")}
-          </button>
+          <div className="row">
+            <button type="button" className="btn" onClick={() => download("csv")} aria-label={t("rep.csv")}><Icon name="download" size={16} />CSV</button>
+            <button type="button" className="btn" onClick={() => download("json")} aria-label={t("rep.json")}><Icon name="download" size={16} />JSON</button>
+          </div>
         </div>
         <div className="settings-action">
           <div className="grow">
@@ -452,9 +452,7 @@ function Account() {
           onClose={deleteBusy ? undefined : () => setDeleting(false)}
           actions={
             <>
-              <button type="button" className="btn ghost" onClick={() => setDeleting(false)} disabled={deleteBusy}>
-                {t("common.cancel")}
-              </button>
+              <ModalCancel disabled={deleteBusy}>{t("common.cancel")}</ModalCancel>
               <button type="submit" form="delete-form" className="btn danger solid" disabled={!deletePw || deleteBusy}>
                 {deleteBusy ? t("common.loading") : t("account.deleteBtn")}
               </button>
@@ -478,7 +476,69 @@ function Account() {
   );
 }
 
-const SECTIONS = ["profile", "targets", "appearance", "account"];
+function PrefSwitch({ name, label, hint, inverted = false }) {
+  const { saveProfile } = useAuth();
+  const prefs = usePrefs();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  async function change(on) {
+    setBusy(true);
+    try {
+      await saveProfile({ prefs: { [name]: inverted ? !on : on } });
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <label className="switch-row">
+      <span><strong>{label}</strong><br /><span className="muted small">{hint}</span></span>
+      <input type="checkbox" role="switch" checked={inverted ? !prefs[name] : prefs[name]} disabled={busy} onChange={(e) => change(e.target.checked)} />
+    </label>
+  );
+}
+
+function CampSettings() {
+  const { t } = useT();
+  const { enabled, state, reload } = useGame();
+  const toast = useToast();
+  const confirm = useConfirm();
+  const [quality, setQuality] = useState(readQuality);
+  async function startOver() {
+    const ok = await confirm({ title: t("camp.set.reset"), message: t("camp.set.resetConfirm"), confirmLabel: t("camp.set.resetBtn"), danger: true });
+    if (!ok) return;
+    try {
+      await gameApi.reset();
+      await reload();
+      toast(t("camp.set.resetDone"));
+    } catch (err) {
+      toast.error(err.message);
+    }
+  }
+  return (
+    <div className="stack">
+      <PrefSwitch name="game" label={t("camp.set.game")} hint={t("camp.set.gameHint")} />
+      {enabled && <PrefSwitch name="quests" label={t("camp.set.quests")} hint={t("camp.set.questsHint")} />}
+      <PrefSwitch name="hide_calories" label={t("camp.set.calories")} hint={t("camp.set.caloriesHint")} />
+      <PrefSwitch name="hide_targets" label={t("camp.set.targets")} hint={t("camp.set.targetsHint")} />
+      <div className="field">
+        <span>{t("camp.set.effects")}</span>
+        <Segmented label={t("camp.set.effects")} value={quality} onChange={(v) => { saveQuality(v); setQuality(v); }} options={["auto", "full", "light"].map((v) => ({ value: v, label: t(`camp.set.${v}`) }))} />
+        <span className="field-hint">{t("camp.set.effectsHint")}</span>
+      </div>
+      {enabled && <><hr className="divider" /><h3>{t("snd.title")}</h3><SoundSettings /></>}
+      {enabled && state?.started && (
+        <div className="settings-action danger-zone">
+          <div className="grow"><strong>{t("camp.set.reset")}</strong><p className="muted small">{t("camp.set.resetHint")}</p></div>
+          <button type="button" className="btn danger" onClick={startOver}>{t("camp.set.resetBtn")}</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const SECTIONS = ["profile", "camp", "targets", "appearance", "account"];
 
 export default function Settings() {
   const { t } = useT();
@@ -503,6 +563,9 @@ export default function Settings() {
         <div className="col-stack grow">
           <Section id="profile" title={t("settings.nav.profile")} description={t("settings.profileText")}>
             <ProfileForm />
+          </Section>
+          <Section id="camp" title={t("settings.nav.camp")} description={t("settings.campText")}>
+            <CampSettings />
           </Section>
           <Section id="targets" title={t("settings.nav.targets")} description={t("settings.targetsText")}>
             <TargetsForm />

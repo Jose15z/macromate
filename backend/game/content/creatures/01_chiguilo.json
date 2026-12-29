@@ -1,0 +1,39 @@
+{
+  "id": "chiguilo",
+  "number": 1,
+  "name": "Chiguilo",
+  "family": "gentle",
+  "element": "meadow",
+  "rarity": "common",
+  "habitats": [
+    "meadow",
+    "andes"
+  ],
+  "specialty": "comfort",
+  "stage": 1,
+  "wild": false,
+  "starter": false,
+  "description": {
+    "en": "A huge, round capybara who believes every hill was put there to lean on. Birds nap on its back and it never seems to notice.",
+    "es": "Un chigüiro enorme y redondo convencido de que cada colina existe para recostarse. Los pájaros duermen siesta en su lomo y ni se entera."
+  },
+  "personality": {
+    "en": "Sleepy and generous",
+    "es": "Dormilón y generoso"
+  },
+  "ability": {
+    "en": "Warm Lean: the whole camp relaxes nearby",
+    "es": "Buen respaldo: todo el campamento se relaja a su lado"
+  },
+  "behaviors": [
+    "tree_nap",
+    "group_nap",
+    "deep_sleep",
+    "fire_rest"
+  ],
+  "evolves": [],
+  "assets": {
+    "pack": "original",
+    "license": "proprietary-original"
+  }
+}

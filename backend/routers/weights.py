@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 from auth import get_current_user
 from db import get_conn
-from schemas import DATE_PATTERN, WeightUpsert
+from schemas import DATE_PATTERN, IsoDate, WeightUpsert
 
 router = APIRouter(prefix="/api", tags=["weights"])
 
@@ -27,8 +27,8 @@ def upsert_weight(payload: WeightUpsert, user: dict = Depends(get_current_user))
 @router.get("/weights")
 def list_weights(
     user: dict = Depends(get_current_user),
-    start: str = Query(pattern=DATE_PATTERN),
-    end: str = Query(pattern=DATE_PATTERN),
+    start: IsoDate = Query(pattern=DATE_PATTERN),
+    end: IsoDate = Query(pattern=DATE_PATTERN),
 ):
     conn = get_conn()
     try:

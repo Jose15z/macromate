@@ -1,5 +1,7 @@
 # MacroMate design system
 
+> The colours and overall look below were replaced by the camp redesign. See [design/DESIGN_SYSTEM.md](../design/DESIGN_SYSTEM.md). Rules for forms, dialogs, charts and touch still apply.
+
 This document records the research behind MacroMate's interface, the
 decisions it led to, and the tokens every screen is built from. Change the
 tokens here first and in `frontend/src/styles/tokens.css` second, never in
@@ -68,7 +70,7 @@ stored per device.
 | `--accent` (green) | `#077A4E` | `#2BD483` | Nutrition progress, calories ring, primary actions, success |
 | `--protein` (blue) | `#2F5FE6` | `#5B8CFF` | Protein |
 | `--carbs` (orange) | `#B95500` | `#FF9640` | Carbohydrates (energy) |
-| `--fat` (violet) | `#7444E8` | `#A98BFF` | Fat |
+| `--fat` (rose) | `#C2255C` | `#F472B6` | Fat |
 | `--water` (cyan) | `#03779F` | `#33C2F0` | Hydration |
 | `--gold` (yellow) | `#946500` | `#FFC53D` | Streaks and milestones only |
 | `--warning` | `#B45309` | `#FBBF24` | Over a target |
@@ -80,8 +82,11 @@ Rules:
   mode and **white** in dark mode; green marks progress, not chrome.
 - Macro colours appear only next to their macro's name or value.
 - Never place two accent colours side by side without a label.
+- No violet or lavender anywhere in the product's own design (taste-skill
+  rule): it reads as generic AI styling. Fat is rose, pinker than the error
+  red so the two are never confused.
 - Every text and accent token meets WCAG AA (≥ 4.5:1) on `--surface` in its
-  theme (checked: light accents 4.8–5.6:1 on white, dark accents 5.8–11.6:1
+  theme (checked: light accents 4.8–5.7:1 on white, dark accents 5.8–11.6:1
   on `#141517`; primary buttons 19.5:1).
 
 ## 3. Typography
@@ -110,9 +115,26 @@ never all caps.
 - **Depth:** light mode uses a 1 px border and a faint shadow on cards; dark
   mode uses borders and surface steps only (shadows are invisible on black).
   Only menus, dialogs and sheets get a real shadow.
-- **Motion:** 150 ms for hover/press, 220 ms for sheets and dialogs, 600 ms for
-  ring and bar fills on data change. All motion is disabled under
-  `prefers-reduced-motion`.
+- **Motion** (after Emil Kowalski's design-engineering rules):
+  - Curves: `--ease-out` `cubic-bezier(0.23, 1, 0.32, 1)` for anything
+    entering or responding, `--ease-in-out` `(0.77, 0, 0.175, 1)` for
+    on-screen morphs (rings, meters, sidebar), `--ease-drawer`
+    `(0.32, 0.72, 0, 1)` for bottom sheets, plain `ease` for colour changes.
+    Never `ease-in`, never `transition: all`.
+  - Press: every pressable scales to 0.97 (icons 0.94) in 160 ms.
+  - Hover movement (a 2 px lift on linked cards) only under
+    `(hover: hover) and (pointer: fine)`.
+  - Dialogs enter in 240 ms and leave in 200 ms; sheets enter with the
+    drawer curve in 420 ms; toasts transition in over 400 ms `ease` from
+    below and leave in 200 ms. Exits are always faster than entrances.
+  - Tooltips wait 400 ms on the first hover, then open instantly with no
+    animation while the pointer moves between them.
+  - Data fills (rings, meters) morph over 600 ms. Nothing animates on
+    scroll, and nothing frequent (navigation, list rows) gets an entrance.
+  - Reduced motion removes movement but keeps short fades and colour
+    changes.
+- **Touch targets:** on touch screens every control is at least 44 px tall
+  with 8 px between neighbours.
 
 ## 5. Layout and navigation
 
@@ -133,3 +155,22 @@ control, chips, cards, page header, progress ring, macro bar, stat, info tip,
 modal (bottom sheet on mobile), confirm dialog, toast, empty state, skeleton,
 bar/line/donut charts. All live in `frontend/src/components/ui/` and
 `frontend/src/styles/components.css`.
+
+## 7. Interaction rules
+
+- **Undo over confirm.** Actions that are easy to reverse (removing a
+  logged food) happen at once and offer Undo in a toast for 6 seconds.
+  Confirmation dialogs are only for what cannot be undone: deleting the
+  account, a library food or a recipe.
+- **Optimistic updates.** A removed row leaves immediately and totals
+  update before the server answers; a failure restores the server state
+  and shows an error toast.
+- **Show where things land.** After logging food the diary opens at that
+  meal and the new entries glow briefly.
+- **Theme changes cross-fade** (240 ms, View Transitions) instead of
+  jumping between white and black.
+- **System settings are respected:** reduced motion (no movement, fades
+  kept), increased contrast (darker secondary text and borders), reduced
+  transparency (solid bars instead of frosted ones).
+- **Onboarding finishes for good.** Completed steps stay done; once all
+  three are done the checklist says so and disappears permanently.

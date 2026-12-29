@@ -4,15 +4,21 @@
 
 **Live app:** [mcrmt.vercel.app](https://mcrmt.vercel.app)
 
+![The camp](docs/screenshots/after/home-desktop.png)
+
+A cozy camp of original creatures lives next to a serious food diary. The camp is optional: switch it off in Settings and MacroMate is a plain tracker.
+
 ## Features
 
+- **Camp**: 20 creature forms, 4 habitats, day and night, weather, friendship, evolution, cooking, decorating and 3 minigames. Rewards never depend on how much you eat.
+- **Honest numbers**: missing label values are shown as missing, photo estimates carry a range and a source, and days without entries are not counted as zero.
 - **Daily diary** — foods organized into Breakfast / Lunch / Dinner / Snacks, with per-food, per-meal and per-day macro totals, a calorie ring, and progress bars against your personal targets. Browse any past day, or copy yesterday's meals in one tap.
 - **Progress view** — daily-calorie chart with your goal line, logging streak, 7/30-day averages, and a body-weight log with its own trend chart.
 - **Barcode scanning & text search** — scan a product barcode or search by name; nutrition comes from [OpenFoodFacts](https://world.openfoodfacts.org) (2.9M+ products), including fiber, sugar and sodium when available.
 - **AI photo recognition** — photograph a meal and Gemini identifies the foods, estimates portion sizes, and fills in the macros. Everything is editable before anything is saved, and the feature degrades gracefully when no API key is configured.
 - **AI meal ideas** — "What should I eat?" suggests dishes that fit the macros you have left today.
 - **Manual foods & recipes** — create reusable foods (per serving or per 100 g), and group foods into recipes you log in one tap with a portion multiplier.
-- **Accounts & goals** — registration/login with hashed passwords and revocable tokens; password reset by email, change-password, CSV export, and account deletion. A Mifflin-St Jeor calculator suggests calorie/macro targets.
+- **Accounts & goals** — registration/login with hashed passwords and revocable tokens; password reset by email, change-password, CSV and JSON export, and account deletion. A Mifflin-St Jeor calculator suggests calorie/macro targets.
 - **Bilingual, installable, mobile-first** — English/Spanish (auto-detected, switchable), installable as a PWA on iOS/Android, light + dark themes.
 
 ## Architecture
@@ -58,6 +64,18 @@ python -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/uvicorn main:app --reload --port 8000
 ```
+
+**Backend tests** (offline — Gemini/Claude are stubbed, a temp SQLite DB is used):
+
+```bash
+cd backend
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m pytest tests -v
+```
+
+Set `LIVE_GEMINI_API_KEY` to also run a live photo-recognition check against the real Gemini API.
+
+**Frontend checks**: `npm run lint`, `npm test`, `npm run e2e` (starts its own API and app on a throwaway database).
 
 **Frontend** (port 5173):
 
@@ -108,3 +126,7 @@ Pushes to `main` auto-deploy both halves:
 - **Render** runs the backend (`uvicorn main:app`, with `DATABASE_URL` + `GEMINI_API_KEY` in the environment).
 
 The database lives on Neon's free tier, so data persists across deploys and restarts.
+
+## More documents
+
+`FINAL_REPORT.md` (Spanish), `DECISIONS.md`, `TASKS.md`, [design/](design/), [reports/](reports/), [benchmarks/](benchmarks/README.md).

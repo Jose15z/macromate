@@ -1,0 +1,37 @@
+{
+  "id": "lagooma",
+  "number": 10,
+  "name": "Lagooma",
+  "family": "tide",
+  "element": "water",
+  "rarity": "rare",
+  "habitats": [
+    "bay"
+  ],
+  "specialty": "water",
+  "stage": 3,
+  "wild": false,
+  "starter": false,
+  "description": {
+    "en": "The scarf around its neck is real water. Small fish have been seen commuting through it.",
+    "es": "La bufanda de su cuello es agua de verdad. Se han visto pececitos usándola para ir al trabajo."
+  },
+  "personality": {
+    "en": "Gentle and watchful",
+    "es": "Amable y atento"
+  },
+  "ability": {
+    "en": "Calm Waters: soothes the whole shore",
+    "es": "Aguas mansas: calma toda la orilla"
+  },
+  "behaviors": [
+    "river_bath",
+    "group_nap",
+    "stargazing"
+  ],
+  "evolves": [],
+  "assets": {
+    "pack": "original",
+    "license": "proprietary-original"
+  }
+}

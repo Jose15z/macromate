@@ -1,0 +1,289 @@
+[
+  {
+    "id": "berry_oats",
+    "name": {
+      "en": "Berry oatmeal",
+      "es": "Avena de frutos del bosque"
+    },
+    "type": "breakfast",
+    "level": 1,
+    "ingredients": {
+      "oats": 2,
+      "strawberry": 2,
+      "milk": 1
+    },
+    "keywords": [
+      "oat",
+      "avena",
+      "cereal",
+      "granola",
+      "porridge"
+    ]
+  },
+  {
+    "id": "garden_soup",
+    "name": {
+      "en": "Garden soup",
+      "es": "Sopa de verduras"
+    },
+    "type": "soup",
+    "level": 1,
+    "ingredients": {
+      "carrot": 2,
+      "potato": 1,
+      "herbs": 1
+    },
+    "keywords": [
+      "soup",
+      "sopa",
+      "caldo",
+      "crema",
+      "broth"
+    ]
+  },
+  {
+    "id": "camp_salad",
+    "name": {
+      "en": "Garden salad",
+      "es": "Ensalada de jardín"
+    },
+    "type": "salad",
+    "level": 1,
+    "ingredients": {
+      "tomato": 1,
+      "carrot": 1,
+      "herbs": 1
+    },
+    "keywords": [
+      "salad",
+      "ensalada",
+      "lettuce",
+      "lechuga",
+      "vegetable",
+      "verdura"
+    ]
+  },
+  {
+    "id": "honey_pancakes",
+    "name": {
+      "en": "Honey pancakes",
+      "es": "Panqueques de miel"
+    },
+    "type": "breakfast",
+    "level": 2,
+    "ingredients": {
+      "wheat": 2,
+      "egg": 1,
+      "honey": 1
+    },
+    "keywords": [
+      "pancake",
+      "panqueque",
+      "waffle",
+      "bread",
+      "pan",
+      "toast",
+      "tostada",
+      "egg",
+      "huevo"
+    ]
+  },
+  {
+    "id": "fruit_bowl",
+    "name": {
+      "en": "Fruit bowl",
+      "es": "Bowl de frutas"
+    },
+    "type": "snack",
+    "level": 1,
+    "ingredients": {
+      "apple": 1,
+      "banana": 1,
+      "strawberry": 1
+    },
+    "keywords": [
+      "fruit",
+      "fruta",
+      "apple",
+      "manzana",
+      "banana",
+      "banano",
+      "berry",
+      "orange",
+      "naranja",
+      "yogurt"
+    ]
+  },
+  {
+    "id": "mango_smoothie",
+    "name": {
+      "en": "Mango smoothie",
+      "es": "Batido de mango"
+    },
+    "type": "drink",
+    "level": 2,
+    "ingredients": {
+      "mango": 2,
+      "milk": 1
+    },
+    "keywords": [
+      "smoothie",
+      "batido",
+      "juice",
+      "jugo",
+      "shake",
+      "milk",
+      "leche"
+    ]
+  },
+  {
+    "id": "tropical_rice",
+    "name": {
+      "en": "Tropical rice",
+      "es": "Arroz tropical"
+    },
+    "type": "main",
+    "level": 3,
+    "ingredients": {
+      "rice": 2,
+      "mango": 1,
+      "herbs": 1
+    },
+    "keywords": [
+      "rice",
+      "arroz",
+      "chicken",
+      "pollo",
+      "sushi",
+      "fish",
+      "pescado",
+      "salmon",
+      "tuna",
+      "atún"
+    ]
+  },
+  {
+    "id": "little_arepas",
+    "name": {
+      "en": "Little arepas",
+      "es": "Arepitas del campamento"
+    },
+    "type": "colombian",
+    "level": 3,
+    "ingredients": {
+      "corn": 3,
+      "milk": 1
+    },
+    "keywords": [
+      "arepa",
+      "corn",
+      "maíz",
+      "empanada",
+      "tamal",
+      "tortilla",
+      "taco"
+    ]
+  },
+  {
+    "id": "mushroom_stew",
+    "name": {
+      "en": "Moonlight stew",
+      "es": "Estofado luz de luna"
+    },
+    "type": "soup",
+    "level": 4,
+    "ingredients": {
+      "mushroom": 2,
+      "potato": 2,
+      "herbs": 1
+    },
+    "keywords": [
+      "stew",
+      "guiso",
+      "mushroom",
+      "hongo",
+      "beef",
+      "carne",
+      "meat",
+      "pork",
+      "cerdo",
+      "potato",
+      "papa"
+    ]
+  },
+  {
+    "id": "cocoa_cookies",
+    "name": {
+      "en": "Cocoa cookies",
+      "es": "Galletas de cacao"
+    },
+    "type": "dessert",
+    "level": 4,
+    "ingredients": {
+      "cocoa": 2,
+      "wheat": 2,
+      "egg": 1
+    },
+    "keywords": [
+      "cookie",
+      "galleta",
+      "chocolate",
+      "cake",
+      "torta",
+      "ice cream",
+      "helado",
+      "dessert",
+      "postre"
+    ]
+  },
+  {
+    "id": "camp_sancocho",
+    "name": {
+      "en": "Camp sancocho",
+      "es": "Sancocho del campamento"
+    },
+    "type": "colombian",
+    "level": 6,
+    "ingredients": {
+      "corn": 2,
+      "potato": 2,
+      "carrot": 1,
+      "herbs": 2
+    },
+    "keywords": [
+      "sancocho",
+      "ajiaco",
+      "bean",
+      "frijol",
+      "fríjol",
+      "lentil",
+      "lenteja",
+      "bandeja",
+      "plantain",
+      "plátano"
+    ]
+  },
+  {
+    "id": "sunrise_coffee",
+    "name": {
+      "en": "Sunrise coffee",
+      "es": "Café del amanecer"
+    },
+    "type": "drink",
+    "level": 5,
+    "ingredients": {
+      "coffee": 2,
+      "milk": 1,
+      "honey": 1
+    },
+    "keywords": [
+      "coffee",
+      "café",
+      "tea",
+      "té",
+      "latte",
+      "cappuccino",
+      "tinto"
+    ]
+  }
+]

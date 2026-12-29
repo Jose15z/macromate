@@ -1,0 +1,45 @@
+{
+  "id": "plipkin",
+  "number": 8,
+  "name": "Plipkin",
+  "family": "tide",
+  "element": "water",
+  "rarity": "common",
+  "habitats": [
+    "bay",
+    "meadow"
+  ],
+  "specialty": "water",
+  "stage": 1,
+  "wild": true,
+  "starter": true,
+  "description": {
+    "en": "An otter pup that carries one favourite pebble everywhere and introduces it to strangers.",
+    "es": "Una cría de nutria que lleva a todas partes su piedrita favorita y se la presenta a los desconocidos."
+  },
+  "personality": {
+    "en": "Playful and chatty",
+    "es": "Juguetón y conversador"
+  },
+  "ability": {
+    "en": "Pebble Skip: finds things by the water",
+    "es": "Salto de piedra: encuentra cosas junto al agua"
+  },
+  "behaviors": [
+    "river_bath",
+    "butterfly_play",
+    "deep_sleep"
+  ],
+  "evolves": [
+    {
+      "to": "rippletot",
+      "friendship": 3,
+      "level": 3,
+      "item": "growth_bloom"
+    }
+  ],
+  "assets": {
+    "pack": "original",
+    "license": "proprietary-original"
+  }
+}

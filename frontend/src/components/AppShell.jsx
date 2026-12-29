@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
-import { NavLink, useLocation, useNavigate } from "react-router-dom";
-import { useAuth } from "../AuthContext";
+import { NavLink, useLocation } from "react-router-dom";
+import { useAuth, usePrefs } from "../AuthContext";
+import GameIcon from "../game/art/GameIcon";
+import { useGame } from "../game/GameContext";
 import { useT } from "../i18n";
 import Icon from "./Icon";
 import Logo from "./Logo";
@@ -8,14 +10,26 @@ import ThemeToggle from "./ThemeToggle";
 
 const SIDEBAR_KEY = "mm_sidebar_collapsed";
 
-const NAV = [
-  { to: "/", icon: "home", key: "nav.dashboard", end: true },
-  { to: "/diary", icon: "book", key: "nav.diary" },
-  { to: "/nutrition", icon: "pie", key: "nav.nutrition" },
-  { to: "/add", icon: "search", key: "nav.search" },
-  { to: "/trends", icon: "barChart", key: "nav.progress" },
-  { to: "/settings", icon: "settings", key: "nav.settings" },
+const SCAN = { to: "/add", icon: "log", key: "nav.log", short: "nav.logShort" };
+const WITH_CAMP = [
+  { to: "/", icon: "camp", key: "nav.camp", end: true },
+  { to: "/diary", icon: "diary", key: "nav.diary", short: "nav.diaryShort" },
+  SCAN,
+  { to: "/collection", icon: "collection", key: "nav.collection", short: "nav.collectionShort" },
 ];
+const WITHOUT_CAMP = [
+  { to: "/", icon: "today", key: "nav.today", end: true },
+  { to: "/diary", icon: "diary", key: "nav.diary", short: "nav.diaryShort" },
+  SCAN,
+  { to: "/trends", icon: "report", key: "nav.reports" },
+];
+const CAMP_EXTRA = [
+  { to: "/kitchen", icon: "kitchen", key: "nav.kitchen" },
+  { to: "/today", icon: "today", key: "nav.today" },
+  { to: "/trends", icon: "report", key: "nav.reports" },
+];
+const PLAIN_EXTRA = [{ to: "/nutrition", icon: "today", key: "nav.nutrition" }, { to: "/recipes", icon: "recipes", key: "menu.recipes" }];
+const MENU = { to: "/menu", icon: "menu", key: "nav.menu" };
 
 function initials(profile, user) {
   const name = (profile?.display_name || user?.email || "?").trim();
@@ -25,6 +39,8 @@ function initials(profile, user) {
 function Sidebar({ collapsed, onToggle }) {
   const { t } = useT();
   const { user, profile } = useAuth();
+  const { enabled } = useGame();
+  const items = enabled ? [...WITH_CAMP, ...CAMP_EXTRA, MENU] : [...WITHOUT_CAMP, ...PLAIN_EXTRA, MENU];
 
   return (
     <aside className={`sidebar${collapsed ? " collapsed" : ""}`} aria-label={t("nav.main")}>
@@ -45,16 +61,16 @@ function Sidebar({ collapsed, onToggle }) {
       </div>
 
       <nav className="sidebar-nav">
-        {NAV.map((item) => (
+        {items.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
             end={item.end}
-            className="nav-item"
+            className={`nav-item${item === SCAN ? " nav-log" : ""}`}
             aria-label={t(item.key)}
             title={collapsed ? t(item.key) : undefined}
           >
-            <Icon name={item.icon} size={20} />
+            <GameIcon name={item.icon} size={28} />
             <span className="nav-label">{t(item.key)}</span>
           </NavLink>
         ))}
@@ -65,7 +81,7 @@ function Sidebar({ collapsed, onToggle }) {
         <NavLink
           to="/settings"
           className="profile-chip"
-          aria-label={`${t("nav.profile")}: ${profile?.display_name || user?.email || ""}`}
+          aria-label={collapsed ? `${t("nav.profile")}: ${profile?.display_name || user?.email || ""}` : undefined}
           title={collapsed ? user?.email : undefined}
         >
           <span className="avatar" aria-hidden="true">
@@ -102,43 +118,31 @@ function TopBar() {
 
 function TabBar() {
   const { t } = useT();
-  const navigate = useNavigate();
-  const items = [
-    { to: "/", icon: "home", key: "nav.home", end: true },
-    { to: "/diary", icon: "book", key: "nav.diaryShort" },
-    null,
-    { to: "/trends", icon: "barChart", key: "nav.progress" },
-    { to: "/settings", icon: "user", key: "nav.profile" },
-  ];
+  const { enabled } = useGame();
+  const items = [...(enabled ? WITH_CAMP : WITHOUT_CAMP), MENU];
   return (
     <nav className="tabbar" aria-label={t("nav.main")}>
-      {items.map((item, i) =>
-        item ? (
-          <NavLink key={item.to} to={item.to} end={item.end} className="tab-item">
-            <Icon name={item.icon} size={22} />
-            <span>{t(item.key)}</span>
-          </NavLink>
-        ) : (
-          <button
-            key={i}
-            type="button"
-            className="tab-add"
-            onClick={() => navigate("/add")}
-            aria-label={t("nav.addFood")}
-          >
-            <span className="tab-add-circle">
-              <Icon name="plus" size={26} strokeWidth={2.25} />
-            </span>
-            <span>{t("nav.add")}</span>
-          </button>
-        )
-      )}
+      {items.map((item) => (
+        <NavLink key={item.to} to={item.to} end={item.end} className={item === SCAN ? "tab-add" : "tab-item"} aria-label={item === SCAN ? t(item.key) : undefined}>
+          {item === SCAN ? <span className="tab-add-circle"><GameIcon name="log" size={36} /></span> : <GameIcon name={item.icon} size={30} />}
+          <span>{t(item.short || item.key)}</span>
+        </NavLink>
+      ))}
     </nav>
   );
 }
 
 export default function AppShell({ children }) {
   const location = useLocation();
+  const { enabled, state } = useGame();
+  const prefs = usePrefs();
+  // on <html>, so dialogs outside the shell follow it too
+  useEffect(() => {
+    document.documentElement.classList.toggle("hide-kcal", prefs.hide_calories);
+    return () => document.documentElement.classList.remove("hide-kcal");
+  }, [prefs.hide_calories]);
+  const home = enabled && location.pathname === "/";
+  const mode = home ? (state && !state.started ? " on-start" : " on-camp") : "";
   const [collapsed, setCollapsed] = useState(() => {
     try {
       return localStorage.getItem(SIDEBAR_KEY) === "1";
@@ -164,7 +168,7 @@ export default function AppShell({ children }) {
   }, [location.pathname]);
 
   return (
-    <div className={`shell${collapsed ? " is-collapsed" : ""}`}>
+    <div className={`shell${collapsed ? " is-collapsed" : ""}${mode}${prefs.hide_targets ? " hide-targets" : ""}`}>
       <Sidebar collapsed={collapsed} onToggle={toggle} />
       <TopBar />
       <main className="content" id="main">

@@ -1,0 +1,43 @@
+{
+  "id": "cindertuft",
+  "number": 6,
+  "name": "Cindertuft",
+  "family": "ember",
+  "element": "fire",
+  "rarity": "uncommon",
+  "habitats": [
+    "andes"
+  ],
+  "specialty": "cooking",
+  "stage": 2,
+  "wild": false,
+  "starter": false,
+  "description": {
+    "en": "The tuft on its head glows brighter when soup is nearly ready.",
+    "es": "El mechón de su cabeza brilla más cuando la sopa está casi lista."
+  },
+  "personality": {
+    "en": "Cheerful and impatient",
+    "es": "Alegre e impaciente"
+  },
+  "ability": {
+    "en": "Slow Simmer: brings spices home",
+    "es": "Fuego lento: trae especias a casa"
+  },
+  "behaviors": [
+    "fire_rest",
+    "stargazing"
+  ],
+  "evolves": [
+    {
+      "to": "hearthorn",
+      "friendship": 4,
+      "level": 7,
+      "item": "growth_bloom"
+    }
+  ],
+  "assets": {
+    "pack": "original",
+    "license": "proprietary-original"
+  }
+}

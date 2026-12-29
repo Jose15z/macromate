@@ -1,0 +1,45 @@
+{
+  "id": "bramblo",
+  "number": 3,
+  "name": "Bramblo",
+  "family": "botanic",
+  "element": "plant",
+  "rarity": "uncommon",
+  "habitats": [
+    "meadow",
+    "forest"
+  ],
+  "specialty": "fruit",
+  "stage": 2,
+  "wild": false,
+  "starter": false,
+  "description": {
+    "en": "Berries ripen between its leaves. It shakes them loose for anyone who asks nicely.",
+    "es": "Entre sus hojas maduran bayas. Se sacude para regalarlas a quien se lo pida con cariño."
+  },
+  "personality": {
+    "en": "Helpful and a bit proud",
+    "es": "Servicial y algo orgulloso"
+  },
+  "ability": {
+    "en": "Berry Shake: gathers in small bunches",
+    "es": "Sacudida de bayas: recolecta en racimos"
+  },
+  "behaviors": [
+    "leaf_rest",
+    "tree_nap",
+    "butterfly_play"
+  ],
+  "evolves": [
+    {
+      "to": "grovemoss",
+      "friendship": 4,
+      "level": 7,
+      "item": "growth_bloom"
+    }
+  ],
+  "assets": {
+    "pack": "original",
+    "license": "proprietary-original"
+  }
+}

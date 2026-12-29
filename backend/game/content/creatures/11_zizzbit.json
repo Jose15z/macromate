@@ -1,0 +1,44 @@
+{
+  "id": "zizzbit",
+  "number": 11,
+  "name": "Zizzbit",
+  "family": "spark",
+  "element": "electric",
+  "rarity": "uncommon",
+  "habitats": [
+    "meadow",
+    "bay"
+  ],
+  "specialty": "treasure",
+  "stage": 1,
+  "wild": true,
+  "starter": false,
+  "description": {
+    "en": "A long-legged jerboa that stores static in its tail tuft and high-fives with a tiny snap.",
+    "es": "Un jerbo de patas largas que guarda estática en el mechón de la cola y choca los cinco con un chispazo."
+  },
+  "personality": {
+    "en": "Can't sit still",
+    "es": "No se queda quieto"
+  },
+  "ability": {
+    "en": "Quick Feet: brings back shiny finds",
+    "es": "Pies rápidos: vuelve con hallazgos brillantes"
+  },
+  "behaviors": [
+    "butterfly_play",
+    "tree_nap"
+  ],
+  "evolves": [
+    {
+      "to": "voltuft",
+      "friendship": 3,
+      "level": 5,
+      "item": "sun_charm"
+    }
+  ],
+  "assets": {
+    "pack": "original",
+    "license": "proprietary-original"
+  }
+}

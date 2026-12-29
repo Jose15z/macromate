@@ -1,8 +1,9 @@
-from fastapi import APIRouter, Depends, Path
+from fastapi import APIRouter, Depends, HTTPException, Path
 
 from auth import get_current_user
 from db import get_conn
 import ratelimit
+from nutrition.barcode import is_probable_typo
 from off_client import fetch_product
 from schemas import BARCODE_PATTERN
 
@@ -17,6 +18,11 @@ def get_product(
     """Look up a product on OpenFoodFacts. If the user already has a food for
     this barcode, its id is included so the client can reuse it."""
     ratelimit.hit(f"off:{user['id']}", limit=60, window=60)
+    if is_probable_typo(barcode):
+        raise HTTPException(
+            status_code=422,
+            detail="That barcode has a mistyped digit. Check the number and try again",
+        )
     product = fetch_product(barcode)
 
     conn = get_conn()

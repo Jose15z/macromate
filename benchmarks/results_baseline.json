@@ -1,0 +1,18 @@
+{
+ "commit": "1227397",
+ "labels": {
+  "products": 60,
+  "values": 240,
+  "invented_zeros": 36,
+  "wrong_values": 0,
+  "products_with_invented_zeros_pct": 18.3
+ },
+ "reference_lookup": {
+  "status": "did not exist",
+  "note": "nutrients came from the vision model's memory"
+ },
+ "photo_recognition": {
+  "status": "not_run",
+  "reason": "pass --live N with an API key to measure photo recognition"
+ }
+}

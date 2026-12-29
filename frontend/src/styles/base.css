@@ -19,11 +19,10 @@ body {
   font-size: var(--fs-body);
   line-height: 1.47;
   color: var(--text);
-  background: var(--bg);
+  background: var(--paper), var(--bg);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  font-feature-settings: "ss01" on;
 }
 
 h1,
@@ -32,11 +31,12 @@ h3,
 h4 {
   margin: 0;
   color: var(--text);
-  letter-spacing: -0.02em;
+  font-family: var(--font-title);
+  letter-spacing: 0;
 }
-h1 { font-size: var(--fs-h1); line-height: 1.2; font-weight: 700; }
-h2 { font-size: var(--fs-h2); line-height: 1.3; font-weight: 650; }
-h3 { font-size: var(--fs-h3); line-height: 1.35; font-weight: 600; letter-spacing: -0.01em; }
+h1 { font-size: var(--fs-h1); line-height: 1.2; font-weight: 600; }
+h2 { font-size: var(--fs-h2); line-height: 1.3; font-weight: 600; }
+h3 { font-size: var(--fs-h3); line-height: 1.35; font-weight: 600; }
 p { margin: 0; }
 
 a {
@@ -108,13 +108,57 @@ svg {
 .c-water { color: var(--water); }
 .c-accent { color: var(--accent); }
 
+/* Reduced motion = no movement, but keep the short fades and colour
+   changes that explain what happened (Emil: "fewer and gentler, not zero").
+   Movement-specific overrides live next to each component. */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+  :root { --press: 1; }
+  html { scroll-behavior: auto; }
+  .skeleton,
+  .scan-line { animation: none; }
+  .ring-progress,
+  .meter-fill,
+  .bar-fill,
+  .sidebar,
+  .content { transition: none; }
+  .quicklog-btn:hover,
+  .method:hover,
+  .icon-btn:active,
+  .tab-add:active .tab-add-circle,
+  .tab-item:active .gicon,
+  .list-item:active { transform: none !important; }
+}
+
+/* Touch: our own press feedback replaces the grey tap flash, and
+   manipulation removes any double-tap-zoom delay on controls. */
+button,
+a,
+[role="button"],
+input,
+select,
+label {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Size-specific tracking (Apple typography): tighter as type grows,
+   slightly open on the smallest labels for legibility. */
+.xs,
+.badge,
+.eq-label,
+.macro-row-foot,
+.stat-hint,
+.field-hint,
+.chart-label,
+.tab-item,
+.tab-add { letter-spacing: 0.01em; }
+.overview-big,
+.stat-value,
+.portion-kcal-value { font-variant-numeric: tabular-nums; }
+
+/* Theme switch cross-fade (View Transitions) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+  animation-timing-function: ease;
 }

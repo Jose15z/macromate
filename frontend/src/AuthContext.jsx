@@ -60,6 +60,12 @@ export function AuthProvider({ children }) {
   );
 }
 
+/** Display and game preferences, with everything on by default. */
+export function usePrefs() {
+  const prefs = useContext(AuthContext)?.profile?.prefs;
+  return { game: true, quests: true, hide_calories: false, hide_targets: false, ...prefs };
+}
+
 export function useAuth() {
   return useContext(AuthContext);
 }

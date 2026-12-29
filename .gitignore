@@ -11,3 +11,15 @@ backend/macromate.db
 
 # OS
 .DS_Store
+
+# generated knowledge graph and test output
+graphify-out/
+frontend/test-results/
+frontend/playwright-report/
+.pytest_cache/
+
+# downloaded public datasets (rebuild with benchmarks/fetch_datasets.py)
+benchmarks/.cache/
+
+# local-only reference art must never be committed (see DECISIONS.md)
+frontend/src/game/packs/local_reference/

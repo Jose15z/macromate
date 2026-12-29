@@ -1,0 +1,52 @@
+{
+  "id": "morfli",
+  "number": 13,
+  "name": "Morfli",
+  "family": "shift",
+  "element": "neutral",
+  "rarity": "uncommon",
+  "habitats": [
+    "meadow",
+    "bay",
+    "forest"
+  ],
+  "specialty": "seed",
+  "stage": 1,
+  "wild": true,
+  "starter": false,
+  "description": {
+    "en": "A soft salamander that has not decided what to be yet, and is in no hurry.",
+    "es": "Una salamandra suave que todavía no ha decidido qué quiere ser, y no tiene prisa."
+  },
+  "personality": {
+    "en": "Adaptable and dreamy",
+    "es": "Adaptable y soñador"
+  },
+  "ability": {
+    "en": "Maybe: can do a bit of everything",
+    "es": "Tal vez: sabe hacer un poco de todo"
+  },
+  "behaviors": [
+    "leaf_rest",
+    "river_bath",
+    "deep_sleep"
+  ],
+  "evolves": [
+    {
+      "to": "solmorf",
+      "friendship": 3,
+      "level": 5,
+      "item": "sun_charm"
+    },
+    {
+      "to": "lunamorf",
+      "friendship": 3,
+      "level": 5,
+      "item": "moon_charm"
+    }
+  ],
+  "assets": {
+    "pack": "original",
+    "license": "proprietary-original"
+  }
+}

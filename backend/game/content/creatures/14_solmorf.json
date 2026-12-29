@@ -1,0 +1,36 @@
+{
+  "id": "solmorf",
+  "number": 14,
+  "name": "Solmorf",
+  "family": "shift",
+  "element": "light",
+  "rarity": "rare",
+  "habitats": [
+    "meadow"
+  ],
+  "specialty": "seed",
+  "stage": 2,
+  "wild": false,
+  "starter": false,
+  "description": {
+    "en": "It chose mornings. Its frills open like petals at sunrise.",
+    "es": "Eligió las mañanas. Sus branquias se abren como pétalos al amanecer."
+  },
+  "personality": {
+    "en": "Radiant and kind",
+    "es": "Radiante y amable"
+  },
+  "ability": {
+    "en": "First Light: seeds sprout early",
+    "es": "Primera luz: las semillas brotan antes"
+  },
+  "behaviors": [
+    "leaf_rest",
+    "butterfly_play"
+  ],
+  "evolves": [],
+  "assets": {
+    "pack": "original",
+    "license": "proprietary-original"
+  }
+}

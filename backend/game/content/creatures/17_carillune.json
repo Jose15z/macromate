@@ -1,0 +1,37 @@
+{
+  "id": "carillune",
+  "number": 17,
+  "name": "Carillune",
+  "family": "melody",
+  "element": "sound",
+  "rarity": "rare",
+  "habitats": [
+    "andes",
+    "forest"
+  ],
+  "specialty": "decor",
+  "stage": 2,
+  "wild": false,
+  "starter": false,
+  "description": {
+    "en": "Its long tail feathers chime at different notes. It is always composing.",
+    "es": "Las plumas de su cola suenan en notas distintas. Siempre está componiendo."
+  },
+  "personality": {
+    "en": "Elegant and warm",
+    "es": "Elegante y cálido"
+  },
+  "ability": {
+    "en": "Evening Chime: marks the end of the day",
+    "es": "Campanada: anuncia el final del día"
+  },
+  "behaviors": [
+    "stargazing",
+    "group_nap"
+  ],
+  "evolves": [],
+  "assets": {
+    "pack": "original",
+    "license": "proprietary-original"
+  }
+}

@@ -95,10 +95,10 @@ export function PortionPanel({ food, meal, onMealChange, grams, onGramsChange, r
         </span>
       </div>
 
-      <div className="portion-kcal">
-        <span className="portion-kcal-value num">{Math.round(kcal).toLocaleString()}</span>
+      <div className="portion-kcal kcal-info">
+        <span className="portion-kcal-value num">{food.kcal_100g == null ? "—" : Math.round(kcal).toLocaleString()}</span>
         <span className="muted">kcal</span>
-        {remainingKcal != null && remainingKcal > 0 && (
+        {food.kcal_100g != null && remainingKcal != null && remainingKcal > 0 && (
           <span className="badge num">{t("portion.ofRemaining", { n: Math.round((kcal / remainingKcal) * 100) })}</span>
         )}
       </div>
@@ -113,7 +113,7 @@ export function PortionPanel({ food, meal, onMealChange, grams, onGramsChange, r
               <span className={`dot c-${k}`} aria-hidden="true" />
               {t(`dash.${k}`)}
             </span>
-            <strong className="num">{round1(v * scale)} g</strong>
+            <strong className="num">{v == null ? "—" : `${round1(v * scale)} g`}</strong>
           </div>
         ))}
       </div>

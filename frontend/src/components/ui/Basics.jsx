@@ -61,7 +61,7 @@ export function ErrorBox({ message, onRetry, retryLabel }) {
 }
 
 export function MacroInline({ protein, carbs, fat }) {
-  const f = (n) => (Math.round(n * 10) / 10).toLocaleString();
+  const f = (n) => (n == null ? "—" : (Math.round(n * 10) / 10).toLocaleString());
   return (
     <span className="macro-inline">
       <span>

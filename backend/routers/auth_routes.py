@@ -1,4 +1,5 @@
 import html
+import json
 import os
 import secrets
 from datetime import datetime, timedelta, timezone
@@ -24,6 +25,7 @@ from schemas import (
     DeleteAccountRequest,
     ForgotPasswordRequest,
     LoginRequest,
+    Preferences,
     ProfileUpdate,
     RegisterRequest,
     ResetPasswordRequest,
@@ -35,6 +37,14 @@ RESET_TTL_MINUTES = 30
 router = APIRouter(prefix="/api", tags=["auth"])
 
 
+def _prefs(row) -> dict:
+    """Stored preferences over the defaults; unknown keys are ignored."""
+    try:
+        return Preferences(**json.loads(row["prefs"] or "{}")).model_dump()
+    except ValueError:
+        return Preferences().model_dump()
+
+
 def _profile_dict(row) -> dict:
     return {
         "display_name": row["display_name"],
@@ -43,6 +53,7 @@ def _profile_dict(row) -> dict:
         "carbs_goal": row["carbs_goal"],
         "fat_goal": row["fat_goal"],
         "water_goal_ml": row["water_goal_ml"],
+        "prefs": _prefs(row),
     }
 
 
@@ -262,8 +273,12 @@ def me(user: dict = Depends(get_current_user)):
 @router.put("/me")
 def update_me(payload: ProfileUpdate, user: dict = Depends(get_current_user)):
     fields = {k: v for k, v in payload.model_dump().items() if v is not None}
+    changed_prefs = {k: v for k, v in (fields.pop("prefs", None) or {}).items() if v is not None}
     conn = get_conn()
     try:
+        if changed_prefs:
+            row = conn.execute("SELECT prefs FROM profiles WHERE user_id = ?", (user["id"],)).fetchone()
+            fields["prefs"] = json.dumps({**_prefs(row), **changed_prefs})
         if fields:
             sets = ", ".join(f"{k} = ?" for k in fields)
             conn.execute(

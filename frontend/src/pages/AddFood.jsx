@@ -31,8 +31,8 @@ function FoodRow({ food, onSelect, onDelete, deleteLabel }) {
             <MacroInline protein={food.protein_100g} carbs={food.carbs_100g} fat={food.fat_100g} />
           </span>
         </span>
-        <span className="list-item-side">
-          <strong>{Math.round(food.kcal_100g)}</strong>
+        <span className="list-item-side kcal-info">
+          <strong>{food.kcal_100g == null ? "—" : Math.round(food.kcal_100g)}</strong>
           <span className="xs muted">kcal/100 g</span>
         </span>
         <span className="food-row-add" aria-hidden="true">
@@ -90,7 +90,7 @@ function RecipeLogDialog({ recipe, meal, onConfirm, onCancel }) {
         <input type="number" min="0.1" step="0.1" value={factor} onChange={(e) => setFactor(e.target.value)} aria-label={t("recipe.portions")} />
       </div>
       <div className="nutri-grid">
-        <div className="nutri-cell">
+        <div className="nutri-cell kcal-info">
           <span className="nutri-name">kcal</span>
           <strong className="num">{Math.round(recipe.totals.kcal * f)}</strong>
         </div>
@@ -109,6 +109,9 @@ function RecipeLogDialog({ recipe, meal, onConfirm, onCancel }) {
   );
 }
 
+/* Results with missing label values open the product page, which asks for them. */
+const hasGaps = (p) => ["kcal", "protein", "carbs", "fat"].some((k) => p[`${k}_100g`] == null);
+
 export default function AddFood() {
   const { t } = useT();
   const navigate = useNavigate();
@@ -122,77 +125,51 @@ export default function AddFood() {
 
   const [tab, setTab] = useState("recent");
   const [search, setSearch] = useState("");
-  const [foods, setFoods] = useState(null);
-  const [recipes, setRecipes] = useState(null);
-  const [offResults, setOffResults] = useState(null);
-  const [offLoading, setOffLoading] = useState(false);
-  const [offError, setOffError] = useState("");
+  // answers remember which question they belong to, so a stale list never shows
+  const [library, setLibrary] = useState({});
+  const [off, setOff] = useState({});
   const [offRetry, setOffRetry] = useState(0);
-  const [error, setError] = useState("");
   const [selected, setSelected] = useState(null);
   const [selectedRecipe, setSelectedRecipe] = useState(null);
 
   const query = search.trim();
   const searching = query.length >= 2;
 
+  const libraryKey = searching ? `search:${query}` : tab;
+  const { foods, recipes, error } = library.key === libraryKey ? library : {};
+  const offKey = `${query}|${offRetry}`;
+  const { results: offResults, error: offError } = off.key === offKey ? off : {};
+  const offLoading = query.length >= 3 && off.key !== offKey;
+
   // own library (tab list, or library matches while searching)
   useEffect(() => {
     let alive = true;
-    setError("");
-    if (tab === "recipes" && !searching) {
-      setRecipes(null);
-      api
-        .listRecipes()
-        .then((data) => alive && setRecipes(data.recipes))
-        .catch((err) => alive && setError(err.message || t("add.loadError")));
-      return () => {
-        alive = false;
-      };
-    }
-    setFoods(null);
-    const list = searching ? "saved" : tab;
-    const timer = setTimeout(
-      () => {
-        api
-          .listFoods(list, searching ? query : "")
-          .then((data) => alive && setFoods(data.foods))
-          .catch((err) => alive && setError(err.message || t("add.loadError")));
-      },
-      searching ? 250 : 0
-    );
+    const load = () =>
+      (libraryKey === "recipes" ? api.listRecipes() : api.listFoods(searching ? "saved" : tab, searching ? query : ""))
+        .then((data) => alive && setLibrary({ key: libraryKey, ...data }))
+        .catch((err) => alive && setLibrary({ key: libraryKey, error: err.message || t("add.loadError") }));
+    const timer = setTimeout(load, searching ? 250 : 0);
     return () => {
       alive = false;
       clearTimeout(timer);
     };
-  }, [tab, query, searching, t]);
+  }, [libraryKey, tab, query, searching, t]);
 
   // OpenFoodFacts text search (debounced, min 3 chars)
   useEffect(() => {
-    if (query.length < 3) {
-      setOffResults(null);
-      setOffLoading(false);
-      setOffError("");
-      return;
-    }
+    if (query.length < 3) return;
     let alive = true;
-    setOffLoading(true);
-    setOffError("");
     const timer = setTimeout(() => {
       api
         .searchProducts(query)
-        .then((data) => alive && setOffResults(data.products))
-        .catch((err) => {
-          if (!alive) return;
-          setOffResults(null);
-          setOffError(err.message);
-        })
-        .finally(() => alive && setOffLoading(false));
+        .then((data) => alive && setOff({ key: offKey, results: data.products }))
+        .catch((err) => alive && setOff({ key: offKey, error: err.message }));
     }, 450);
     return () => {
       alive = false;
       clearTimeout(timer);
     };
-  }, [query, offRetry]);
+  }, [query, offKey]);
 
   function setMeal(m) {
     const next = { meal: m };
@@ -200,17 +177,20 @@ export default function AddFood() {
     setSearchParams(next, { replace: true });
   }
 
-  function done(name, mealType) {
+  function done(name, mealType, newEntryIds = []) {
     toast(t("toast.added", { name, meal: t(`meals.${mealType}`) }), {
       action: { label: t("toast.addMore"), onClick: () => navigate(`/add?date=${date}&meal=${mealType}`) },
     });
-    navigate(`/diary${date !== todayISO() ? `?date=${date}` : ""}#meal-${mealType}`);
+    navigate(`/diary${date !== todayISO() ? `?date=${date}` : ""}#meal-${mealType}`, {
+      state: { newEntryIds },
+    });
   }
 
   async function addSelected(grams, mealType) {
     const food = selected;
+    let entry;
     if (food._off) {
-      await api.addEntry({
+      entry = await api.addEntry({
         date,
         meal_type: mealType,
         grams,
@@ -231,9 +211,9 @@ export default function AddFood() {
         },
       });
     } else {
-      await api.addEntry({ date, meal_type: mealType, grams, food_id: food.id });
+      entry = await api.addEntry({ date, meal_type: mealType, grams, food_id: food.id });
     }
-    done(food.name, mealType);
+    done(food.name, mealType, [entry.id]);
   }
 
   async function logRecipe(recipe, factor) {
@@ -251,7 +231,7 @@ export default function AddFood() {
     if (!ok) return;
     try {
       await api.deleteFood(food.id);
-      setFoods((prev) => prev.filter((f) => f.id !== food.id));
+      setLibrary((prev) => ({ ...prev, foods: prev.foods?.filter((f) => f.id !== food.id) }));
       toast(t("toast.foodRemoved", { name: food.name }));
     } catch (err) {
       toast.error(err.message);
@@ -348,7 +328,7 @@ export default function AddFood() {
             {!offLoading && offResults && offResults.length > 0 && (
               <ul className="card flush food-results">
                 {offResults.map((p) => (
-                  <FoodRow key={p.barcode} food={{ ...p, id: p.barcode, image_url: p.image }} onSelect={() => setSelected({ ...p, _off: true })} />
+                  <FoodRow key={p.barcode} food={{ ...p, id: p.barcode, image_url: p.image }} onSelect={() => (hasGaps(p) ? navigate(`/product/${p.barcode}?${q}`) : setSelected({ ...p, _off: true }))} />
                 ))}
               </ul>
             )}
@@ -398,7 +378,7 @@ export default function AddFood() {
                           <span className="list-item-title">{r.name}</span>
                           <span className="list-item-sub">{t("recipes.items", { n: r.items.length })}</span>
                         </span>
-                        <span className="list-item-side">
+                        <span className="list-item-side kcal-info">
                           <strong>{Math.round(r.totals.kcal)}</strong>
                           <span className="xs muted">kcal</span>
                         </span>

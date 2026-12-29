@@ -20,7 +20,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request(path, { method = "GET", body, formData, raw = false } = {}) {
+export async function request(path, { method = "GET", body, formData, raw = false, signal } = {}) {
   const headers = {};
   const token = getToken();
   if (token) headers["Authorization"] = `Bearer ${token}`;
@@ -32,6 +32,7 @@ async function request(path, { method = "GET", body, formData, raw = false } = {
       method,
       headers,
       body: body ? JSON.stringify(body) : formData,
+      signal,
     });
   } catch {
     throw new ApiError(0, translate("api.network"));
@@ -136,13 +137,13 @@ export const copyDay = (fromDate, toDate, mealType = null) =>
     body: { from_date: fromDate, to_date: toDate, meal_type: mealType },
   });
 
-export async function downloadExport() {
-  const res = await request("/api/export.csv", { raw: true });
+export async function downloadExport(format = "csv") {
+  const res = await request(`/api/export.${format}`, { raw: true });
   const blob = await res.blob();
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = "macromate-diary.csv";
+  a.download = `macromate-diary.${format}`;
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -172,10 +173,10 @@ export const logRecipe = (id, date, mealType, factor = 1) =>
   });
 
 // ---- AI ----
-export const recognizePhoto = (file) => {
+export const recognizePhoto = (file, signal) => {
   const formData = new FormData();
   formData.append("image", file);
-  return request("/api/recognize", { method: "POST", formData });
+  return request("/api/recognize", { method: "POST", formData, signal });
 };
 
 export const suggestMeals = (date, mealType, lang) =>

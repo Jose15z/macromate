@@ -2,8 +2,8 @@
    for navigations (with offline fallback to the cached shell). API calls
    are never intercepted. */
 
-const ASSET_CACHE = "mm-assets-v1";
-const SHELL_CACHE = "mm-shell-v1";
+const ASSET_CACHE = "mm-assets-v2";
+const SHELL_CACHE = "mm-shell-v2";
 
 self.addEventListener("install", () => {
   self.skipWaiting();

@@ -1,9 +1,20 @@
-from typing import Literal, Optional
+from datetime import date as _date
+from typing import Annotated, Literal, Optional
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import AfterValidator, BaseModel, Field, model_validator
 
 EMAIL_PATTERN = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
 DATE_PATTERN = r"^\d{4}-\d{2}-\d{2}$"
+
+
+def _real_date(value: str) -> str:
+    """Reject 2026-02-31 and friends, which the pattern alone lets through."""
+    _date.fromisoformat(value)
+    return value
+
+
+IsoDate = Annotated[str, Field(pattern=DATE_PATTERN), AfterValidator(_real_date)]
+
 # EAN/UPC/GTIN style product codes. Keeping them numeric also keeps them
 # safe to interpolate into the OpenFoodFacts URL path.
 BARCODE_PATTERN = r"^\d{4,32}$"
@@ -27,7 +38,24 @@ class LoginRequest(BaseModel):
     password: str = Field(min_length=1, max_length=128)
 
 
+class Preferences(BaseModel):
+    """How MacroMate should look and behave. All optional extras can be off."""
+
+    game: bool = True
+    quests: bool = True
+    hide_calories: bool = False
+    hide_targets: bool = False
+
+
+class PreferencesUpdate(BaseModel):
+    game: Optional[bool] = None
+    quests: Optional[bool] = None
+    hide_calories: Optional[bool] = None
+    hide_targets: Optional[bool] = None
+
+
 class ProfileUpdate(BaseModel):
+    prefs: Optional[PreferencesUpdate] = None
     display_name: Optional[str] = Field(default=None, max_length=80)
     kcal_goal: Optional[float] = Field(default=None, gt=0, le=20000)
     protein_goal: Optional[float] = Field(default=None, gt=0, le=2000)
@@ -86,6 +114,9 @@ class FoodUpdate(BaseModel):
     protein_100g: Optional[float] = Field(default=None, ge=0, le=1000)
     carbs_100g: Optional[float] = Field(default=None, ge=0, le=1000)
     fat_100g: Optional[float] = Field(default=None, ge=0, le=1000)
+    fiber_100g: Optional[float] = Field(default=None, ge=0, le=1000)
+    sugar_100g: Optional[float] = Field(default=None, ge=0, le=1000)
+    sodium_100g: Optional[float] = Field(default=None, ge=0, le=100)
     is_saved: Optional[bool] = None
 
 
@@ -111,7 +142,7 @@ class InlineFood(BaseModel):
 # ---------- Diary ----------
 
 class EntryCreate(BaseModel):
-    date: str = Field(pattern=DATE_PATTERN)
+    date: IsoDate
     meal_type: MealType
     grams: float = Field(gt=0, le=5000)
     food_id: Optional[int] = None
@@ -127,19 +158,19 @@ class EntryCreate(BaseModel):
 class EntryUpdate(BaseModel):
     grams: Optional[float] = Field(default=None, gt=0, le=5000)
     meal_type: Optional[MealType] = None
-    date: Optional[str] = Field(default=None, pattern=DATE_PATTERN)
+    date: Optional[IsoDate] = None
 
 
 class CopyDayRequest(BaseModel):
-    from_date: str = Field(pattern=DATE_PATTERN)
-    to_date: str = Field(pattern=DATE_PATTERN)
+    from_date: IsoDate
+    to_date: IsoDate
     meal_type: Optional[MealType] = None  # None copies every meal
 
 
 # ---------- weight log ----------
 
 class WeightUpsert(BaseModel):
-    date: str = Field(pattern=DATE_PATTERN)
+    date: IsoDate
     weight_kg: float = Field(gt=20, le=500)
 
 
@@ -162,7 +193,7 @@ class RecipeCreate(BaseModel):
 
 
 class RecipeLogRequest(BaseModel):
-    date: str = Field(pattern=DATE_PATTERN)
+    date: IsoDate
     meal_type: MealType
     factor: float = Field(default=1.0, gt=0, le=10)
 
@@ -190,6 +221,6 @@ class DeleteAccountRequest(BaseModel):
 # ---------- AI suggestions ----------
 
 class SuggestRequest(BaseModel):
-    date: str = Field(pattern=DATE_PATTERN)
+    date: IsoDate
     meal_type: MealType
     lang: Literal["en", "es"] = "en"

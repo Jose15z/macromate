@@ -1,0 +1,44 @@
+{
+  "id": "humbelle",
+  "number": 16,
+  "name": "Humbelle",
+  "family": "melody",
+  "element": "sound",
+  "rarity": "uncommon",
+  "habitats": [
+    "meadow",
+    "andes"
+  ],
+  "specialty": "decor",
+  "stage": 1,
+  "wild": true,
+  "starter": false,
+  "description": {
+    "en": "A plump songbird shaped like a bell. It hums whatever the kettle was humming.",
+    "es": "Un pajarito rechoncho con forma de campana. Tararea lo mismo que tarareaba la tetera."
+  },
+  "personality": {
+    "en": "Sweet and absent-minded",
+    "es": "Dulce y despistado"
+  },
+  "ability": {
+    "en": "Lullaby: everyone sleeps better",
+    "es": "Arrullo: todos duermen mejor"
+  },
+  "behaviors": [
+    "tree_nap",
+    "group_nap"
+  ],
+  "evolves": [
+    {
+      "to": "carillune",
+      "friendship": 3,
+      "level": 6,
+      "item": "moon_charm"
+    }
+  ],
+  "assets": {
+    "pack": "original",
+    "license": "proprietary-original"
+  }
+}

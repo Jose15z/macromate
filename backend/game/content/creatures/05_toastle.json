@@ -1,0 +1,45 @@
+{
+  "id": "toastle",
+  "number": 5,
+  "name": "Toastle",
+  "family": "ember",
+  "element": "fire",
+  "rarity": "common",
+  "habitats": [
+    "meadow",
+    "andes"
+  ],
+  "specialty": "cooking",
+  "stage": 1,
+  "wild": true,
+  "starter": true,
+  "description": {
+    "en": "A little armadillo whose shell stays as warm as fresh bread. It smells faintly of toast.",
+    "es": "Un pequeño armadillo con el caparazón tibio como pan recién hecho. Huele un poquito a tostada."
+  },
+  "personality": {
+    "en": "Enthusiastic about everything",
+    "es": "Entusiasta con todo"
+  },
+  "ability": {
+    "en": "Pocket Oven: keeps the pot warm",
+    "es": "Horno de bolsillo: mantiene la olla caliente"
+  },
+  "behaviors": [
+    "fire_rest",
+    "butterfly_play",
+    "deep_sleep"
+  ],
+  "evolves": [
+    {
+      "to": "cindertuft",
+      "friendship": 3,
+      "level": 3,
+      "item": "growth_bloom"
+    }
+  ],
+  "assets": {
+    "pack": "original",
+    "license": "proprietary-original"
+  }
+}

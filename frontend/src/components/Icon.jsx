@@ -1,6 +1,13 @@
 /* Minimal stroke icon set (Lucide-style geometry, 24px grid). */
 
 const PATHS = {
+  more: (
+    <>
+      <circle cx="5" cy="12" r="1.4" fill="currentColor" />
+      <circle cx="12" cy="12" r="1.4" fill="currentColor" />
+      <circle cx="19" cy="12" r="1.4" fill="currentColor" />
+    </>
+  ),
   scan: (
     <>
       <path d="M3 7V5a2 2 0 0 1 2-2h2" />
