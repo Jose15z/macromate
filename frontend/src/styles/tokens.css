@@ -1,4 +1,5 @@
-/* MacroMate design tokens — see docs/DESIGN.md.
+/* MacroMate design tokens — see design/DESIGN_SYSTEM.md. A sunny notebook
+   by day, a lantern-lit camp by night.
    Light is the default; [data-theme="dark"] is set on <html> by
    public/theme-init.js before first paint and kept in sync by ThemeProvider. */
 
@@ -6,43 +7,57 @@
   color-scheme: light;
 
   /* neutrals */
-  --bg: #f6f7f8;
-  --bg-raised: #ffffff;
-  --surface: #ffffff;
-  --surface-2: #f1f2f4;
-  --surface-3: #e8eaed;
-  --text: #0b0c0e;
-  --text-2: #5b6068;
-  --text-3: #71767e;
-  --border: #e6e8eb;
-  --border-strong: #d3d6da;
-  --overlay: rgba(11, 12, 14, 0.42);
+  --bg: #fff9eb;
+  --bg-raised: #fffdf6;
+  --surface: #fffdf7;
+  --surface-2: #fbf1da;
+  --surface-3: #f3e4c4;
+  --text: #2f433a;
+  --text-2: #586a60;
+  --text-3: #66756c;
+  --border: #eeddb9;
+  --border-strong: #d9c395;
+  --overlay: rgba(47, 58, 48, 0.46);
 
   /* inverted pair for primary buttons */
-  --solid: #0b0c0e;
+  --solid: #3f7a56;
   --on-solid: #ffffff;
-  --solid-hover: #2a2d33;
+  --solid-hover: #356a4a;
 
   /* accents: one job per hue */
-  --accent: #077a4e;
-  --accent-soft: rgba(7, 122, 78, 0.1);
-  --protein: #2f5fe6;
-  --carbs: #b95500;
-  --fat: #c2255c;
-  --water: #03779f;
-  --water-soft: rgba(3, 119, 159, 0.1);
-  --gold: #946500;
-  --gold-soft: rgba(201, 138, 0, 0.14);
-  --warning: #b45309;
-  --warning-soft: rgba(217, 119, 6, 0.12);
-  --danger: #d92d20;
-  --danger-soft: rgba(217, 45, 32, 0.08);
+  --accent: #3a7450;
+  --accent-soft: #dff0d6;
+  --protein: #4663b8;
+  --carbs: #a85a12;
+  --fat: #b0455f;
+  --water: #22748f;
+  --water-soft: #dcf0f5;
+  --gold: #8a6300;
+  --gold-soft: #fdeebd;
+  --warning: #a0520a;
+  --warning-soft: #fde8cf;
+  --danger: #b93a32;
+  --danger-soft: #fbe1da;
+
+  /* storybook palette: surfaces and illustration, never small text */
+  --c-cream: #fff3d6;
+  --c-grass: #b6d98a;
+  --c-mint: #cfeedd;
+  --c-sky: #cdeaf6;
+  --c-peach: #ffdcc4;
+  --c-lavender: #e4daf6;
+  --c-yellow: #fbe6a2;
+  --c-coral: #f8b9ac;
+  --edge: #2f5c41;          /* underside of the main button */
+  --edge-soft: #dcc595;     /* underside of quiet buttons */
+  --paper: radial-gradient(rgba(190, 155, 90, 0.10) 1px, transparent 1.4px) 0 0 / 14px 14px;
 
   /* focus */
-  --focus: #2f5fe6;
+  --focus: #3b5fc0;
 
   /* type */
-  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font: "Nunito Variable", ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-title: "Fredoka Variable", ui-rounded, "SF Pro Rounded", var(--font);
   --fs-display: 2.75rem;
   --fs-h1: 1.75rem;
   --fs-h2: 1.25rem;
@@ -63,15 +78,15 @@
   --s-12: 48px;
 
   /* shape */
-  --r-xs: 6px;
-  --r-sm: 10px;
-  --r-md: 14px;
-  --r-lg: 20px;
+  --r-xs: 10px;
+  --r-sm: 14px;
+  --r-md: 20px;
+  --r-lg: 28px;
   --r-full: 999px;
 
   /* depth */
-  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04);
-  --shadow-pop: 0 8px 28px rgba(16, 24, 40, 0.14), 0 2px 6px rgba(16, 24, 40, 0.06);
+  --shadow-card: 0 2px 0 rgba(196, 164, 104, 0.22), 0 6px 18px rgba(150, 118, 60, 0.07);
+  --shadow-pop: 0 10px 34px rgba(96, 76, 38, 0.24), 0 2px 6px rgba(96, 76, 38, 0.1);
 
   /* motion (Emil Kowalski's curves: strong ease-out for UI, ease-in-out
      for on-screen morphs, iOS drawer curve for sheets) */
@@ -87,47 +102,59 @@
   /* layout */
   --sidebar-w: 240px;
   --sidebar-w-collapsed: 72px;
-  --tabbar-h: 64px;
+  --tabbar-h: 68px;
   --topbar-h: 56px;
-  --content-max: 1200px;
+  --content-max: 1240px;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #000000;
-  --bg-raised: #0d0e10;
-  --surface: #141517;
-  --surface-2: #1c1d20;
-  --surface-3: #26282c;
-  --text: #f5f6f7;
-  --text-2: #a1a6ae;
-  --text-3: #82878f;
-  --border: #232428;
-  --border-strong: #33353a;
-  --overlay: rgba(0, 0, 0, 0.62);
+  --bg: #1b2130;
+  --bg-raised: #222a3c;
+  --surface: #273045;
+  --surface-2: #303a52;
+  --surface-3: #3c4763;
+  --text: #fbf3df;
+  --text-2: #c3c8d6;
+  --text-3: #aab1c3;
+  --border: #394460;
+  --border-strong: #55618a;
+  --overlay: rgba(10, 13, 24, 0.66);
 
-  --solid: #f5f6f7;
-  --on-solid: #000000;
-  --solid-hover: #d9dce0;
+  --solid: #a9dba0;
+  --on-solid: #17301f;
+  --solid-hover: #bde6b5;
 
-  --accent: #2bd483;
-  --accent-soft: rgba(43, 212, 131, 0.12);
-  --protein: #5b8cff;
-  --carbs: #ff9640;
-  --fat: #f472b6;
-  --water: #33c2f0;
-  --water-soft: rgba(51, 194, 240, 0.12);
-  --gold: #ffc53d;
-  --gold-soft: rgba(255, 197, 61, 0.13);
-  --warning: #fbbf24;
-  --warning-soft: rgba(251, 191, 36, 0.13);
-  --danger: #ff6b5e;
-  --danger-soft: rgba(255, 107, 94, 0.12);
+  --accent: #a5dc9d;
+  --accent-soft: #2f4a3f;
+  --protein: #9db7ff;
+  --carbs: #ffb877;
+  --fat: #ff9fb8;
+  --water: #86d5ee;
+  --water-soft: #29465a;
+  --gold: #ffd66b;
+  --gold-soft: #4a4231;
+  --warning: #ffc27a;
+  --warning-soft: #4d3d30;
+  --danger: #ff9c8d;
+  --danger-soft: #4f3238;
 
-  --focus: #5b8cff;
+  --focus: #ffd66b;
 
-  --shadow-card: none;
+  --c-cream: #303a52;
+  --c-grass: #4b6f55;
+  --c-mint: #2f4f4b;
+  --c-sky: #2d4a63;
+  --c-peach: #5a4240;
+  --c-lavender: #453f66;
+  --c-yellow: #5a4d30;
+  --c-coral: #6a4146;
+  --edge: #6da569;
+  --edge-soft: #1a2132;
+  --paper: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1.4px) 0 0 / 14px 14px;
+
+  --shadow-card: 0 2px 0 rgba(10, 13, 24, 0.35);
   --shadow-pop: 0 12px 36px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--border);
 }
 
