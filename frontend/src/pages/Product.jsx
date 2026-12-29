@@ -13,8 +13,13 @@ import { MEAL_TYPES, todayISO } from "../utils";
 const CORE = ["kcal", "protein", "carbs", "fat"];
 
 /* Result of a barcode scan or manual code entry. */
+/* Keyed by barcode, so another product always starts from a clean page. */
 export default function Product() {
   const { barcode } = useParams();
+  return <ProductDetails key={barcode} barcode={barcode} />;
+}
+
+function ProductDetails({ barcode }) {
   const { t } = useT();
   const navigate = useNavigate();
   const toast = useToast();
@@ -33,9 +38,6 @@ export default function Product() {
 
   useEffect(() => {
     let alive = true;
-    setProduct(null);
-    setLoadError("");
-    setFilled({});
     api
       .fetchProduct(barcode)
       .then((data) => {

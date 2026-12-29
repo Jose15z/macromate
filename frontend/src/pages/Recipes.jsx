@@ -164,10 +164,12 @@ export default function Recipes() {
   const [building, setBuilding] = useState(false);
 
   function load() {
-    setError("");
     api
       .listRecipes()
-      .then((data) => setRecipes(data.recipes))
+      .then((data) => {
+        setError("");
+        setRecipes(data.recipes);
+      })
       .catch((err) => setError(err.message));
   }
 
