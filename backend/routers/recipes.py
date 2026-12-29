@@ -131,7 +131,7 @@ def log_recipe(
                     item["food_id"],
                     payload.date,
                     payload.meal_type,
-                    round(item["grams"] * payload.factor, 1),
+                    max(0.1, round(item["grams"] * payload.factor, 1)),
                 ),
             )
         conn.commit()
