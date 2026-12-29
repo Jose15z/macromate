@@ -55,6 +55,33 @@ _ALIASES = {
     "olive oil": "Oil, olive, salad or cooking",
     "butter": "Butter, salted",
     "banana": "Bananas, raw",
+    "almonds": "Nuts, almonds",
+    "tofu": "Tofu, raw, firm, prepared with calcium sulfate",
+    "vinegar": "Vinegar, distilled",
+    "soy sauce": "Soy sauce made from soy and wheat (shoyu)",
+    "sweet potato": "Sweet potato, cooked, baked in skin, flesh, without salt",
+    "bell pepper": "Peppers, sweet, red, raw",
+    "onion": "Onions, raw",
+    "corn": "Corn, sweet, yellow, cooked, boiled, drained, without salt",
+    "cabbage": "Cabbage, raw",
+    "cherry tomato": "Tomatoes, red, ripe, raw, year round average",
+    "tomato": "Tomatoes, red, ripe, raw, year round average",
+    "mayonnaise": "Salad dressing, mayonnaise, regular",
+    "grapes": "Grapes, red or green (European type, such as Thompson seedless), raw",
+    "olives": "Olives, ripe, canned (small-extra large)",
+    "cucumber": "Cucumber, with peel, raw",
+    "carrot": "Carrots, raw",
+    "lettuce": "Lettuce, green leaf, raw",
+    "spinach": "Spinach, raw",
+    "strawberries": "Strawberries, raw",
+    "blueberries": "Blueberries, raw",
+    "salsa": "Sauce, salsa, ready-to-serve",
+    "black coffee": "Beverages, coffee, brewed, prepared with tap water",
+    "coffee": "Beverages, coffee, brewed, prepared with tap water",
+    "honey": "Honey",
+    "plantain": "Plantains, yellow, raw",
+    "fried plantain": "Plantains, green, fried",
+    "white bread": "Bread, white, commercially prepared (includes soft bread crumbs)",
     "lemon": "Lemons, raw, without peel",
     "avocado": "Avocados, raw, all commercial varieties",
     "broccoli": "Broccoli, cooked, boiled, drained, without salt",
@@ -72,6 +99,12 @@ _CONCENTRATED = {
     "dry", "dried", "dehydrated", "powder", "powdered", "uncooked", "freeze", "flour",
     "concentrate", "mix", "unprepared", "chip", "canned", "pickled", "candied", "juice", "baby",
     "babyfood", "infant", "skin", "seed", "peel", "leaf", "oil", "fried", "sauce", "soup", "sweetened",
+}
+# Words that turn a food into a different product ("caesar salad" is not
+# "salad dressing, caesar"). Unrequested, they rule the entry out.
+_OTHER_PRODUCT = {
+    "dressing", "loaf", "dip", "spread", "bar", "cake", "pie", "extract", "relish", "bowl",
+    "drink", "pickle", "leaf", "grass", "powder", "mix",
 }
 
 # Foods people photograph cooked. Dry grains and pulses hold roughly three
@@ -185,7 +218,9 @@ def _score(ix: _Index, query: list[str], i: int, want_cooked: bool) -> float:
         score -= 0.30
     else:
         score -= 0.10
-    score -= 0.10 * len(_CONCENTRATED.intersection(extra))
+    score -= 0.15 * len(_CONCENTRATED.intersection(extra))
+    if _OTHER_PRODUCT.intersection(extra):
+        score -= 0.45
     if ix.brands[i] and not ix.brands[i].intersection(query):
         score -= 0.12
     if want_cooked:
@@ -200,7 +235,7 @@ def match(name: str) -> Reference | None:
     """Best USDA entry for a food name in English, or None if unsure."""
     ix = _index()
     plain = " ".join((name or "").lower().replace(",", " ").split())
-    alias = _ALIASES.get(plain) or _ALIASES.get(plain.rstrip("s"))
+    alias = _ALIASES.get(plain) or _ALIASES.get(plain + "s") or _ALIASES.get(re.sub(r"(?<=o)es$|s$", "", plain))
     if alias:
         return ix.rows[ix.by_description[alias.lower()]]
     exact = ix.by_description.get((name or "").strip().lower())
