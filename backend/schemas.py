@@ -38,7 +38,24 @@ class LoginRequest(BaseModel):
     password: str = Field(min_length=1, max_length=128)
 
 
+class Preferences(BaseModel):
+    """How MacroMate should look and behave. All optional extras can be off."""
+
+    game: bool = True
+    quests: bool = True
+    hide_calories: bool = False
+    hide_targets: bool = False
+
+
+class PreferencesUpdate(BaseModel):
+    game: Optional[bool] = None
+    quests: Optional[bool] = None
+    hide_calories: Optional[bool] = None
+    hide_targets: Optional[bool] = None
+
+
 class ProfileUpdate(BaseModel):
+    prefs: Optional[PreferencesUpdate] = None
     display_name: Optional[str] = Field(default=None, max_length=80)
     kcal_goal: Optional[float] = Field(default=None, gt=0, le=20000)
     protein_goal: Optional[float] = Field(default=None, gt=0, le=2000)
