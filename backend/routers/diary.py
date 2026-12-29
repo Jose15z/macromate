@@ -321,7 +321,10 @@ def diary_summary(
                    SUM(f.kcal_100g * e.grams / 100.0) AS kcal,
                    SUM(f.protein_100g * e.grams / 100.0) AS protein,
                    SUM(f.carbs_100g * e.grams / 100.0) AS carbs,
-                   SUM(f.fat_100g * e.grams / 100.0) AS fat
+                   SUM(f.fat_100g * e.grams / 100.0) AS fat,
+                   COUNT(*) AS entries,
+                   COUNT(DISTINCT e.meal_type) AS meals,
+                   SUM(CASE WHEN f.source = 'ai' THEN 1 ELSE 0 END) AS estimated
             FROM entries e JOIN foods f ON f.id = e.food_id
             WHERE e.user_id = ? AND e.date BETWEEN ? AND ?
             GROUP BY e.date
@@ -334,6 +337,8 @@ def diary_summary(
                 {
                     "date": r["date"],
                     **{m: round(r[m], 1) for m in MACROS},
+                    # how complete the record is, so reports can say so
+                    **{k: int(r[k]) for k in ("entries", "meals", "estimated")},
                 }
                 for r in rows
             ]
