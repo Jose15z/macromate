@@ -23,13 +23,6 @@ function TeamPage() {
   const ids = team.map((c) => c.id);
   const add = (c) => (ids.length >= SIZE ? toast(t("team.full")) : save([...ids, c.id]));
 
-  const Member = ({ c, children }) => (
-    <li className="member">
-      <Link to={`/collection/${c.form}`}><Creature form={c.look || c.form} aurora={c.aurora} accessory={c.accessory} size={92} seed={c.friendship} /><b>{nameOf(c)}</b></Link>
-      <Hearts level={c.friendship_level} label={t(`dex.f${c.friendship_level}`)} />
-      <span className="member-actions">{children}</span>
-    </li>
-  );
   const lead = (c) => <button type="button" className="icon-btn outlined" onClick={() => save([c.id, ...ids.filter((x) => x !== c.id)].slice(0, SIZE))} aria-label={t("team.lead", { name: nameOf(c) })} title={t("team.lead", { name: nameOf(c) })}><Icon name="home" size={18} /></button>;
 
   return (
@@ -48,5 +41,17 @@ function TeamPage() {
         {home.length === 0 ? <p className="muted">{t("team.none")}</p> : <ul className="members">{home.map((c) => <Member key={c.id} c={c}>{lead(c)}<button type="button" className="icon-btn outlined" onClick={() => add(c)} aria-label={t("team.add", { name: nameOf(c) })} title={t("team.add", { name: nameOf(c) })}><Icon name="plus" size={18} /></button></Member>)}</ul>}
       </section>
     </div>
+  );
+}
+
+function Member({ c, children }) {
+  const { t } = useT();
+  const { nameOf } = useGame();
+  return (
+    <li className="member">
+      <Link to={`/collection/${c.form}`}><Creature form={c.look || c.form} aurora={c.aurora} accessory={c.accessory} size={92} seed={c.friendship} /><b>{nameOf(c)}</b></Link>
+      <Hearts level={c.friendship_level} label={t(`dex.f${c.friendship_level}`)} />
+      <span className="member-actions">{children}</span>
+    </li>
   );
 }
