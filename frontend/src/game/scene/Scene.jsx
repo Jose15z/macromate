@@ -86,7 +86,6 @@ export default function Scene({ habitat = "meadow", hour, weather, season, team 
           {visitor && unit > 0 && !editing && <Visitor visitor={visitor} unit={unit} label={labels.visitor} onClick={onVisitor} />}
         </div>
         <Layer name="front"><Front /></Layer>
-        <div className="front-shade" />
       </div>
       <Particles kinds={kinds} />
     </div>
