@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Path
 
 from auth import get_current_user
 from db import get_conn
-from schemas import DATE_PATTERN, WaterSet
+from schemas import DATE_PATTERN, IsoDate, WaterSet
 
 router = APIRouter(prefix="/api", tags=["water"])
 
@@ -10,7 +10,7 @@ router = APIRouter(prefix="/api", tags=["water"])
 @router.get("/water/{date}")
 def get_water(
     user: dict = Depends(get_current_user),
-    date: str = Path(pattern=DATE_PATTERN),
+    date: IsoDate = Path(pattern=DATE_PATTERN),
 ):
     conn = get_conn()
     try:
@@ -30,7 +30,7 @@ def get_water(
 def set_water(
     payload: WaterSet,
     user: dict = Depends(get_current_user),
-    date: str = Path(pattern=DATE_PATTERN),
+    date: IsoDate = Path(pattern=DATE_PATTERN),
 ):
     """Set the day's total (absolute, so retries and double taps are safe)."""
     conn = get_conn()
