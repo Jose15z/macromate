@@ -1,0 +1,46 @@
+{
+  "id": "mosslet",
+  "number": 2,
+  "name": "Mosslet",
+  "family": "botanic",
+  "element": "plant",
+  "rarity": "common",
+  "habitats": [
+    "meadow",
+    "forest"
+  ],
+  "specialty": "fruit",
+  "stage": 1,
+  "wild": true,
+  "starter": true,
+  "description": {
+    "en": "A pocket-sized hedgehog with moss instead of spines. Seeds that land on it sprout by evening.",
+    "es": "Un erizo de bolsillo con musgo en vez de púas. Las semillas que le caen encima brotan antes de la noche."
+  },
+  "personality": {
+    "en": "Shy but very curious",
+    "es": "Tímido pero muy curioso"
+  },
+  "ability": {
+    "en": "Green Thumb: finds extra fruit",
+    "es": "Mano verde: encuentra más fruta"
+  },
+  "behaviors": [
+    "leaf_rest",
+    "tree_nap",
+    "butterfly_play",
+    "deep_sleep"
+  ],
+  "evolves": [
+    {
+      "to": "bramblo",
+      "friendship": 3,
+      "level": 3,
+      "item": "growth_bloom"
+    }
+  ],
+  "assets": {
+    "pack": "original",
+    "license": "proprietary-original"
+  }
+}
