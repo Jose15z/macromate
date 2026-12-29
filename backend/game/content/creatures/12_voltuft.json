@@ -1,0 +1,37 @@
+{
+  "id": "voltuft",
+  "number": 12,
+  "name": "Voltuft",
+  "family": "spark",
+  "element": "electric",
+  "rarity": "rare",
+  "habitats": [
+    "meadow",
+    "bay"
+  ],
+  "specialty": "treasure",
+  "stage": 2,
+  "wild": false,
+  "starter": false,
+  "description": {
+    "en": "Its ears hum before a storm. Camp lanterns light up when it walks past.",
+    "es": "Sus orejas zumban antes de una tormenta. Los faroles se encienden cuando pasa."
+  },
+  "personality": {
+    "en": "Bold and bright",
+    "es": "Audaz y brillante"
+  },
+  "ability": {
+    "en": "Lamplighter: brightens the evenings",
+    "es": "Farolero: ilumina las tardes"
+  },
+  "behaviors": [
+    "butterfly_play",
+    "stargazing"
+  ],
+  "evolves": [],
+  "assets": {
+    "pack": "original",
+    "license": "proprietary-original"
+  }
+}
