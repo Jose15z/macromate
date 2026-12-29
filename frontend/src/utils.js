@@ -49,3 +49,7 @@ export function logTarget(searchParams) {
     : guessMealByHour();
   return { date, meal };
 }
+
+/* What we can honestly say about a day: nothing recorded, one meal only, or
+   a fuller record. */
+export const dayStatus = (d) => (d.empty ? "none" : d.meals <= 1 ? "partial" : "full");

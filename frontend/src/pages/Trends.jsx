@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import * as api from "../api";
-import { useAuth } from "../AuthContext";
+import { useAuth, usePrefs } from "../AuthContext";
+import { useGame } from "../game/GameContext";
+import * as gameApi from "../game/api";
 import Icon from "../components/Icon";
 import { EmptyState, ErrorBox, PageHeader, Segmented } from "../components/ui/Basics";
 import { BarChart, LineChart } from "../components/ui/Charts";
@@ -10,7 +12,7 @@ import InfoTip from "../components/ui/InfoTip";
 import MacroRow from "../components/ui/MacroRow";
 import { computeStreak, useRange } from "../hooks";
 import { useT } from "../i18n";
-import { shiftDate, todayISO } from "../utils";
+import { dayStatus, shiftDate, todayISO } from "../utils";
 
 function Stat({ label, value, unit, hint, tone, info }) {
   return (
@@ -115,7 +117,48 @@ function WeightCard() {
   );
 }
 
+function DayByDay({ days, hideCalories }) {
+  const { t, lang } = useT();
+  const toast = useToast();
+  const download = (format) => api.downloadExport(format).catch((err) => toast.error(err.message));
+  const n = (v) => Math.round(v).toLocaleString();
+  return (
+    <section className="card flush span-12" aria-labelledby="day-by-day">
+      <div className="card-head padded">
+        <div className="stack-sm"><h2 id="day-by-day">{t("rep.title")}</h2><p className="muted small">{t("rep.sub")}</p></div>
+        <div className="row wrap"><button type="button" className="btn sm" onClick={() => download("csv")}>{t("rep.csv")}</button><button type="button" className="btn sm" onClick={() => download("json")}>{t("rep.json")}</button></div>
+      </div>
+      <div className="table-wrap">
+        <table className="data-table">
+          <thead><tr><th scope="col">{t("rep.day")}</th><th scope="col">{t("rep.status")}</th>{!hideCalories && <th scope="col" className="num">kcal</th>}{["protein", "carbs", "fat"].map((k) => <th key={k} scope="col" className="num">{t(`dash.${k}`)}</th>)}</tr></thead>
+          <tbody>
+            {[...days].reverse().map((d) => {
+              const status = dayStatus(d);
+              return (
+                <tr key={d.date} className={d.empty ? "is-empty" : ""}>
+                  <th scope="row"><Link to={`/diary?date=${d.date}`} className="link">{new Date(`${d.date}T12:00:00`).toLocaleDateString(lang, { weekday: "short", day: "numeric", month: "short" })}</Link></th>
+                  <td><span className={`tag-mini st-${status}`} title={status === "partial" ? t("rep.partialHint") : undefined}>{t(`rep.${status}`)}</span>{d.estimated > 0 && <span className="tag-mini">{t("rep.estimated")}</span>}</td>
+                  {!hideCalories && <td className="num">{d.empty ? "—" : n(d.kcal)}</td>}
+                  {["protein", "carbs", "fat"].map((k) => <td key={k} className="num">{d.empty ? "—" : `${n(d[k])} g`}</td>)}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
 export default function Trends() {
+  const prefs = usePrefs();
+  const { ready, act } = useGame();
+  const told = useRef(false);
+  useEffect(() => {
+    if (!ready || told.current) return;
+    told.current = true;
+    act("report", () => gameApi.activity("view_report"), { quiet: true });
+  }, [ready, act]);
   const { profile } = useAuth();
   const { t } = useT();
   const [range, setRange] = useState(7);
@@ -165,24 +208,24 @@ export default function Trends() {
       ) : (
         <>
           <div className="stats">
-            <Stat
+            {!prefs.hide_calories && <Stat
               label={t("trends.avgCalories")}
               value={logged.length ? Math.round(avg.kcal).toLocaleString() : "—"}
               unit="kcal"
-              hint={t("trends.goalIs", { n: Math.round(goals.kcal).toLocaleString() })}
+              hint={prefs.hide_targets ? t("rep.avgFrom", { n: logged.length }) : t("trends.goalIs", { n: Math.round(goals.kcal).toLocaleString() })}
               info={t("help.avgLogged")}
-            />
+            />}
             <Stat
               label={t("trends.daysLogged")}
               value={`${logged.length}/${range}`}
               hint={t("trends.daysLoggedHint")}
             />
-            <Stat
+            {!prefs.hide_targets && !prefs.hide_calories && <Stat
               label={t("trends.onTarget")}
               value={logged.length ? `${onTarget}` : "—"}
               hint={t("trends.onTargetHint")}
               info={t("help.onTarget")}
-            />
+            />}
             <Stat
               label={t("trends.streakLabel")}
               value={streak}
@@ -207,7 +250,7 @@ export default function Trends() {
             </section>
           ) : (
             <div className="grid">
-              <section className="card span-7" aria-labelledby="kcal-title">
+              {!prefs.hide_calories && <section className="card span-7" aria-labelledby="kcal-title">
                 <div className="card-head">
                   <h2 id="kcal-title">{t("trends.calories")}</h2>
                   <span className="legend">
@@ -219,8 +262,8 @@ export default function Trends() {
                     </span>
                   </span>
                 </div>
-                <BarChart points={view.map((d) => ({ date: d.date, value: d.kcal }))} goal={goals.kcal} label={t("trends.calories")} />
-              </section>
+                <BarChart points={view.map((d) => ({ date: d.date, value: d.kcal }))} goal={prefs.hide_targets ? 0 : goals.kcal} label={t("trends.calories")} />
+              </section>}
 
               <section className="card span-5" aria-labelledby="avg-title">
                 <div className="card-head">
@@ -230,11 +273,13 @@ export default function Trends() {
                   </h2>
                 </div>
                 <div className="stack">
-                  <MacroRow name={t("dash.protein")} color="var(--protein)" consumed={avg.protein} goal={goals.protein} />
-                  <MacroRow name={t("dash.carbs")} color="var(--carbs)" consumed={avg.carbs} goal={goals.carbs} />
-                  <MacroRow name={t("dash.fat")} color="var(--fat)" consumed={avg.fat} goal={goals.fat} />
+                  <MacroRow name={t("dash.protein")} color="var(--protein)" consumed={avg.protein} goal={goals.protein} bare={prefs.hide_targets} />
+                  <MacroRow name={t("dash.carbs")} color="var(--carbs)" consumed={avg.carbs} goal={goals.carbs} bare={prefs.hide_targets} />
+                  <MacroRow name={t("dash.fat")} color="var(--fat)" consumed={avg.fat} goal={goals.fat} bare={prefs.hide_targets} />
                 </div>
               </section>
+
+              <DayByDay days={view} hideCalories={prefs.hide_calories} />
 
               <section className="card span-12" aria-labelledby="protein-trend">
                 <div className="card-head">
@@ -248,7 +293,7 @@ export default function Trends() {
                 ) : (
                   <LineChart
                     points={view.map((d) => ({ date: d.date, value: d.empty ? null : d.protein }))}
-                    goal={goals.protein}
+                    goal={prefs.hide_targets ? undefined : goals.protein}
                     unit="g"
                     color="var(--protein)"
                     label={t("trends.protein")}
