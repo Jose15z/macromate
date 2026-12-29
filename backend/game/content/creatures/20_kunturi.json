@@ -1,0 +1,36 @@
+{
+  "id": "kunturi",
+  "number": 20,
+  "name": "Kunturi",
+  "family": "ancestral",
+  "element": "ancient",
+  "rarity": "legendary",
+  "habitats": [
+    "andes"
+  ],
+  "specialty": "treasure",
+  "stage": 1,
+  "wild": true,
+  "starter": false,
+  "description": {
+    "en": "A young condor with a white wool collar. It says it can see tomorrow from up there, but only the weather.",
+    "es": "Un cóndor joven con cuello de lana blanca. Dice que desde arriba se ve el mañana, pero solo el clima."
+  },
+  "personality": {
+    "en": "Noble, secretly silly",
+    "es": "Noble y en secreto payaso"
+  },
+  "ability": {
+    "en": "High View: spots faraway treasures",
+    "es": "Vista alta: descubre tesoros lejanos"
+  },
+  "behaviors": [
+    "stargazing",
+    "tree_nap"
+  ],
+  "evolves": [],
+  "assets": {
+    "pack": "original",
+    "license": "proprietary-original"
+  }
+}
