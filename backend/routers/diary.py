@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 
 from auth import get_current_user
 from db import get_conn, insert_and_get_id
+from game.hooks import meal_logged
 from schemas import DATE_PATTERN, CopyDayRequest, EntryCreate, EntryUpdate, InlineFood, IsoDate
 
 router = APIRouter(prefix="/api", tags=["diary"])
@@ -134,9 +135,10 @@ def add_entry(payload: EntryCreate, user: dict = Depends(get_current_user)):
             """,
             (entry_id,),
         ).fetchone()
-        return _entry_dict(row)
     finally:
         conn.close()
+    meal_logged(user["id"])
+    return _entry_dict(row)
 
 
 @router.patch("/diary/entries/{entry_id}")
