@@ -42,7 +42,7 @@ export function ThemeProvider({ children }) {
   useLayoutEffect(() => {
     document.documentElement.setAttribute("data-theme", resolved);
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", resolved === "dark" ? "#000000" : "#ffffff");
+    if (meta) meta.setAttribute("content", resolved === "dark" ? "#1b2130" : "#fff9eb");
   }, [resolved]);
 
   const value = useMemo(() => {
