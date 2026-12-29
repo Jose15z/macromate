@@ -121,28 +121,19 @@ function useReaction() {
 }
 const burstKind = (c) => (Math.random() < 0.5 ? "heart" : BURST_FOR[c.family] || "heart");
 
+const NAP = { sleeping: ["waking", 16_000], waking: ["idle", 1400], idle: ["sleeping", 16_000] };
+
 function Companion({ c, unit, night, label, onPet, still }) {
   const [reaction, react] = useReaction();
-  const [drowsy, setDrowsy] = useState(true);
   // by day it naps and wakes in long turns; by night it just sleeps
+  const [phase, setPhase] = useState("sleeping");
   useEffect(() => {
     if (night || still) return;
-    const id = setInterval(() => setDrowsy((v) => !v), 16_000);
-    return () => clearInterval(id);
-  }, [night, still]);
-  const base = night || drowsy ? "sleeping" : "idle";
-  const [pose, setPose] = useState(base);
-  const prev = useRef(base);
-  useEffect(() => {
-    if (prev.current === "sleeping" && base === "idle") {
-      setPose("waking");
-      const id = setTimeout(() => setPose("idle"), 1400);
-      prev.current = base;
-      return () => clearTimeout(id);
-    }
-    prev.current = base;
-    setPose(base);
-  }, [base]);
+    const [next, wait] = NAP[phase];
+    const id = setTimeout(() => setPhase(next), wait);
+    return () => clearTimeout(id);
+  }, [phase, night, still]);
+  const pose = night ? "sleeping" : phase;
   const size = 205 * Math.max(1, Math.min(1.24, (PACK[c.look || c.form]?.size || 1) * 0.72)) * unit;
   return (
     <button type="button" className="actor companion" aria-label={label} style={{ width: size, height: size * 0.957, transform: `translate(${COMPANION.x * unit - size / 2}px, ${COMPANION.y * unit - size * 0.94}px)`, zIndex: COMPANION.y }} onClick={() => { react(burstKind(c)); onPet?.(c); }}>
@@ -158,11 +149,6 @@ function Helpers({ list, unit, night, running, labels, onPet }) {
   const [poses, setPoses] = useState({});
   const ids = list.map((c) => c.id).join();
 
-  useMemo(() => {
-    const old = Object.fromEntries(actors.current.map((a) => [a.id, a]));
-    actors.current = ids ? ids.split(",").map((id, i) => old[id] || createActor(id, i, { night })) : [];
-  }, [ids, night]);
-
   const place = useCallback((a) => {
     const el = nodes.current[a.id];
     if (!el) return;
@@ -173,9 +159,11 @@ function Helpers({ list, unit, night, running, labels, onPet }) {
   }, [unit]);
 
   useLayoutEffect(() => {
+    const old = Object.fromEntries(actors.current.map((a) => [a.id, a]));
+    actors.current = ids ? ids.split(",").map((id, i) => old[id] || createActor(id, i, { night })) : [];
     actors.current.forEach(place);
     setPoses(Object.fromEntries(actors.current.map((a) => [a.id, a.pose])));
-  }, [ids, place]);
+  }, [ids, night, place]);
 
   useEffect(() => {
     if (!running) return;
@@ -228,14 +216,14 @@ function Visitor({ visitor, unit, label, onClick }) {
 
 /* Camera: drag sideways on touch, drift with the pointer on desktop. Layers
    move at different speeds through one custom property on the board. */
-function usePan(root, board, unit, off) {
+function usePan(rootRef, boardRef, unit, off) {
   const cam = useRef({ x: 0, drag: null, moved: false });
-  const max = useCallback(() => Math.max(0, ((board.current?.offsetWidth || 0) - (root.current?.clientWidth || 0)) / 2 / 1.25), [board, root]);
+  const max = useCallback(() => Math.max(0, ((boardRef.current?.offsetWidth || 0) - (rootRef.current?.clientWidth || 0)) / 2 / 1.25), [boardRef, rootRef]);
   const apply = useCallback((x) => {
     const m = max();
     cam.current.x = Math.max(-m, Math.min(m, x));
-    board.current?.style.setProperty("--pan", `${cam.current.x}px`);
-  }, [board, max]);
+    boardRef.current?.style.setProperty("--pan", `${cam.current.x}px`);
+  }, [boardRef, max]);
   useEffect(() => apply(0), [apply, unit]);
   if (off) return {};
   return {
@@ -246,7 +234,7 @@ function usePan(root, board, unit, off) {
         if (Math.abs(e.clientX - drag.x) > 6) cam.current.moved = true;
         if (cam.current.moved) apply(drag.from + (e.clientX - drag.x));
       } else if (e.pointerType === "mouse") {
-        const box = root.current.getBoundingClientRect();
+        const box = rootRef.current.getBoundingClientRect();
         const m = Math.min(max(), 60);
         apply(-((e.clientX - box.left) / box.width - 0.5) * 2 * m);
       }

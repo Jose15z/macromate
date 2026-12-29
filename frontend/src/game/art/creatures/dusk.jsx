@@ -3,7 +3,7 @@ import { Face } from "../face";
 /* Velvet moth: wings patterned with keyholes, plume antennae, fluffy ruff. */
 export default function Dusk({ p, mood }) {
   const wing = "M72 78 C46 38 10 34 4 58 C0 76 18 88 40 90 C20 94 14 112 26 122 C42 130 64 112 74 94Z";
-  const Wing = () => (
+  const half = (
     <>
       <path d={wing} fill={p.wing} stroke={p.wingDark} strokeWidth="2" strokeLinejoin="round" />
       <path d="M22 60 C22 50 38 50 38 60 C38 66 34 68 34 76 C32 80 28 80 26 76 C26 68 22 66 22 60Z" fill={p.glow} />
@@ -13,8 +13,8 @@ export default function Dusk({ p, mood }) {
   );
   return (
     <>
-      <g className="c-wing-l" style={{ transformOrigin: "74px 86px" }}><Wing /></g>
-      <g transform="translate(160 0) scale(-1 1)"><g className="c-wing-l" style={{ transformOrigin: "74px 86px" }}><Wing /></g></g>
+      <g className="c-wing-l" style={{ transformOrigin: "74px 86px" }}>{half}</g>
+      <g transform="translate(160 0) scale(-1 1)"><g className="c-wing-l" style={{ transformOrigin: "74px 86px" }}>{half}</g></g>
       <g className="c-body">
         <path d="M80 78 C62 78 56 94 58 110 C60 124 70 132 80 132 C90 132 100 124 102 110 C104 94 98 78 80 78Z" fill={p.body} />
         <path d="M61 104 C72 110 88 110 99 104 M63 115 C73 121 87 121 97 115" stroke={p.wingDark} strokeWidth="4" fill="none" strokeLinecap="round" />
