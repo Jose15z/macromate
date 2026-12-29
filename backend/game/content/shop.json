@@ -1,0 +1,259 @@
+{
+  "decorations": [
+    {
+      "id": "tent",
+      "name": {
+        "en": "Canvas tent",
+        "es": "Carpa de lona"
+      },
+      "price": 40,
+      "level": 1,
+      "habitat": null
+    },
+    {
+      "id": "lantern",
+      "name": {
+        "en": "Paper lantern",
+        "es": "Farol de papel"
+      },
+      "price": 20,
+      "level": 1,
+      "habitat": null
+    },
+    {
+      "id": "bench",
+      "name": {
+        "en": "Log bench",
+        "es": "Banca de tronco"
+      },
+      "price": 25,
+      "level": 1,
+      "habitat": null
+    },
+    {
+      "id": "flowerpot",
+      "name": {
+        "en": "Flower pot",
+        "es": "Maceta florida"
+      },
+      "price": 15,
+      "level": 1,
+      "habitat": null
+    },
+    {
+      "id": "bunting",
+      "name": {
+        "en": "Bunting",
+        "es": "Banderines"
+      },
+      "price": 30,
+      "level": 2,
+      "habitat": null
+    },
+    {
+      "id": "hammock",
+      "name": {
+        "en": "Hammock",
+        "es": "Hamaca"
+      },
+      "price": 45,
+      "level": 2,
+      "habitat": null
+    },
+    {
+      "id": "picnic",
+      "name": {
+        "en": "Picnic blanket",
+        "es": "Manta de picnic"
+      },
+      "price": 30,
+      "level": 2,
+      "habitat": null
+    },
+    {
+      "id": "fountain",
+      "name": {
+        "en": "Stone fountain",
+        "es": "Fuente de piedra"
+      },
+      "price": 90,
+      "level": 4,
+      "habitat": null
+    },
+    {
+      "id": "creature_bed",
+      "name": {
+        "en": "Cloud bed",
+        "es": "Cama de nube"
+      },
+      "price": 50,
+      "level": 3,
+      "habitat": null
+    },
+    {
+      "id": "windmill",
+      "name": {
+        "en": "Little windmill",
+        "es": "Molinito"
+      },
+      "price": 80,
+      "level": 5,
+      "habitat": null
+    },
+    {
+      "id": "shell_lamp",
+      "name": {
+        "en": "Shell lamp",
+        "es": "Lámpara de concha"
+      },
+      "price": 45,
+      "level": 3,
+      "habitat": "bay"
+    },
+    {
+      "id": "glow_mushroom",
+      "name": {
+        "en": "Glow mushroom",
+        "es": "Hongo luminoso"
+      },
+      "price": 45,
+      "level": 5,
+      "habitat": "forest"
+    },
+    {
+      "id": "coffee_basket",
+      "name": {
+        "en": "Coffee basket",
+        "es": "Canasto de café"
+      },
+      "price": 45,
+      "level": 8,
+      "habitat": "andes"
+    },
+    {
+      "id": "star_statue",
+      "name": {
+        "en": "Star statue",
+        "es": "Estatua de estrella"
+      },
+      "price": 120,
+      "level": 6,
+      "habitat": null
+    }
+  ],
+  "accessories": [
+    {
+      "id": "straw_hat",
+      "name": {
+        "en": "Straw hat",
+        "es": "Sombrero de paja"
+      },
+      "price": 25,
+      "level": 1
+    },
+    {
+      "id": "scarf",
+      "name": {
+        "en": "Knit scarf",
+        "es": "Bufanda tejida"
+      },
+      "price": 25,
+      "level": 1
+    },
+    {
+      "id": "bow",
+      "name": {
+        "en": "Ribbon bow",
+        "es": "Lazo"
+      },
+      "price": 20,
+      "level": 1
+    },
+    {
+      "id": "flower_crown",
+      "name": {
+        "en": "Flower crown",
+        "es": "Corona de flores"
+      },
+      "price": 40,
+      "level": 2
+    },
+    {
+      "id": "nightcap",
+      "name": {
+        "en": "Nightcap",
+        "es": "Gorro de dormir"
+      },
+      "price": 30,
+      "level": 2
+    },
+    {
+      "id": "glasses",
+      "name": {
+        "en": "Round glasses",
+        "es": "Gafas redondas"
+      },
+      "price": 35,
+      "level": 3
+    },
+    {
+      "id": "chef_hat",
+      "name": {
+        "en": "Chef hat",
+        "es": "Gorro de chef"
+      },
+      "price": 40,
+      "level": 4
+    },
+    {
+      "id": "ruana",
+      "name": {
+        "en": "Little ruana",
+        "es": "Ruanita"
+      },
+      "price": 60,
+      "level": 8
+    }
+  ],
+  "items": [
+    {
+      "id": "growth_bloom",
+      "name": {
+        "en": "Growth bloom",
+        "es": "Flor de crecimiento"
+      },
+      "price": 60,
+      "level": 2,
+      "description": {
+        "en": "Helps a trusting friend grow",
+        "es": "Ayuda a crecer a un amigo de confianza"
+      }
+    },
+    {
+      "id": "sun_charm",
+      "name": {
+        "en": "Sun charm",
+        "es": "Amuleto solar"
+      },
+      "price": 80,
+      "level": 4,
+      "description": {
+        "en": "Warm even at night",
+        "es": "Tibio incluso de noche"
+      }
+    },
+    {
+      "id": "moon_charm",
+      "name": {
+        "en": "Moon charm",
+        "es": "Amuleto lunar"
+      },
+      "price": 80,
+      "level": 4,
+      "description": {
+        "en": "Hums very quietly",
+        "es": "Tararea muy bajito"
+      }
+    }
+  ]
+}
