@@ -1,0 +1,62 @@
+.scene { position: relative; overflow: hidden; isolation: isolate; background: linear-gradient(var(--sky-top), var(--sky-bottom) 62%); touch-action: pan-y; user-select: none; -webkit-user-select: none; contain: strict; }
+.stars { position: absolute; inset: 0 0 45%; opacity: calc(var(--lamps) * 0.9); background-image: radial-gradient(#fff 1px, transparent 1.6px), radial-gradient(#fff7cf 1.2px, transparent 2px), radial-gradient(#fff 0.8px, transparent 1.4px); background-size: 97px 83px, 151px 127px, 61px 71px; background-position: 12px 20px, 60px 44px, 33px 8px; }
+.board { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); --pan: 0px; }
+.layer { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.3, 1); }
+.layer > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.layer-sky { transform: translateX(calc(var(--pan) * 0.15)); }
+.layer-far { transform: translateX(calc(var(--pan) * 0.45)); }
+.layer-mid { transform: translateX(calc(var(--pan) * 0.72)); }
+.layer-ground { transform: translateX(var(--pan)); }
+.layer-front { transform: translateX(calc(var(--pan) * 1.25)); pointer-events: none; z-index: 5; }
+/* night falls on the land, not on the friends standing in it */
+.land-shade, .front-shade { position: absolute; inset: 0 -30%; background: var(--shade); opacity: var(--shade-alpha); pointer-events: none; mix-blend-mode: multiply; }
+.land-shade { -webkit-mask: linear-gradient(transparent 36%, #000 60%); mask: linear-gradient(transparent 36%, #000 60%); }
+.layer-far, .layer-mid { filter: brightness(calc(1 - var(--shade-alpha) * 0.85)) saturate(calc(1 - var(--shade-alpha) * 0.35)); }
+.front-shade { top: 93%; z-index: 6; opacity: calc(var(--shade-alpha) * 0.8); }
+.lamps { position: absolute; inset: 0; pointer-events: none; opacity: var(--lamps); background: radial-gradient(circle at 70.6% 67%, rgba(255, 190, 90, 0.55), transparent 17%), radial-gradient(circle at 50% 68%, rgba(255, 220, 150, 0.22), transparent 24%); }
+.particles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 7; }
+
+.actor, .scene-btn, .slot { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.actor { left: 0; top: 0; transform-origin: 50% 94%; }
+.actor:focus-visible, .scene-btn:focus-visible, .slot:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px #2f5c41; border-radius: 24px; }
+.facing { display: block; transform: scaleX(var(--face, 1)); }
+.actor::after { content: ""; position: absolute; inset: 0; margin: auto; min-width: 44px; min-height: 44px; }
+.scene-btn { border-radius: 24px; }
+.scene-btn:hover { background: rgba(255, 255, 255, 0.16); }
+.scene-badge { position: absolute; top: 0; right: 12%; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; background: #fffdf6; color: #2f433a; border: 2px solid #3f7a56; font: 600 14px/22px var(--font-title); animation: bob 2.2s ease-in-out infinite; }
+.visitor-mark { position: absolute; top: -14%; left: 50%; width: 30px; height: 30px; margin-left: -15px; border-radius: 50% 50% 50% 6px; background: #fbe07f; color: #5a4300; font: 600 19px/30px var(--font-title); animation: bob 1.8s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-6px); } }
+.deco { position: absolute; pointer-events: none; }
+.slot { border-radius: 22px; border: 3px dashed rgba(255, 255, 255, 0.95); background: rgba(47, 92, 65, 0.24); }
+.slot-plus { font: 600 34px/1 var(--font-title); color: #fff; }
+.is-editing .actor { opacity: 0.35; pointer-events: none; }
+
+.burst { position: absolute; left: 50%; top: 22%; width: 150%; margin-left: -75%; margin-top: -75%; pointer-events: none; overflow: visible; z-index: 9; }
+.burst path { animation: burst 1.2s cubic-bezier(0.15, 0.7, 0.3, 1) both; }
+@keyframes burst { 0% { transform: scale(0.2); opacity: 0; } 25% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(1) rotate(24deg); opacity: 0; } }
+
+/* small life in the drawings */
+.sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 5.5s ease-in-out infinite alternate; }
+@keyframes sway { from { transform: rotate(-1.4deg); } to { transform: rotate(1.8deg); } }
+.drift { animation: drift 46s ease-in-out infinite alternate; }
+@keyframes drift { to { transform: translateX(70px); } }
+.ripple { animation: ripple 3.6s ease-in-out infinite alternate; }
+@keyframes ripple { to { transform: translateX(9px); opacity: 0.6; } }
+.fire { transform-box: fill-box; transform-origin: 50% 100%; animation: fire 0.5s ease-in-out infinite alternate; }
+@keyframes fire { to { transform: scale(0.94, 1.12); } }
+.steam path { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; opacity: 0; animation: steam 3s ease-out infinite; }
+.steam path:nth-child(2) { animation-delay: 1s; }
+.steam path:nth-child(3) { animation-delay: 1.9s; }
+@keyframes steam { 0% { opacity: 0; transform: translateY(8px); } 40% { opacity: 0.75; } 100% { opacity: 0; transform: translateY(-14px); } }
+.spin { animation: spin 14s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.glow { animation: glow 3s ease-in-out infinite alternate; }
+@keyframes glow { to { opacity: 0.78; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene *, .steam path { animation: none !important; }
+  .layer { transition: none; }
+  .steam path { opacity: 0.6; }
+  .burst path { transform: translate(var(--dx), var(--dy)); opacity: 1; }
+}
+[data-motion="reduced"] .scene *:not(.burst path) { animation: none !important; }
