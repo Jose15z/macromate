@@ -63,9 +63,9 @@ function Entry({ id }) {
     const places = species.habitats.map((h) => tr(by.habitats[h].name)).join(", ");
     return (
       <div className="gpage">{back}
-        <article className={`entry el-${species.element}`}>
-          <div className="entry-stage"><Creature form={id} silhouette size={240} /></div>
-          <div className="entry-body"><p className="num muted">{t("dex.no", { n: String(species.number).padStart(2, "0") })}</p><h1>{t("dex.unknown")}</h1><p>{species.wild ? t("dex.hint", { places }) : t("dex.hintGrow")}</p><Tags species={species} /></div>
+        <article className={`dexentry el-${species.element}`}>
+          <div className="dexentry-stage"><Creature form={id} silhouette size={240} /></div>
+          <div className="dexentry-body"><p className="num muted">{t("dex.no", { n: String(species.number).padStart(2, "0") })}</p><h1>{t("dex.unknown")}</h1><p>{species.wild ? t("dex.hint", { places }) : t("dex.hintGrow")}</p><Tags species={species} /></div>
         </article>
       </div>
     );
@@ -73,13 +73,13 @@ function Entry({ id }) {
   const reached = own ? line.filter((x) => state.dex[x]) : [];
   return (
     <div className="gpage">{back}
-      <article className={`entry el-${species.element}`}>
-        <div className="entry-stage">
+      <article className={`dexentry el-${species.element}`}>
+        <div className="dexentry-stage">
           {mine
-            ? <button type="button" className="entry-pet" onClick={pet} aria-label={t("camp.petLabel", { name: nameOf(mine) })}><Creature form={mine.look || id} aurora={mine.aurora} accessory={mine.accessory} pose={pose} size={260} /></button>
+            ? <button type="button" className="dexentry-pet" onClick={pet} aria-label={t("camp.petLabel", { name: nameOf(mine) })}><Creature form={mine.look || id} aurora={mine.aurora} accessory={mine.accessory} pose={pose} size={260} /></button>
             : <Creature form={id} size={250} title={species.name} />}
         </div>
-        <div className="entry-body">
+        <div className="dexentry-body">
           <div className="row-between">
             <p className="num muted">{t("dex.no", { n: String(species.number).padStart(2, "0") })}</p>
             {mine && <button type="button" className={`btn sm${mine.favorite ? " primary" : ""}`} aria-pressed={mine.favorite} onClick={() => patch({ favorite: !mine.favorite })}>{t("dex.favorite")}</button>}
@@ -87,7 +87,7 @@ function Entry({ id }) {
           <h1>{mine?.nickname || species.name}</h1>
           {mine?.nickname && <p className="muted">{species.name}</p>}
           <Tags species={species} />
-          <p className="entry-text">{tr(species.description)}</p>
+          <p className="dexentry-text">{tr(species.description)}</p>
           {mine && (
             <div className="friend-box">
               <div className="row-between"><b>{t("dex.friendship")}: {t(`dex.f${mine.friendship_level}`)}</b><Hearts level={mine.friendship_level} label={`${mine.friendship_level}/5`} /></div>
@@ -97,7 +97,7 @@ function Entry({ id }) {
         </div>
       </article>
 
-      <div className="entry-grid">
+      <div className="dexentry-grid">
         <section className="card"><h2>{t("dex.about")}</h2>
           <dl className="facts">
             <div><dt>{t("dex.personality")}</dt><dd>{tr(species.personality)}</dd></div>

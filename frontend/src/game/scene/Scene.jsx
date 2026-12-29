@@ -33,7 +33,8 @@ export default function Scene({ habitat = "meadow", hour, weather, season, team 
 
   useLayoutEffect(() => {
     const el = root.current;
-    const fit = () => setUnit(Math.max((el.clientWidth * 1.08) / W, el.clientHeight / H));
+    // fill the frame, but on tall phones keep the garden and the pot in view
+    const fit = () => setUnit(Math.max((el.clientWidth * 1.08) / W, Math.min(el.clientHeight / H, el.clientWidth / 520)));
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);

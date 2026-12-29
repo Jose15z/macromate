@@ -1,7 +1,8 @@
 .scene { position: relative; overflow: hidden; isolation: isolate; background: linear-gradient(var(--sky-top), var(--sky-bottom) 62%); touch-action: pan-y; user-select: none; -webkit-user-select: none; contain: strict; }
 .stars { position: absolute; inset: 0 0 45%; opacity: calc(var(--lamps) * 0.9); background-image: radial-gradient(#fff 1px, transparent 1.6px), radial-gradient(#fff7cf 1.2px, transparent 2px), radial-gradient(#fff 0.8px, transparent 1.4px); background-size: 97px 83px, 151px 127px, 61px 71px; background-position: 12px 20px, 60px 44px, 33px 8px; }
-.board { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); --pan: 0px; }
+.board { position: absolute; left: 50%; bottom: var(--lift, 0px); transform: translateX(-50%); --pan: 0px; }
 .layer { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.3, 1); }
+.layer, .layer > svg { overflow: visible; }
 .layer > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .layer-sky { transform: translateX(calc(var(--pan) * 0.15)); }
 .layer-far { transform: translateX(calc(var(--pan) * 0.45)); }
@@ -9,8 +10,8 @@
 .layer-ground { transform: translateX(var(--pan)); }
 .layer-front { transform: translateX(calc(var(--pan) * 1.25)); pointer-events: none; z-index: 5; }
 /* night falls on the land, not on the friends standing in it */
-.land-shade, .front-shade { position: absolute; inset: 0 -30%; background: var(--shade); opacity: var(--shade-alpha); pointer-events: none; mix-blend-mode: multiply; }
-.land-shade { -webkit-mask: linear-gradient(transparent 36%, #000 60%); mask: linear-gradient(transparent 36%, #000 60%); }
+.land-shade, .front-shade { position: absolute; inset: 0 -30% -60%; background: var(--shade); opacity: var(--shade-alpha); pointer-events: none; mix-blend-mode: multiply; }
+.land-shade { -webkit-mask: linear-gradient(transparent 22%, #000 37%); mask: linear-gradient(transparent 22%, #000 37%); }
 .layer-far, .layer-mid { filter: brightness(calc(1 - var(--shade-alpha) * 0.85)) saturate(calc(1 - var(--shade-alpha) * 0.35)); }
 .front-shade { top: 93%; z-index: 6; opacity: calc(var(--shade-alpha) * 0.8); }
 .lamps { position: absolute; inset: 0; pointer-events: none; opacity: var(--lamps); background: radial-gradient(circle at 70.6% 67%, rgba(255, 190, 90, 0.55), transparent 17%), radial-gradient(circle at 50% 68%, rgba(255, 220, 150, 0.22), transparent 24%); }
