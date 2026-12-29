@@ -10,6 +10,8 @@ import { guessMealByHour, useDay } from "../hooks";
 import { useT } from "../i18n";
 import { MEAL_TYPES, todayISO } from "../utils";
 
+const CORE = ["kcal", "protein", "carbs", "fat"];
+
 /* Result of a barcode scan or manual code entry. */
 export default function Product() {
   const { barcode } = useParams();
@@ -27,11 +29,13 @@ export default function Product() {
   const [grams, setGrams] = useState(100);
   const [meal, setMeal] = useState(initialMeal);
   const [saving, setSaving] = useState(false);
+  const [filled, setFilled] = useState({}); // values the person copied from the package
 
   useEffect(() => {
     let alive = true;
     setProduct(null);
     setLoadError("");
+    setFilled({});
     api
       .fetchProduct(barcode)
       .then((data) => {
@@ -75,11 +79,18 @@ export default function Product() {
   if (!product) return <Loading label={t("product.loading")} />;
 
   const scale = (Number(grams) || 0) / 100;
-  const extras = [
-    product.fiber_100g != null && [t("product.fiber"), `${(product.fiber_100g * scale).toFixed(1)} g`],
-    product.sugar_100g != null && [t("product.sugar"), `${(product.sugar_100g * scale).toFixed(1)} g`],
-    product.sodium_100g != null && [t("product.sodium"), `${(product.sodium_100g * scale).toFixed(2)} g`],
-  ].filter(Boolean);
+  const missing = CORE.filter((k) => product[`${k}_100g`] == null);
+  const typed = (k) => (filled[k] === undefined || filled[k] === "" || Number(filled[k]) < 0 ? null : Number(filled[k]));
+  const food = { ...product, ...Object.fromEntries(missing.map((k) => [`${k}_100g`, typed(k)])) };
+  const incomplete = CORE.some((k) => food[`${k}_100g`] == null);
+  const nameOf = (k) => (k === "kcal" ? t("product.calories") : t(`dash.${k}`));
+  const rows = [
+    ...CORE.map((k) => [nameOf(k), food[`${k}_100g`], k === "kcal" ? "kcal" : "g", k === "kcal" ? 0 : 1]),
+    [t("product.fiber"), product.fiber_100g, "g", 1],
+    [t("product.sugar"), product.sugar_100g, "g", 1],
+    [t("product.sodium"), product.sodium_100g, "g", 2],
+  ];
+  const show = (v, unit, digits) => (v == null ? <span className="muted">{t("label.unknown")}</span> : `${v.toFixed(digits)} ${unit}`);
 
   async function handleAdd() {
     const g = Number(grams);
@@ -99,11 +110,11 @@ export default function Product() {
           brand: product.brand,
           barcode: product.barcode,
           image_url: product.image,
-          source: "off",
-          kcal_100g: product.kcal_100g,
-          protein_100g: product.protein_100g,
-          carbs_100g: product.carbs_100g,
-          fat_100g: product.fat_100g,
+          source: missing.length ? "manual" : "off",
+          kcal_100g: food.kcal_100g,
+          protein_100g: food.protein_100g,
+          carbs_100g: food.carbs_100g,
+          fat_100g: food.fat_100g,
           fiber_100g: product.fiber_100g,
           sugar_100g: product.sugar_100g,
           sodium_100g: product.sodium_100g,
@@ -145,26 +156,43 @@ export default function Product() {
       </section>
 
       <section className="card stack">
+        {(product.warnings || []).length > 0 && (
+          <div className="note warn" role="note">
+            <b>{t("label.check")}</b>
+            {product.warnings.map((w) => <p key={w}>{t(`label.warn.${w}`)}</p>)}
+          </div>
+        )}
+        {missing.length > 0 && (
+          <fieldset className="note warn missing">
+            <legend className="strong">{t("label.missing")}</legend>
+            <p className="small">{t("label.missingText", { list: missing.map((k) => nameOf(k).toLowerCase()).join(", ") })}</p>
+            <div className="missing-fields">
+              {missing.map((k) => (
+                <label key={k}>
+                  <span className="small">{t("label.fill", { name: nameOf(k) })}</span>
+                  <span className="input-with-unit"><input type="number" inputMode="decimal" min="0" max={k === "kcal" ? 950 : 100} step="any" value={filled[k] ?? ""} onChange={(e) => setFilled({ ...filled, [k]: e.target.value })} /><span className="unit">{k === "kcal" ? "kcal" : "g"}</span></span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
         <PortionPanel
-          food={product}
+          food={food}
           meal={meal}
           onMealChange={setMeal}
           grams={grams}
           onGramsChange={setGrams}
           remainingKcal={day ? day.goals.kcal - day.totals.kcal : null}
         />
-        {extras.length > 0 && (
-          <dl className="extras">
-            {extras.map(([k, v]) => (
-              <div key={k}>
-                <dt>{k}</dt>
-                <dd className="num">{v}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
+        <div className="table-wrap">
+          <table className="data-table label-table">
+            <thead><tr><th scope="col">{t("label.nutrient")}</th><th scope="col" className="num">{t("label.per100")}</th><th scope="col" className="num">{t("label.portion", { n: Number(grams) || 0 })}</th></tr></thead>
+            <tbody>{rows.map(([name, v, unit, digits]) => <tr key={name}><th scope="row">{name}</th><td className="num">{show(v, unit, digits)}</td><td className="num">{show(v == null ? null : v * scale, unit, digits)}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <p className="small muted">{t("src.off")}</p>
         {addError && <p className="error">{addError}</p>}
-        <button type="button" className="btn primary lg block" onClick={handleAdd} disabled={saving}>
+        <button type="button" className="btn primary lg block" onClick={handleAdd} disabled={saving || incomplete}>
           {saving ? t("qty.adding") : t("portion.addTo", { meal: t(`meals.${meal}`) })}
         </button>
       </section>
