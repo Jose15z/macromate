@@ -44,7 +44,7 @@ export default defineConfig({
       url: `http://localhost:${WEB}`,
       reuseExistingServer: false,
       timeout: 60_000,
-      env: { ...process.env, VITE_API_BASE: `http://localhost:${API}` },
+      env: { ...process.env, VITE_API_BASE: `http://localhost:${API}`, VITE_DEV_TOOLS: "1" },
     },
   ],
 });
