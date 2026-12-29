@@ -13,6 +13,8 @@ import os
 import sqlite3
 from pathlib import Path
 
+from game.schema import statements as game_statements
+
 # MACROMATE_DB_PATH lets tests, screenshots and demos run against a throwaway
 # file so nobody's real local diary is touched.
 DB_PATH = Path(
@@ -285,6 +287,8 @@ def _migrate_food_columns_sqlite(conn):
     profile_cols = {row[1] for row in conn.execute("PRAGMA table_info(profiles)")}
     if "water_goal_ml" not in profile_cols:
         conn.execute("ALTER TABLE profiles ADD COLUMN water_goal_ml REAL NOT NULL DEFAULT 2000")
+    if "prefs" not in profile_cols:
+        conn.execute("ALTER TABLE profiles ADD COLUMN prefs TEXT NOT NULL DEFAULT '{}'")
 
 
 def init_db():
@@ -304,14 +308,17 @@ def init_db():
                     "ALTER TABLE profiles ADD COLUMN IF NOT EXISTS "
                     "water_goal_ml DOUBLE PRECISION NOT NULL DEFAULT 2000"
                 )
-                for sql in _PURGE_PLAINTEXT_TOKENS:
+                cur.execute(
+                    "ALTER TABLE profiles ADD COLUMN IF NOT EXISTS prefs TEXT NOT NULL DEFAULT '{}'"
+                )
+                for sql in game_statements("BIGINT") + _PURGE_PLAINTEXT_TOKENS:
                     cur.execute(sql)
         return
 
     conn = sqlite3.connect(DB_PATH)
     conn.executescript(_SQLITE_SCHEMA)
     _migrate_food_columns_sqlite(conn)
-    for sql in _PURGE_PLAINTEXT_TOKENS:
+    for sql in game_statements("INTEGER") + _PURGE_PLAINTEXT_TOKENS:
         conn.execute(sql)
     conn.commit()
     conn.close()
