@@ -8,13 +8,17 @@ export const readQuality = () => {
     return "auto";
   }
 };
+/** Tells the stylesheets; called once at startup and after each change. */
+export const applyMotion = () => {
+  document.documentElement.dataset.motion = lowPower() ? "reduced" : "full";
+};
 export function saveQuality(value) {
   try {
     localStorage.setItem(QUALITY_KEY, value);
   } catch {
     /* storage blocked */
   }
-  document.documentElement.dataset.motion = lowPower() ? "reduced" : "full";
+  applyMotion();
   window.dispatchEvent(new Event("mm-quality"));
 }
 /** "light" is chosen by the user, or on phones that report little memory. */
