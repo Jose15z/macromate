@@ -1,0 +1,36 @@
+{
+  "id": "lunamorf",
+  "number": 15,
+  "name": "Lunamorf",
+  "family": "shift",
+  "element": "night",
+  "rarity": "rare",
+  "habitats": [
+    "forest"
+  ],
+  "specialty": "seed",
+  "stage": 2,
+  "wild": false,
+  "starter": false,
+  "description": {
+    "en": "It chose evenings. The spots on its back copy whichever stars are out.",
+    "es": "Eligió las noches. Las manchas de su lomo copian las estrellas que haya esa noche."
+  },
+  "personality": {
+    "en": "Quiet and thoughtful",
+    "es": "Callado y reflexivo"
+  },
+  "ability": {
+    "en": "Star Map: never gets lost",
+    "es": "Mapa estelar: nunca se pierde"
+  },
+  "behaviors": [
+    "stargazing",
+    "deep_sleep"
+  ],
+  "evolves": [],
+  "assets": {
+    "pack": "original",
+    "license": "proprietary-original"
+  }
+}
