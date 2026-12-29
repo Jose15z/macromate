@@ -95,7 +95,7 @@ export function PortionPanel({ food, meal, onMealChange, grams, onGramsChange, r
         </span>
       </div>
 
-      <div className="portion-kcal">
+      <div className="portion-kcal kcal-info">
         <span className="portion-kcal-value num">{food.kcal_100g == null ? "—" : Math.round(kcal).toLocaleString()}</span>
         <span className="muted">kcal</span>
         {food.kcal_100g != null && remainingKcal != null && remainingKcal > 0 && (

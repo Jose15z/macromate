@@ -81,7 +81,7 @@ function Sidebar({ collapsed, onToggle }) {
         <NavLink
           to="/settings"
           className="profile-chip"
-          aria-label={`${t("nav.profile")}: ${profile?.display_name || user?.email || ""}`}
+          aria-label={collapsed ? `${t("nav.profile")}: ${profile?.display_name || user?.email || ""}` : undefined}
           title={collapsed ? user?.email : undefined}
         >
           <span className="avatar" aria-hidden="true">
@@ -136,6 +136,11 @@ export default function AppShell({ children }) {
   const location = useLocation();
   const { enabled, state } = useGame();
   const prefs = usePrefs();
+  // on <html>, so dialogs outside the shell follow it too
+  useEffect(() => {
+    document.documentElement.classList.toggle("hide-kcal", prefs.hide_calories);
+    return () => document.documentElement.classList.remove("hide-kcal");
+  }, [prefs.hide_calories]);
   const home = enabled && location.pathname === "/";
   const mode = home ? (state && !state.started ? " on-start" : " on-camp") : "";
   const [collapsed, setCollapsed] = useState(() => {
@@ -163,7 +168,7 @@ export default function AppShell({ children }) {
   }, [location.pathname]);
 
   return (
-    <div className={`shell${collapsed ? " is-collapsed" : ""}${mode}${prefs.hide_calories ? " hide-kcal" : ""}${prefs.hide_targets ? " hide-targets" : ""}`}>
+    <div className={`shell${collapsed ? " is-collapsed" : ""}${mode}${prefs.hide_targets ? " hide-targets" : ""}`}>
       <Sidebar collapsed={collapsed} onToggle={toggle} />
       <TopBar />
       <main className="content" id="main">

@@ -116,7 +116,7 @@ function RecipeBuilder({ onSaved, onCancel }) {
             </div>
           ))}
           <div className="macro-preview">
-            <span>{Math.round(totals.kcal)} kcal</span>
+            <span className="kcal-info">{Math.round(totals.kcal)} kcal</span>
             <span>P {totals.protein.toFixed(1)} g</span>
             <span>C {totals.carbs.toFixed(1)} g</span>
             <span>F {totals.fat.toFixed(1)} g</span>
@@ -251,7 +251,7 @@ export default function Recipes() {
                   <MacroInline protein={r.totals.protein} carbs={r.totals.carbs} fat={r.totals.fat} />
                 </span>
               </div>
-              <div className="list-item-side">
+              <div className="list-item-side kcal-info">
                 <strong>{Math.round(r.totals.kcal)}</strong>
                 <span className="xs muted">kcal</span>
               </div>

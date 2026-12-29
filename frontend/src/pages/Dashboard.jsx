@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../AuthContext";
+import { useAuth, usePrefs } from "../AuthContext";
 import CalorieOverview from "../components/CalorieOverview";
 import Icon from "../components/Icon";
 import SuggestDialog from "../components/SuggestDialog";
@@ -149,7 +149,7 @@ function OnboardingCard({ steps, onDismiss }) {
   );
 }
 
-function buildInsights(t, day, water, streak) {
+function buildInsights(t, day, water, streak, quiet) {
   const out = [];
   const h = new Date().getHours();
   const { totals, goals } = day;
@@ -158,6 +158,9 @@ function buildInsights(t, day, water, streak) {
   if (streak >= 3) out.push({ icon: "trophy", tone: "gold", text: t("insight.streak", { n: streak }) });
   if (count === 0) {
     out.push({ icon: "utensils", tone: "", text: t("insight.empty") });
+  } else if (quiet) {
+    // no remarks about amounts for people who chose not to see them
+    return out.length ? out : [{ icon: "checkCircle", tone: "accent", text: t("insight.logged") }];
   } else if (totals.kcal > goals.kcal) {
     out.push({ icon: "alert", tone: "warning", text: t("insight.over", { n: Math.round(totals.kcal - goals.kcal).toLocaleString() }) });
   } else {
@@ -178,6 +181,7 @@ function buildInsights(t, day, water, streak) {
 export default function Dashboard() {
   const { t } = useT();
   const { profile } = useAuth();
+  const prefs = usePrefs();
   const navigate = useNavigate();
   const today = todayISO();
   const { data: day, error, reload } = useDay(today);
@@ -332,7 +336,7 @@ export default function Dashboard() {
           </div>
           {day ? (
             <ul className="insights">
-              {buildInsights(t, day, water, streak).map((x, i) => (
+              {buildInsights(t, day, water, streak, prefs.hide_calories || prefs.hide_targets).map((x, i) => (
                 <li key={i} className={`insight ${x.tone}`}>
                   <span className="insight-icon" aria-hidden="true">
                     <Icon name={x.icon} size={16} />
@@ -350,11 +354,11 @@ export default function Dashboard() {
           </button>
         </section>
 
-        <section className="card span-8" aria-labelledby="week-title">
+        <section className="card span-8 kcal-info" aria-labelledby="week-title">
           <div className="card-head">
             <div className="stack-sm">
               <h2 id="week-title">{t("home.week")}</h2>
-              {week && <p className="muted small num">{t("home.weekAvg", { n: weekAvg.toLocaleString() })}</p>}
+              {week && <p className="muted small num kcal-info">{t("home.weekAvg", { n: weekAvg.toLocaleString() })}</p>}
             </div>
             <Link to="/trends" className="card-link">
               {t("home.allProgress")}
@@ -367,7 +371,7 @@ export default function Dashboard() {
             ) : (
               <BarChart
                 points={week.map((d) => ({ date: d.date, value: d.kcal }))}
-                goal={day?.goals.kcal || profile?.kcal_goal}
+                goal={prefs.hide_targets ? 0 : day?.goals.kcal || profile?.kcal_goal}
                 label={t("home.week")}
               />
             )
@@ -400,7 +404,7 @@ export default function Dashboard() {
                       {t(`meals.${e.meal_type}`)} · {e.grams} g
                     </span>
                   </div>
-                  <div className="list-item-side">
+                  <div className="list-item-side kcal-info">
                     <strong>{Math.round(e.kcal)}</strong>
                     <span className="xs muted">kcal</span>
                   </div>

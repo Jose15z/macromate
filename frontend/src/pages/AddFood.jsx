@@ -31,7 +31,7 @@ function FoodRow({ food, onSelect, onDelete, deleteLabel }) {
             <MacroInline protein={food.protein_100g} carbs={food.carbs_100g} fat={food.fat_100g} />
           </span>
         </span>
-        <span className="list-item-side">
+        <span className="list-item-side kcal-info">
           <strong>{food.kcal_100g == null ? "—" : Math.round(food.kcal_100g)}</strong>
           <span className="xs muted">kcal/100 g</span>
         </span>
@@ -90,7 +90,7 @@ function RecipeLogDialog({ recipe, meal, onConfirm, onCancel }) {
         <input type="number" min="0.1" step="0.1" value={factor} onChange={(e) => setFactor(e.target.value)} aria-label={t("recipe.portions")} />
       </div>
       <div className="nutri-grid">
-        <div className="nutri-cell">
+        <div className="nutri-cell kcal-info">
           <span className="nutri-name">kcal</span>
           <strong className="num">{Math.round(recipe.totals.kcal * f)}</strong>
         </div>
@@ -378,7 +378,7 @@ export default function AddFood() {
                           <span className="list-item-title">{r.name}</span>
                           <span className="list-item-sub">{t("recipes.items", { n: r.items.length })}</span>
                         </span>
-                        <span className="list-item-side">
+                        <span className="list-item-side kcal-info">
                           <strong>{Math.round(r.totals.kcal)}</strong>
                           <span className="xs muted">kcal</span>
                         </span>

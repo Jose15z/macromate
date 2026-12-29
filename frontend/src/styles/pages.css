@@ -637,6 +637,6 @@
 .st-partial { background: var(--c-yellow); }
 .st-none { background: var(--surface-3); }
 .overview-plain { display: grid; gap: var(--s-3); }
-.hide-kcal .entry-kcal, .hide-kcal .meal-kcal, .hide-kcal .meal-summary-kcal { display: none; }
+.hide-kcal .kcal-info, .hide-kcal .entry-kcal, .hide-kcal .meal-kcal, .hide-kcal .meal-summary-kcal { display: none; }
 .hide-targets .card-link[href="/settings#targets"] { display: none; }
 @media (max-width: 480px) { .meal { background: var(--surface); } .meal .meal-head, .meal .entry, .meal .meal-foot { padding-left: var(--s-4); } }

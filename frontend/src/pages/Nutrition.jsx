@@ -69,10 +69,10 @@ export default function Nutrition() {
                 label={t("nutrition.split")}
                 segments={MACROS.map((m) => ({ label: t(`dash.${m}`), value: day.totals[m] * KCAL_PER_G[m], color: COLOR[m] }))}
               >
-                <span className="overview-big num" style={{ fontSize: "1.75rem" }}>
+                <span className="overview-big num kcal-info" style={{ fontSize: "1.75rem" }}>
                   {Math.round(day.totals.kcal).toLocaleString()}
                 </span>
-                <span className="overview-big-label">kcal</span>
+                <span className="overview-big-label kcal-info">kcal</span>
               </Donut>
               <table className="split-table">
                 <thead>
@@ -130,7 +130,7 @@ export default function Nutrition() {
               <thead>
                 <tr>
                   <th scope="col">{t("nutrition.meal")}</th>
-                  <th scope="col" className="num">kcal</th>
+                  <th scope="col" className="num kcal-info">kcal</th>
                   <th scope="col" className="num">
                     <span className="dot c-protein" aria-hidden="true" /> P
                   </th>
@@ -150,7 +150,7 @@ export default function Nutrition() {
                   return (
                     <tr key={m} className={empty ? "is-empty" : ""}>
                       <th scope="row">{t(`meals.${m}`)}</th>
-                      <td className="num">{empty ? "—" : Math.round(tt.kcal).toLocaleString()}</td>
+                      <td className="num kcal-info">{empty ? "—" : Math.round(tt.kcal).toLocaleString()}</td>
                       <td className="num">{empty ? "—" : r1(tt.protein)}</td>
                       <td className="num">{empty ? "—" : r1(tt.carbs)}</td>
                       <td className="num">{empty ? "—" : r1(tt.fat)}</td>
@@ -162,7 +162,7 @@ export default function Nutrition() {
                 <tfoot>
                   <tr>
                     <th scope="row">{t("nutrition.total")}</th>
-                    <td className="num">{Math.round(day.totals.kcal).toLocaleString()}</td>
+                    <td className="num kcal-info">{Math.round(day.totals.kcal).toLocaleString()}</td>
                     <td className="num">{r1(day.totals.protein)}</td>
                     <td className="num">{r1(day.totals.carbs)}</td>
                     <td className="num">{r1(day.totals.fat)}</td>

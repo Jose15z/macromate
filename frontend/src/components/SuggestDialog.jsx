@@ -42,7 +42,7 @@ export default function SuggestDialog({ date, onClose }) {
             <li key={i} className="suggestion">
               <div className="row-between">
                 <span className="suggestion-name">{s.name}</span>
-                <span className="strong num">≈{Math.round(s.kcal)} kcal</span>
+                <span className="strong num kcal-info">≈{Math.round(s.kcal)} kcal</span>
               </div>
               <p className="muted small">{s.description}</p>
               <MacroInline protein={s.protein_g} carbs={s.carbs_g} fat={s.fat_g} />

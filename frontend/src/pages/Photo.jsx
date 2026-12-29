@@ -86,12 +86,12 @@ function DetectedFood({ item, onChange }) {
           <span className="small strong">{t("photo.portion")}</span>
           <span className="input-with-unit"><input type="number" inputMode="decimal" min="1" max="5000" value={item.estimated_grams} onChange={(e) => onChange({ estimated_grams: e.target.value, gramsEdited: true })} /><span className="unit">g</span></span>
         </label>
-        <div><strong className="detected-kcal num">{Math.round(m.kcal)} kcal</strong><span className="small muted num">P {m.protein.toFixed(1)} · C {m.carbs.toFixed(1)} · F {m.fat.toFixed(1)}</span></div>
+        <div><strong className="detected-kcal num kcal-info">{Math.round(m.kcal)} kcal</strong><span className="small muted num">P {m.protein.toFixed(1)} · C {m.carbs.toFixed(1)} · F {m.fat.toFixed(1)}</span></div>
       </div>
       {hasRange && (
         <div className="range">
           <span className="range-bar" aria-hidden="true"><i style={{ left: `${Math.max(0, Math.min(100, ((grams - item.grams_low) / (item.grams_high - item.grams_low)) * 100))}%` }} /></span>
-          <span className="small muted">{t("photo.range", { a: Math.round(item.grams_low), b: Math.round(item.grams_high) })} · {t("photo.kcalRange", { a: kcalAt(item.grams_low), b: kcalAt(item.grams_high) })}</span>
+          <span className="small muted">{t("photo.range", { a: Math.round(item.grams_low), b: Math.round(item.grams_high) })}<span className="kcal-info"> · {t("photo.kcalRange", { a: kcalAt(item.grams_low), b: kcalAt(item.grams_high) })}</span></span>
         </div>
       )}
       <details>
@@ -257,7 +257,7 @@ export default function Photo() {
           <p className="note warn small">{t("photo.estimateNote")}</p>
           <ul className="detected">{items.map((item) => <DetectedFood key={item._key} item={item} onChange={(f) => change(item._key, f)} />)}</ul>
           <div className="field"><span>{t("photo.addToMeal")}</span><Segmented block label={t("photo.addToMeal")} value={meal} onChange={setMeal} options={MEAL_TYPES.map((m) => ({ value: m, label: t(`meals.${m}`) }))} /></div>
-          <div className="macro-preview"><span>{t("photo.total")}: {Math.round(totals.kcal)} kcal</span><span>P {totals.protein.toFixed(1)} g</span><span>C {totals.carbs.toFixed(1)} g</span><span>F {totals.fat.toFixed(1)} g</span></div>
+          <div className="macro-preview"><span>{t("photo.total")}<span className="kcal-info">: {Math.round(totals.kcal)} kcal</span></span><span>P {totals.protein.toFixed(1)} g</span><span>C {totals.carbs.toFixed(1)} g</span><span>F {totals.fat.toFixed(1)} g</span></div>
           <button type="button" className="btn primary lg block" onClick={confirm} disabled={saving || included.length === 0 || badPortion}>{saving ? t("common.saving") : t("photo.addN", { n: included.length })}</button>
           <button type="button" className="btn ghost" onClick={() => libraryInputRef.current.click()} disabled={saving}>{t("photo.chooseAnother")}</button>
         </section>
