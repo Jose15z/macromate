@@ -125,7 +125,7 @@ svg {
   .method:hover,
   .icon-btn:active,
   .tab-add:active .tab-add-circle,
-  .tab-item:active .icon,
+  .tab-item:active .gicon,
   .list-item:active { transform: none !important; }
 }
 
