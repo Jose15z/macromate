@@ -1,0 +1,57 @@
+[
+  {
+    "id": "per_100g",
+    "title": {
+      "en": "Per 100 g or per serving?",
+      "es": "¿Por 100 g o por porción?"
+    },
+    "text": {
+      "en": "Labels often show both. Per 100 g lets you compare products; per serving tells you what is in the amount the maker chose, which may not be yours.",
+      "es": "Las etiquetas suelen mostrar ambas. Por 100 g sirve para comparar productos; por porción dice cuánto hay en la cantidad que eligió el fabricante, que puede no ser la tuya."
+    }
+  },
+  {
+    "id": "energy",
+    "title": {
+      "en": "Where calories come from",
+      "es": "De dónde salen las calorías"
+    },
+    "text": {
+      "en": "As a rule of thumb, protein and carbohydrate give about 4 kcal per gram and fat about 9. Fibre and alcohol are why labels do not always add up exactly.",
+      "es": "Como regla general, la proteína y los carbohidratos aportan unas 4 kcal por gramo y la grasa unas 9. La fibra y el alcohol explican que las etiquetas no siempre cuadren exacto."
+    }
+  },
+  {
+    "id": "kj",
+    "title": {
+      "en": "kJ and kcal",
+      "es": "kJ y kcal"
+    },
+    "text": {
+      "en": "They measure the same thing. One kcal is 4.184 kJ, so 418 kJ is about 100 kcal.",
+      "es": "Miden lo mismo. Una kcal son 4,184 kJ, así que 418 kJ son unas 100 kcal."
+    }
+  },
+  {
+    "id": "cooked",
+    "title": {
+      "en": "Raw or cooked?",
+      "es": "¿Crudo o cocido?"
+    },
+    "text": {
+      "en": "Rice, pasta and beans take up water when cooked, so 100 g cooked has far fewer calories than 100 g dry. Log the state you weighed.",
+      "es": "El arroz, la pasta y los fríjoles absorben agua al cocinarse, así que 100 g cocidos tienen muchas menos calorías que 100 g secos. Registra el estado en que lo pesaste."
+    }
+  },
+  {
+    "id": "photos",
+    "title": {
+      "en": "What a photo cannot see",
+      "es": "Lo que una foto no ve"
+    },
+    "text": {
+      "en": "A photo cannot show oil in the pan or how deep a bowl is. Treat photo portions as a starting point and adjust them.",
+      "es": "Una foto no muestra el aceite de la sartén ni la profundidad del plato. Toma las porciones por foto como punto de partida y ajústalas."
+    }
+  }
+]
