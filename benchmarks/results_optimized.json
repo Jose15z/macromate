@@ -107,8 +107,8 @@
    "composite_meal": {
     "dishes": 40,
     "dishes_fully_matched": 15,
-    "ingredient_coverage_pct": 90.0,
-    "weight_coverage_pct": 89.4,
+    "ingredient_coverage_pct": 90.2,
+    "weight_coverage_pct": 89.6,
     "errors_on_fully_matched": {
      "kcal": {
       "n": 15,
@@ -299,8 +299,8 @@
    "all": {
     "dishes": 75,
     "dishes_fully_matched": 40,
-    "ingredient_coverage_pct": 89.2,
-    "weight_coverage_pct": 87.9,
+    "ingredient_coverage_pct": 89.4,
+    "weight_coverage_pct": 88.1,
     "errors_on_fully_matched": {
      "kcal": {
       "n": 40,
@@ -493,8 +493,8 @@
    "composite_meal": {
     "dishes": 40,
     "dishes_fully_matched": 18,
-    "ingredient_coverage_pct": 90.8,
-    "weight_coverage_pct": 94.6,
+    "ingredient_coverage_pct": 91.2,
+    "weight_coverage_pct": 94.8,
     "errors_on_fully_matched": {
      "kcal": {
       "n": 18,
@@ -685,8 +685,8 @@
    "all": {
     "dishes": 75,
     "dishes_fully_matched": 47,
-    "ingredient_coverage_pct": 90.6,
-    "weight_coverage_pct": 92.4,
+    "ingredient_coverage_pct": 91.0,
+    "weight_coverage_pct": 92.5,
     "errors_on_fully_matched": {
      "kcal": {
       "n": 47,

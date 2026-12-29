@@ -218,7 +218,9 @@ def _score(ix: _Index, query: list[str], i: int, want_cooked: bool) -> float:
         score -= 0.30
     else:
         score -= 0.10
-    score -= 0.15 * len(_CONCENTRATED.intersection(extra))
+    # USDA files every pulse under "mature seeds"; that is not a warning sign
+    unwanted = _CONCENTRATED.intersection(extra) - ({"seed"} if want_cooked else set())
+    score -= 0.15 * len(unwanted)
     if _OTHER_PRODUCT.intersection(extra):
         score -= 0.45
     if ix.brands[i] and not ix.brands[i].intersection(query):
