@@ -1,0 +1,43 @@
+{
+  "id": "rippletot",
+  "number": 9,
+  "name": "Rippletot",
+  "family": "tide",
+  "element": "water",
+  "rarity": "uncommon",
+  "habitats": [
+    "bay"
+  ],
+  "specialty": "water",
+  "stage": 2,
+  "wild": false,
+  "starter": false,
+  "description": {
+    "en": "It floats on its back and lets the current decide the plan for the day.",
+    "es": "Flota boca arriba y deja que la corriente decida el plan del día."
+  },
+  "personality": {
+    "en": "Easy-going",
+    "es": "Despreocupado"
+  },
+  "ability": {
+    "en": "Drift: explores quiet coves",
+    "es": "A la deriva: explora calas tranquilas"
+  },
+  "behaviors": [
+    "river_bath",
+    "stargazing"
+  ],
+  "evolves": [
+    {
+      "to": "lagooma",
+      "friendship": 4,
+      "level": 7,
+      "item": "growth_bloom"
+    }
+  ],
+  "assets": {
+    "pack": "original",
+    "license": "proprietary-original"
+  }
+}
