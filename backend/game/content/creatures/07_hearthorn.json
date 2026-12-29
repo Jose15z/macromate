@@ -1,0 +1,37 @@
+{
+  "id": "hearthorn",
+  "number": 7,
+  "name": "Hearthorn",
+  "family": "ember",
+  "element": "fire",
+  "rarity": "rare",
+  "habitats": [
+    "andes"
+  ],
+  "specialty": "cooking",
+  "stage": 3,
+  "wild": false,
+  "starter": false,
+  "description": {
+    "en": "Travellers use its shell as a hearth. It has never once let a guest go cold.",
+    "es": "Los viajeros usan su caparazón como hogar. Jamás ha dejado que un invitado pase frío."
+  },
+  "personality": {
+    "en": "Protective and calm",
+    "es": "Protector y sereno"
+  },
+  "ability": {
+    "en": "Open Hearth: friends gather around it",
+    "es": "Hogar abierto: todos se reúnen a su alrededor"
+  },
+  "behaviors": [
+    "fire_rest",
+    "group_nap",
+    "stargazing"
+  ],
+  "evolves": [],
+  "assets": {
+    "pack": "original",
+    "license": "proprietary-original"
+  }
+}
