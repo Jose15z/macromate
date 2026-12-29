@@ -13,7 +13,12 @@ import os
 import sqlite3
 from pathlib import Path
 
-DB_PATH = Path(__file__).resolve().parent / "macromate.db"
+# MACROMATE_DB_PATH lets tests, screenshots and demos run against a throwaway
+# file so nobody's real local diary is touched.
+DB_PATH = Path(
+    os.environ.get("MACROMATE_DB_PATH")
+    or Path(__file__).resolve().parent / "macromate.db"
+)
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "")
 IS_POSTGRES = DATABASE_URL.startswith(("postgres://", "postgresql://"))
