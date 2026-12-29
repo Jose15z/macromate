@@ -31,7 +31,7 @@
 ## Calidad
 
 19. **Pruebas:** backend en SQLite y PostgreSQL, unitarias de frontend, extremo a extremo en Chrome, accesibilidad, 8 anchos, carga y velocidad.
-20. **Pasaron:** 195 de backend (en cada base de datos), 25 unitarias y 26 de extremo a extremo.
+20. **Pasaron:** 195 de backend (en cada base de datos), 25 unitarias y 27 de extremo a extremo.
 21. **Fallaron:** 0 en la última ejecución. Se omiten 2 que necesitan una clave de Gemini.
 22. **Vulnerabilidades encontradas:** ninguna explotable en esta revisión interna; 0 conocidas en dependencias. No equivale a una auditoría externa.
 23. **Corregidas:** ninguna que corregir. Se endureció la política de contenido.

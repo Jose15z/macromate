@@ -12,5 +12,6 @@
 | Switches lost their shape in Settings | Hard to read on or off |
 | "Hide calories" missed lists, dialogs and summaries | Numbers shown to people who asked not to see them |
 | The night shade left a hard band across the ground | Visual |
+| Two font pieces were inlined and blocked by the content policy in production | Console errors, rare characters in a fallback font. Found after the first release; every end-to-end test now runs under that policy |
 | `/today` jumped while loading (shift 0.156) | Mis-taps; now 0 |
 | Three accessible names did not match visible text | Voice control could not find the buttons |

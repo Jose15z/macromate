@@ -53,3 +53,15 @@ test("reduced motion stops the camp from moving", async ({ page, account }) => {
   await page.waitForTimeout(2500);
   expect(await at()).toEqual(before);
 });
+
+test("runs under the production content policy with nothing blocked", async ({ page, account }) => {
+  const errors = watch(page);
+  await account.start();
+  const response = await page.goto("/");
+  expect(response.headers()["content-security-policy"]).toContain("font-src 'self'");
+  for (const path of ["/", "/diary", "/photo", "/settings"]) {
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+  }
+  expect(errors).toEqual([]);
+});
