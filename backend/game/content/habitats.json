@@ -1,0 +1,124 @@
+[
+  {
+    "id": "meadow",
+    "name": {
+      "en": "Greenleaf Meadow",
+      "es": "Pradera Hojaverde"
+    },
+    "description": {
+      "en": "Soft hills, a slow stream and the smell of cut grass. Everyone starts here.",
+      "es": "Colinas suaves, un arroyo lento y olor a pasto recién cortado. Aquí empieza todo."
+    },
+    "unlock": {
+      "level": 1,
+      "discoveries": 0
+    },
+    "ingredients": [
+      "apple",
+      "strawberry",
+      "carrot",
+      "wheat",
+      "egg",
+      "honey"
+    ],
+    "weather": [
+      "sunny",
+      "sunny",
+      "cloudy",
+      "breeze",
+      "rain"
+    ],
+    "slots": 6
+  },
+  {
+    "id": "bay",
+    "name": {
+      "en": "Bluewater Bay",
+      "es": "Bahía Aguazul"
+    },
+    "description": {
+      "en": "Warm sand, turquoise shallows and palms that lean to listen.",
+      "es": "Arena tibia, agua turquesa y palmeras que se inclinan a escuchar."
+    },
+    "unlock": {
+      "level": 3,
+      "discoveries": 4
+    },
+    "ingredients": [
+      "banana",
+      "mango",
+      "seaweed",
+      "rice",
+      "milk"
+    ],
+    "weather": [
+      "sunny",
+      "sunny",
+      "breeze",
+      "cloudy",
+      "rain"
+    ],
+    "slots": 6
+  },
+  {
+    "id": "forest",
+    "name": {
+      "en": "Moonlight Forest",
+      "es": "Bosque Luz de Luna"
+    },
+    "description": {
+      "en": "Glowing mushrooms under trees so tall they keep their own weather.",
+      "es": "Hongos que brillan bajo árboles tan altos que tienen su propio clima."
+    },
+    "unlock": {
+      "level": 5,
+      "discoveries": 6
+    },
+    "ingredients": [
+      "mushroom",
+      "blueberry",
+      "herbs",
+      "oats",
+      "honey"
+    ],
+    "weather": [
+      "mist",
+      "mist",
+      "cloudy",
+      "rain",
+      "breeze"
+    ],
+    "slots": 6
+  },
+  {
+    "id": "andes",
+    "name": {
+      "en": "Andean Garden",
+      "es": "Jardín Andino"
+    },
+    "description": {
+      "en": "Green mountains, wax palms and coffee rows inspired by Colombia's Eje Cafetero.",
+      "es": "Montañas verdes, palmas de cera y cafetales inspirados en el Eje Cafetero."
+    },
+    "unlock": {
+      "level": 8,
+      "discoveries": 8
+    },
+    "ingredients": [
+      "coffee",
+      "cocoa",
+      "corn",
+      "potato",
+      "tomato",
+      "herbs"
+    ],
+    "weather": [
+      "mist",
+      "sunny",
+      "rain",
+      "cloudy",
+      "sunny"
+    ],
+    "slots": 6
+  }
+]
