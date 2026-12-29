@@ -2,11 +2,11 @@ import csv
 import io
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 
 from auth import get_current_user
 from db import get_conn, insert_and_get_id
-from schemas import DATE_PATTERN, CopyDayRequest, EntryCreate, EntryUpdate, InlineFood
+from schemas import DATE_PATTERN, CopyDayRequest, EntryCreate, EntryUpdate, InlineFood, IsoDate
 
 router = APIRouter(prefix="/api", tags=["diary"])
 
@@ -30,6 +30,7 @@ def _entry_dict(row) -> dict:
         "brand": row["brand"],
         "image_url": row["image_url"],
         "serving_size_g": row["serving_size_g"],
+        "source": row["source"],
         "kcal": round(per_grams(row["kcal_100g"], grams), 1),
         "protein": round(per_grams(row["protein_100g"], grams), 1),
         "carbs": round(per_grams(row["carbs_100g"], grams), 1),
@@ -126,7 +127,7 @@ def add_entry(payload: EntryCreate, user: dict = Depends(get_current_user)):
         conn.commit()
         row = conn.execute(
             """
-            SELECT e.*, f.name, f.brand, f.image_url, f.serving_size_g,
+            SELECT e.*, f.name, f.brand, f.image_url, f.serving_size_g, f.source,
                    f.kcal_100g, f.protein_100g, f.carbs_100g, f.fat_100g
             FROM entries e JOIN foods f ON f.id = e.food_id
             WHERE e.id = ?
@@ -162,7 +163,7 @@ def update_entry(
 
         row = conn.execute(
             """
-            SELECT e.*, f.name, f.brand, f.image_url, f.serving_size_g,
+            SELECT e.*, f.name, f.brand, f.image_url, f.serving_size_g, f.source,
                    f.kcal_100g, f.protein_100g, f.carbs_100g, f.fat_100g
             FROM entries e JOIN foods f ON f.id = e.food_id
             WHERE e.id = ?
@@ -277,11 +278,37 @@ def export_csv(user: dict = Depends(get_current_user)):
     )
 
 
+@router.get("/export.json")
+def export_json(user: dict = Depends(get_current_user)):
+    """Everything nutritional we hold about the user, as JSON."""
+    conn = get_conn()
+    try:
+        def rows(sql):
+            return [dict(r) for r in conn.execute(sql, (user["id"],)).fetchall()]
+
+        payload = {
+            "format": "macromate-export",
+            "version": 1,
+            "foods": rows("SELECT * FROM foods WHERE user_id = ? ORDER BY id"),
+            "entries": rows("SELECT * FROM entries WHERE user_id = ? ORDER BY date, id"),
+            "water": rows("SELECT date, ml FROM water_logs WHERE user_id = ? ORDER BY date"),
+            "weights": rows("SELECT date, weight_kg FROM weights WHERE user_id = ? ORDER BY date"),
+        }
+    finally:
+        conn.close()
+    for table in ("foods", "entries"):
+        for row in payload[table]:
+            row.pop("user_id", None)
+    return JSONResponse(
+        payload, headers={"Content-Disposition": "attachment; filename=macromate-export.json"}
+    )
+
+
 @router.get("/diary/summary")
 def diary_summary(
     user: dict = Depends(get_current_user),
-    start: str = Query(pattern=DATE_PATTERN),
-    end: str = Query(pattern=DATE_PATTERN),
+    start: IsoDate = Query(pattern=DATE_PATTERN),
+    end: IsoDate = Query(pattern=DATE_PATTERN),
 ):
     """Daily totals for a date range (inclusive) — for history views."""
     conn = get_conn()
@@ -316,7 +343,7 @@ def diary_summary(
 @router.get("/diary/{date}")
 def get_day(
     user: dict = Depends(get_current_user),
-    date: str = Path(pattern=DATE_PATTERN),
+    date: IsoDate = Path(pattern=DATE_PATTERN),
 ):
     conn = get_conn()
     try:
@@ -325,7 +352,7 @@ def get_day(
         ).fetchone()
         rows = conn.execute(
             """
-            SELECT e.*, f.name, f.brand, f.image_url, f.serving_size_g,
+            SELECT e.*, f.name, f.brand, f.image_url, f.serving_size_g, f.source,
                    f.kcal_100g, f.protein_100g, f.carbs_100g, f.fat_100g
             FROM entries e JOIN foods f ON f.id = e.food_id
             WHERE e.user_id = ? AND e.date = ?
@@ -350,14 +377,17 @@ def get_day(
         entry = _entry_dict(row)
         meal = meals[entry["meal_type"]]
         meal["entries"].append(entry)
+        # add exact values and round once: summing rounded rows drifts, and
+        # used to disagree with /diary/summary for the same day
         for m in MACROS:
-            meal["totals"][m] += entry[m]
-            totals[m] += entry[m]
+            exact = per_grams(row[f"{m}_100g"], row["grams"])
+            meal["totals"][m] += exact
+            totals[m] += exact
 
     for meal in meals.values():
         meal["totals"] = {m: round(v, 1) for m, v in meal["totals"].items()}
-    totals = {m: round(v, 1) for m, v in totals.items()}
     remaining = {m: round(goals[m] - totals[m], 1) for m in MACROS}
+    totals = {m: round(v, 1) for m, v in totals.items()}
 
     return {
         "date": date,
