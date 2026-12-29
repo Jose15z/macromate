@@ -1,5 +1,7 @@
 # MacroMate design system
 
+> The colours and overall look below were replaced by the camp redesign. See [design/DESIGN_SYSTEM.md](../design/DESIGN_SYSTEM.md). Rules for forms, dialogs, charts and touch still apply.
+
 This document records the research behind MacroMate's interface, the
 decisions it led to, and the tokens every screen is built from. Change the
 tokens here first and in `frontend/src/styles/tokens.css` second, never in
