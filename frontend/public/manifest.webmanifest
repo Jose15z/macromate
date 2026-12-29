@@ -1,15 +1,44 @@
 {
   "name": "MacroMate",
   "short_name": "MacroMate",
-  "description": "Track calories and macros with barcode scanning, photo recognition and a personal food library.",
+  "description": "A calm nutrition diary with a camp of friendly creatures. Barcode, photo and manual logging.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#fff9eb",
+  "theme_color": "#fff9eb",
   "icons": [
-    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "lang": "en",
+  "categories": [
+    "health",
+    "food",
+    "lifestyle"
+  ],
+  "shortcuts": [
+    {
+      "name": "Log food",
+      "url": "/add"
+    },
+    {
+      "name": "Diary",
+      "url": "/diary"
+    }
   ]
 }
