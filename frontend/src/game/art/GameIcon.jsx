@@ -1,0 +1,27 @@
+/* Small filled illustrations for navigation and game controls (32x32). */
+const o = { stroke: "#4b3a2c", strokeWidth: 1.6, strokeLinejoin: "round", strokeLinecap: "round" };
+const ART = {
+  camp: <g {...o}><path d="M16 5 L29 27 H3Z" fill="#f3c06b" /><path d="M16 5 L21 27 H11Z" fill="#8a5f46" /><path d="M16 5 V2 l5 1.5 -5 1.8" fill="#e2776b" /></g>,
+  diary: <g {...o}><path d="M7 4 H24 C26 4 27 5 27 7 V26 C27 28 26 28 24 28 H7 C5 28 5 26 5 25 V7 C5 5 5 4 7 4Z" fill="#9fcf8d" /><path d="M10 4 V28" /><path d="M14 11 H23 M14 16 H23 M14 21 H19" stroke="#fffdf2" strokeWidth="2.2" /><path d="M20 4 v8 l2.5 -2 2.5 2 V4" fill="#e2776b" /></g>,
+  log: <g {...o}><path d="M5 10 C5 8 6 8 8 8 H11 L13 5 H19 L21 8 H24 C26 8 27 8 27 10 V24 C27 26 26 26 24 26 H8 C6 26 5 26 5 24Z" fill="#fffdf2" /><circle cx="16" cy="17" r="6" fill="#bce5f5" /><path d="M13.5 16 q1 -2.5 3 -2.5" stroke="#fff" strokeWidth="2" fill="none" /></g>,
+  collection: <g {...o}><path d="M4 7 C8 5 13 5 16 8 C19 5 24 5 28 7 V26 C24 24 19 24 16 27 C13 24 8 24 4 26Z" fill="#fffdf2" /><path d="M16 8 V27" /><path d="M8.5 18 C8 14 13 14 12.5 18 C12 20.5 9 20.5 8.5 18Z M7 13.5 v.1 M10.5 11.7 v.1 M13.7 13.3 v.1" stroke="#c98a5d" strokeWidth="2.4" fill="#c98a5d" /><path d="M20 13 h5 M20 17 h5 M20 21 h3" stroke="#9db7e0" strokeWidth="2" /></g>,
+  menu: <g {...o}><path d="M8 11 C8 6 24 6 24 11 V26 C24 28 23 28 21 28 H11 C9 28 8 28 8 26Z" fill="#e59a72" /><path d="M12 8 C12 2 20 2 20 8" fill="none" /><path d="M11 17 H21 V24 H11Z" fill="#f5c69d" /><path d="M8 13 H24 M16 17 v3" /></g>,
+  quests: <g {...o}><path d="M6 6 H23 V23 C23 26 26 27 27 24 V21 H11 V24 C11 27 6 27 6 24Z" fill="#fff0c9" /><path d="M10 11 l1.5 1.5 3 -3 M10 17 l1.5 1.5 3 -3" stroke="#4f9460" strokeWidth="2.2" fill="none" /><path d="M17 12 h3 M17 18 h3" /></g>,
+  decorate: <g {...o}><path d="M8 18 H24 L22 28 H10Z" fill="#dc8465" /><path d="M16 18 V12" stroke="#5f9550" strokeWidth="2.5" />{[0, 72, 144, 216, 288].map((a) => <path key={a} transform={`translate(16 9) rotate(${a})`} d="M0 0 C-4 -2 -3 -7 0 -7 C3 -7 4 -2 0 0Z" fill="#f6b6c6" />)}<circle cx="16" cy="9" r="2" fill="#f8d25c" /></g>,
+  team: <g {...o}><path d="M4 26 C3 17 7 13 11 13 C15 13 19 17 18 26Z" fill="#e8b98a" /><path d="M15 27 C14 17 18 12 22 12 C27 12 30 17 29 27Z" fill="#9fcf8d" /><path d="M9 19 v.1 M13 19 v.1 M20 19 v.1 M25 19 v.1" strokeWidth="2.6" /><path d="M10 22 q1 1 2 0 M21.5 22 q1 1 2 0" fill="none" /></g>,
+  travel: <g {...o}><path d="M4 8 L12 5 L20 8 L28 5 V24 L20 27 L12 24 L4 27Z" fill="#d6ebb9" /><path d="M12 5 V24 M20 8 V27" stroke="#8cb66c" /><path d="M7 20 q3 -6 7 -4 t8 -5" stroke="#e2776b" strokeWidth="2" strokeDasharray="1 4" fill="none" /><path d="M24 14 C20 9 21 6 24 6 C27 6 28 9 24 14Z" fill="#e2776b" /></g>,
+  play: <g {...o}><path d="M9 10 H23 C28 10 30 25 26 25 C23 25 22 21 20 21 H12 C10 21 9 25 6 25 C2 25 4 10 9 10Z" fill="#cbb9ec" /><path d="M10 13 v5 M7.5 15.5 h5" strokeWidth="2.2" /><path d="M20 17.5 v.1 M23 14 v.1" strokeWidth="3.4" stroke="#e2776b" /></g>,
+  bag: <g {...o}><path d="M5 13 H27 L24 27 H8Z" fill="#d9a566" /><path d="M9 13 C10 3 22 3 23 13" fill="none" /><path d="M10 17 v6 M16 17 v6 M22 17 v6" stroke="#a8743c" /></g>,
+  shop: <g {...o}><path d="M6 14 H26 V27 H6Z" fill="#fff0d4" /><path d="M4 7 H28 L29 13 C28 17 24 17 22.5 14 C21 17 17.5 17 16 14 C14.5 17 11 17 9.5 14 C8 17 4 17 3 13Z" fill="#ef9a8c" /><path d="M13 27 V20 H19 V27" fill="#c98a5d" /></g>,
+  kitchen: <g {...o}><path d="M5 13 H27 V22 C27 27 24 28 16 28 C8 28 5 27 5 22Z" fill="#8f9bb8" /><path d="M3 16 h2 M27 16 h2 M4 13 H28" strokeWidth="2.4" /><path d="M12 9 q-2 -3 0 -5 M18 9 q-2 -3 0 -5" fill="none" stroke="#a9b0c0" strokeWidth="2.2" /></g>,
+  acorn: <g {...o}><path d="M7 13 C7 24 13 28 16 29 C19 28 25 24 25 13Z" fill="#e2a55e" /><path d="M5 14 C4 7 11 5 16 5 C21 5 28 7 27 14 C20 16 12 16 5 14Z" fill="#9a6a43" /><path d="M16 5 V2" strokeWidth="2.6" /><path d="M11 17 q0 4 3 7" stroke="#fbdca8" strokeWidth="2.2" fill="none" /></g>,
+  report: <g {...o}><path d="M6 4 H26 V28 H6Z" fill="#fffdf2" /><path d="M10 24 V17 H13 V24Z" fill="#9fcf8d" /><path d="M15 24 V11 H18 V24Z" fill="#f3c06b" /><path d="M20 24 V14 H23 V24Z" fill="#9db7e0" /></g>,
+  lesson: <g {...o}><path d="M16 3 C8 3 6 9 7 13 C8 17 11 18 11 22 H21 C21 18 24 17 25 13 C26 9 24 3 16 3Z" fill="#fbe07f" /><path d="M12 25 H20 M13 28 H19" strokeWidth="2.2" /><path d="M13 13 l3 2 3 -2 M16 15 v7" fill="none" /></g>,
+  trophy: <g {...o}><path d="M9 5 H23 V12 C23 18 20 20 16 20 C12 20 9 18 9 12Z" fill="#f8d25c" /><path d="M9 7 H5 C4 12 6 14 10 14 M23 7 H27 C28 12 26 14 22 14" fill="none" /><path d="M16 20 V24 M10 28 C10 24 22 24 22 28Z" fill="#c98a5d" /></g>,
+  settings: <g {...o}><path d="M8 5 V27 M16 5 V27 M24 5 V27" stroke="#a89a80" strokeWidth="3" /><circle cx="8" cy="12" r="4" fill="#9fcf8d" /><circle cx="16" cy="20" r="4" fill="#f3c06b" /><circle cx="24" cy="10" r="4" fill="#9db7e0" /></g>,
+  recipes: <g {...o}><path d="M4 16 H28 C28 24 23 28 16 28 C9 28 4 24 4 16Z" fill="#ef9a8c" /><path d="M7 16 C7 9 13 10 14 13 C16 7 22 8 22 13 C25 11 26 14 25 16Z" fill="#9fcf8d" /></g>,
+  today: <g {...o}><circle cx="16" cy="16" r="12" fill="#fff0c9" /><path d="M16 4 A12 12 0 0 1 27 21 L16 16Z" fill="#f3c06b" /><circle cx="16" cy="16" r="5" fill="#fffdf2" /></g>,
+};
+export default function GameIcon({ name, size = 28, className = "" }) {
+  return <svg className={`gicon ${className}`} width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">{ART[name]}</svg>;
+}
