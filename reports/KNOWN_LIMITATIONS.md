@@ -1,0 +1,13 @@
+# Known limitations
+
+- Photo accuracy is unknown. A photo cannot show oil, sauces or depth.
+- The gram range comes from the model. It is not a statistical interval.
+- Composite dishes have much larger errors than single foods.
+- The reference table is American; Colombian dishes are poorly covered.
+- About 13 % of 510 sampled Open Food Facts products had no nutrition facts.
+- "Maybe incomplete" in the report only means one meal was logged that day.
+- "Hide calories" keeps them on food labels, forms and the target settings.
+- The camp needs a connection; offline only the app shell opens.
+- Weather and seasons are decorative.
+- There are no reminders.
+- Not medical advice. The target calculator uses a population formula (Mifflin-St Jeor).
