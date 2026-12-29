@@ -4,7 +4,7 @@
   var pref = "system";
   try {
     pref = localStorage.getItem("mm_theme") || "system";
-  } catch (e) {
+  } catch {
     /* storage blocked */
   }
   var dark =
