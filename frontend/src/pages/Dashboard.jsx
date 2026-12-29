@@ -244,7 +244,9 @@ export default function Dashboard() {
       {error && <ErrorBox message={error} onRetry={() => reload()} retryLabel={t("common.retry")} />}
 
       <div className="grid">
-        {!onboardDismissed && (day || week) && (
+        {/* holds the place while loading, so the cards below do not jump */}
+        {!onboardDismissed && !(day && week && water) && <div className="skeleton span-12 onboarding-wait" aria-hidden="true" />}
+        {!onboardDismissed && day && week && water && (
           <Onboarding profile={profile} hasLogged={hasLoggedEver} hasWater={(water?.ml || 0) > 0} onDismiss={dismissOnboarding} />
         )}
 

@@ -80,7 +80,7 @@
 .today-card { padding: var(--s-6); }
 @media (max-width: 767px) {
   .today-card { padding: var(--s-5); order: -2; }
-  .onboarding { order: -1; }
+  .onboarding, .onboarding-wait { order: -1; }
   .dash-meals { order: -1; }
 }
 
@@ -640,3 +640,7 @@
 .hide-kcal .kcal-info, .hide-kcal .entry-kcal, .hide-kcal .meal-kcal, .hide-kcal .meal-summary-kcal { display: none; }
 .hide-targets .card-link[href="/settings#targets"] { display: none; }
 @media (max-width: 480px) { .meal { background: var(--surface); } .meal .meal-head, .meal .entry, .meal .meal-foot { padding-left: var(--s-4); } }
+.onboarding-wait { min-height: 465px; border-radius: var(--r-md); }
+@media (min-width: 768px) { .onboarding-wait { min-height: 401px; } }
+@media (min-width: 1200px) { .onboarding-wait { min-height: 249px; } }
+@media (max-width: 767px) { .today-card > .overview[aria-hidden] { min-height: 500px; } }
