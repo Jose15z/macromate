@@ -22,22 +22,22 @@
 
 12. **Problemas corregidos:** ver [BUG_REPORT](reports/BUG_REPORT.md).
 13. **Funciones:** campamento, criaturas, juego completo, foto con rango y fuente, etiquetas incompletas, diario con duplicar, guardar y convertir en receta, informe diario, exportación CSV y JSON, y ajustes para apagar el juego, las calorías o los objetivos.
-14. **Criaturas:** 20 formas en 9 familias, cada una con variante aurora.
+14. **Criaturas:** 22 formas en 10 familias, cada una con variante aurora.
 15. **Animaciones:** 11 poses, más clima, luces, evolución y reacciones.
 16. **Hábitats:** 4.
-17. **Sistemas de juego:** niveles, amistad, evolución, enciclopedia, recolección, cocina, tienda, decoración, accesorios, misiones, logros, viajes, visitas, equipo, temporadas y sonido opcional.
+17. **Sistemas de juego:** niveles, amistad, evolución, enciclopedia, recolección, cocina, tienda, decoración, accesorios, misiones, logros, viajes, visitas, equipo, temporadas, sonido opcional, energía semanal con regalos, antojo de la semana, bocados y álbum de momentos.
 18. **Minijuegos:** 3. Atrapa frutas y Parejas se jugaron hasta el final; Cocina de campamento solo se abrió y empezó.
 
 ## Calidad
 
 19. **Pruebas:** backend en SQLite y PostgreSQL, unitarias de frontend, extremo a extremo en Chrome, accesibilidad, 8 anchos, carga y velocidad.
-20. **Pasaron:** 195 de backend (en cada base de datos), 25 unitarias y 27 de extremo a extremo.
+20. **Pasaron:** 200 de backend (en cada base de datos), 26 unitarias y 32 de extremo a extremo.
 21. **Fallaron:** 0 en la última ejecución. Se omiten 2 que necesitan una clave de Gemini.
 22. **Vulnerabilidades encontradas:** ninguna explotable en esta revisión interna; 0 conocidas en dependencias. No equivale a una auditoría externa.
 23. **Corregidas:** ninguna que corregir. Se endureció la política de contenido.
 24. **Rendimiento:** LCP de 440 a 712 ms, salto visual máximo de 0,018, 60 fps en el campamento con CPU 4 veces más lenta. API con 100 usuarios simulados: 0 errores, p95 de 11,7 ms sin contar fotos. Todo en local; producción será más lenta.
 25. **Dependencias nuevas** y 26. **sus licencias:** ver [DEPENDENCY_AUDIT](reports/DEPENDENCY_AUDIT.md). Solo dos fuentes llegan al usuario.
-27. **Assets comercialmente utilizables:** los dibujos y sonidos son originales, las fuentes OFL y las fotos de Unsplash. Falta buscar marcas registradas para los nombres.
+27. **Assets comercialmente utilizables:** los dibujos y sonidos son originales, y las fuentes son OFL. Falta buscar marcas registradas para los nombres.
 
 ## Estado
 
