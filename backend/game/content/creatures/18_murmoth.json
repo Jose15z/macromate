@@ -9,6 +9,7 @@
     "forest"
   ],
   "specialty": "mushroom",
+  "loves": "mushroom",
   "stage": 1,
   "wild": true,
   "starter": false,

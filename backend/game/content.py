@@ -39,12 +39,17 @@ ITEMS = _by_id(_shop["items"])
 STARTERS = [c["id"] for c in CREATURES.values() if c["starter"]]
 WILD = [c for c in CREATURES.values() if c["wild"]]
 COMPANION = "chiguilo"
+# What the camp may ask for in a week: courses a new player can already cook.
+REQUESTS = sorted({r["course"] for r in RECIPES.values() if r["level"] == 1})
+# Every (form, behaviour) pair that can be collected in the album.
+MOMENTS = sum(len(c["behaviors"]) for c in CREATURES.values())
 
 
 def _validate():
     for c in CREATURES.values():
         assert set(c["habitats"]) <= set(HABITATS), c["id"]
         assert set(c["behaviors"]) <= set(BEHAVIORS), c["id"]
+        assert c["loves"] in INGREDIENTS, c["id"]
         for e in c["evolves"]:
             assert e["to"] in CREATURES and e["item"] in ITEMS, c["id"]
     for h in HABITATS.values():

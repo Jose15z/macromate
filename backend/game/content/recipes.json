@@ -6,6 +6,7 @@
       "es": "Avena de frutos del bosque"
     },
     "type": "breakfast",
+    "course": "breakfast",
     "level": 1,
     "ingredients": {
       "oats": 2,
@@ -27,6 +28,7 @@
       "es": "Sopa de verduras"
     },
     "type": "soup",
+    "course": "pot",
     "level": 1,
     "ingredients": {
       "carrot": 2,
@@ -48,6 +50,7 @@
       "es": "Ensalada de jardín"
     },
     "type": "salad",
+    "course": "fresh",
     "level": 1,
     "ingredients": {
       "tomato": 1,
@@ -70,6 +73,7 @@
       "es": "Panqueques de miel"
     },
     "type": "breakfast",
+    "course": "breakfast",
     "level": 2,
     "ingredients": {
       "wheat": 2,
@@ -95,6 +99,7 @@
       "es": "Bowl de frutas"
     },
     "type": "snack",
+    "course": "fresh",
     "level": 1,
     "ingredients": {
       "apple": 1,
@@ -121,6 +126,7 @@
       "es": "Batido de mango"
     },
     "type": "drink",
+    "course": "fresh",
     "level": 2,
     "ingredients": {
       "mango": 2,
@@ -143,6 +149,7 @@
       "es": "Arroz tropical"
     },
     "type": "main",
+    "course": "pot",
     "level": 3,
     "ingredients": {
       "rice": 2,
@@ -169,6 +176,7 @@
       "es": "Arepitas del campamento"
     },
     "type": "colombian",
+    "course": "breakfast",
     "level": 3,
     "ingredients": {
       "corn": 3,
@@ -191,6 +199,7 @@
       "es": "Estofado luz de luna"
     },
     "type": "soup",
+    "course": "pot",
     "level": 4,
     "ingredients": {
       "mushroom": 2,
@@ -218,6 +227,7 @@
       "es": "Galletas de cacao"
     },
     "type": "dessert",
+    "course": "sweet",
     "level": 4,
     "ingredients": {
       "cocoa": 2,
@@ -243,6 +253,7 @@
       "es": "Sancocho del campamento"
     },
     "type": "colombian",
+    "course": "pot",
     "level": 6,
     "ingredients": {
       "corn": 2,
@@ -270,6 +281,7 @@
       "es": "Café del amanecer"
     },
     "type": "drink",
+    "course": "sweet",
     "level": 5,
     "ingredients": {
       "coffee": 2,

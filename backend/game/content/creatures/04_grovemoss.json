@@ -10,6 +10,7 @@
     "forest"
   ],
   "specialty": "fruit",
+  "loves": "apple",
   "stage": 3,
   "wild": false,
   "starter": false,

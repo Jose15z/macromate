@@ -10,6 +10,7 @@
     "bay"
   ],
   "specialty": "treasure",
+  "loves": "banana",
   "stage": 1,
   "wild": true,
   "starter": false,
