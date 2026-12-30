@@ -5,14 +5,14 @@ import { PACK } from "../packs";
 import { useMotion } from "../useMotion";
 import { createActor, enter, step } from "./brain";
 import Burst, { BURST_FOR } from "./Burst";
-import { Garden, Kitchen, SCENES, SLOTS } from "./Habitats";
+import { Garden, Kitchen, Mat, SCENES, SLOTS } from "./Habitats";
 import Particles from "./Particles";
 import { isNight, lightAt, skyAt } from "./sky";
 import "./scene.css";
 
 const W = 1000, H = 700;
-const COMPANION = { x: 500, y: 492 };
-const depth = (y) => 0.84 + ((y - 480) / 180) * 0.26;
+const COMPANION = { x: 494, y: 486 };
+const depth = (y) => 0.78 + ((y - 396) / 250) * 0.3;
 
 const Layer = memo(function Layer({ children, name }) {
   return <svg className={`layer layer-${name}`} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">{children}</svg>;
@@ -23,18 +23,23 @@ const Layer = memo(function Layer({ children, name }) {
 export default function Scene({ habitat = "meadow", hour, weather, season, team = [], placed = [], visitor, gather, labels, onPet, onVisitor, onGather, onKitchen, onSlot, editing = false, still = false }) {
   const root = useRef(null);
   const board = useRef(null);
-  const [unit, setUnit] = useState(0);
+  const [{ unit, rise }, setFrame] = useState({ unit: 0, rise: 0 });
   const { reduced, visible } = useMotion(root);
   const night = isNight(hour);
   const sky = skyAt(hour);
   const light = lightAt(hour);
   const scene = SCENES[habitat] || SCENES.meadow;
-  const { Far, Mid, Ground, Front } = scene;
+  const { Far, Mid, Field, Ground, Front } = scene;
 
   useLayoutEffect(() => {
     const el = root.current;
     // fill the frame, but on tall phones keep the garden and the pot in view
-    const fit = () => setUnit(Math.max((el.clientWidth * 1.08) / W, Math.min(el.clientHeight / H, el.clientWidth / 520)));
+    const fit = () => {
+      const w = el.clientWidth, h = el.clientHeight - (parseFloat(getComputedStyle(el).getPropertyValue("--lift")) || 0);
+      const next = Math.max((w * 1.08) / W, Math.min(h / H, w / 470));
+      // a frame taller than the board lifts the horizon instead of adding sky
+      setFrame({ unit: next, rise: Math.max(0, Math.round((h / next - H) * 0.8)) });
+    };
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
@@ -50,7 +55,7 @@ export default function Scene({ habitat = "meadow", hour, weather, season, team 
   return (
     <div ref={root} className={`scene habitat-${habitat}${night ? " is-night" : ""}${editing ? " is-editing" : ""}`} style={{ "--sky-top": sky.top, "--sky-bottom": sky.bottom, "--shade": sky.shade, "--shade-alpha": sky.shadeAlpha, "--lamps": sky.lamps }} {...pan}>
       <div className="stars" aria-hidden="true" />
-      <div ref={board} className="board" style={{ width: W * unit, height: H * unit, visibility: unit ? "visible" : "hidden" }}>
+      <div ref={board} className="board" style={{ width: W * unit, height: H * unit, "--rise": `${rise * unit}px`, visibility: unit ? "visible" : "hidden" }}>
         <Layer name="sky">
           {light.night
             ? <g transform={`translate(${light.x} ${light.y})`}><circle r="62" fill="#fff6c9" opacity=".14" /><path d="M12 -38 C-22 -38 -40 -14 -36 12 C-32 36 -6 46 22 34 C-4 28 -14 8 -12 -8 C-10 -22 0 -32 12 -38Z" fill="#fff3c4" /></g>
@@ -64,14 +69,14 @@ export default function Scene({ habitat = "meadow", hour, weather, season, team 
         <Layer name="far"><Far /></Layer>
         <Layer name="mid"><Mid /></Layer>
         <div className="layer layer-ground">
-          <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true"><Ground /><Garden />{season && <Garland colors={season.garland} />}</svg>
+          <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true"><g transform={`translate(0 ${-rise})`}><Field />{season && <Garland colors={season.garland} />}</g><Ground /><Mat /><Garden /></svg>
           <div className="land-shade" />
           <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true"><Kitchen /></svg>
           <div className="lamps" />
           {!still && !editing && (
             <>
-              {onGather && <SceneButton x={292} y={520} w={130} h={74} unit={unit} label={labels.gather} onClick={onGather}>{gather > 0 && <span className="scene-badge">{gather}</span>}</SceneButton>}
-              {onKitchen && <SceneButton x={706} y={486} w={110} h={124} unit={unit} label={labels.kitchen} onClick={onKitchen} />}
+              {onGather && <SceneButton x={334} y={604} w={130} h={74} unit={unit} label={labels.gather} onClick={onGather}>{gather > 0 && <span className="scene-badge">{gather}</span>}</SceneButton>}
+              {onKitchen && <SceneButton x={674} y={414} w={110} h={124} unit={unit} label={labels.kitchen} onClick={onKitchen} />}
             </>
           )}
           {SLOTS.map(([x, y, s], slot) => {
@@ -81,7 +86,7 @@ export default function Scene({ habitat = "meadow", hour, weather, season, team 
             if (editing) return <button key={slot} type="button" className="slot" style={style} onClick={() => onSlot(slot)} aria-label={labels.slot(slot, item)}>{item ? <Decoration id={item} size={size} /> : <span className="slot-plus" aria-hidden="true">+</span>}</button>;
             return item ? <div key={slot} className="deco" style={style}><Decoration id={item} size={size} /></div> : null;
           })}
-          {companion && unit > 0 && <Companion c={companion} unit={unit} night={night} label={labels.pet(companion)} onPet={onPet} still={still} />}
+          {companion && unit > 0 && <Companion c={companion} unit={unit} night={night} labels={labels} onPet={onPet} still={still} />}
           {unit > 0 && <Helpers list={helpers} unit={unit} night={night} running={!reduced && visible && !editing && !still} labels={labels} onPet={onPet} />}
           {visitor && unit > 0 && !editing && <Visitor visitor={visitor} unit={unit} label={labels.visitor} onClick={onVisitor} />}
         </div>
@@ -93,8 +98,8 @@ export default function Scene({ habitat = "meadow", hour, weather, season, team 
 }
 
 const Garland = ({ colors }) => (
-  <g><path d="M250 330 Q375 400 500 352 Q625 400 750 330" stroke="#fff6e0" strokeWidth="3" fill="none" />
-    {Array.from({ length: 12 }, (_, i) => { const t = (i + 0.5) / 12; const x = 250 + t * 500; const y = 336 + Math.abs(Math.sin(t * 2 * Math.PI)) * 32; return <path key={i} d={`M${x - 8} ${y} h16 l-8 17z`} fill={colors[i % colors.length]} />; })}
+  <g><path d="M232 196 Q366 262 500 214 Q634 262 768 196" stroke="#fff6e0" strokeWidth="3" fill="none" />
+    {Array.from({ length: 12 }, (_, i) => { const t = (i + 0.5) / 12; const x = 232 + t * 536; const y = 202 + Math.abs(Math.sin(t * 2 * Math.PI)) * 32; return <path key={i} d={`M${x - 8} ${y} h16 l-8 17z`} fill={colors[i % colors.length]} />; })}
   </g>
 );
 
@@ -118,11 +123,19 @@ function useReaction() {
   }, []);
   return [reaction, react];
 }
+/* The name and closeness floating over a friend. */
+function Tag({ c, labels }) {
+  if (!labels.name) return null;
+  const best = c.friendship_level >= 5;
+  const spec = PACK[c.look || c.form];
+  const top = spec?.top ?? (spec?.anchor.head[1] ?? 20) - 22; // where the drawing starts, in its own units
+  return <span className={`tag-float${best ? " is-best" : ""}`} style={{ bottom: `${100 - ((top + 40) / 180) * 100}%` }} aria-hidden="true"><i>{best ? "♥" : c.friendship_level}</i>{labels.name(c)}</span>;
+}
 const burstKind = (c) => (Math.random() < 0.5 ? "heart" : BURST_FOR[c.family] || "heart");
 
 const NAP = { sleeping: ["waking", 16_000], waking: ["idle", 1400], idle: ["sleeping", 16_000] };
 
-function Companion({ c, unit, night, label, onPet, still }) {
+function Companion({ c, unit, night, labels, onPet, still }) {
   const [reaction, react] = useReaction();
   // by day it naps and wakes in long turns; by night it just sleeps
   const [phase, setPhase] = useState("sleeping");
@@ -133,9 +146,10 @@ function Companion({ c, unit, night, label, onPet, still }) {
     return () => clearTimeout(id);
   }, [phase, night, still]);
   const pose = night ? "sleeping" : phase;
-  const size = 205 * Math.max(1, Math.min(1.24, (PACK[c.look || c.form]?.size || 1) * 0.72)) * unit;
+  const size = 226 * Math.max(1, Math.min(1.24, (PACK[c.look || c.form]?.size || 1) * 0.72)) * unit;
   return (
-    <button type="button" className="actor companion" aria-label={label} style={{ width: size, height: size * 0.957, transform: `translate(${COMPANION.x * unit - size / 2}px, ${COMPANION.y * unit - size * 0.94}px)`, zIndex: COMPANION.y }} onClick={() => { react(burstKind(c)); onPet?.(c); }}>
+    <button type="button" className="actor companion" style={{ width: size, height: size * 0.957, transform: `translate(${COMPANION.x * unit - size / 2}px, ${COMPANION.y * unit - size * 0.94}px)`, zIndex: COMPANION.y }} onClick={() => { react(burstKind(c)); onPet?.(c); }}>
+      <span className="sr-only">{labels.pet(c)}</span>
       <Creature form={c.look || c.form} aurora={c.aurora} accessory={c.accessory} pose={reaction ? "happy" : pose} size={size} />
       {reaction && <Burst key={reaction.key} kind={reaction.kind} n={10} />}
     </button>
@@ -182,7 +196,7 @@ function Helpers({ list, unit, night, running, labels, onPet }) {
   }, [running, night, place]);
 
   return list.map((c, i) => (
-    <Helper key={c.id} c={c} seed={i * 5 + 3} pose={poses[c.id] || "idle"} unit={unit} label={labels.pet(c)}
+    <Helper key={c.id} c={c} seed={i * 5 + 3} pose={poses[c.id] || "idle"} unit={unit} labels={labels}
       nodeRef={(el) => { nodes.current[c.id] = el; }}
       onPet={() => {
         const a = actors.current.find((x) => x.id === c.id);
@@ -192,12 +206,14 @@ function Helpers({ list, unit, night, running, labels, onPet }) {
   ));
 }
 
-function Helper({ c, seed, pose, unit, label, nodeRef, onPet }) {
+function Helper({ c, seed, pose, unit, labels, nodeRef, onPet }) {
   const [reaction, react] = useReaction();
   const size = 116 * (PACK[c.look || c.form]?.size || 1) * unit;
   return (
-    <button ref={nodeRef} type="button" className="actor" aria-label={label} style={{ width: size, height: size * 0.957 }} onClick={() => { react(burstKind(c)); onPet(); }}>
+    <button ref={nodeRef} type="button" className="actor" style={{ width: size, height: size * 0.957 }} onClick={() => { react(burstKind(c)); onPet(); }}>
+      <span className="sr-only">{labels.pet(c)}</span>
       <span className="facing"><Creature form={c.look || c.form} aurora={c.aurora} accessory={c.accessory} pose={reaction ? "happy" : pose} size={size} seed={seed} /></span>
+      <Tag c={c} labels={labels} />
       {reaction && <Burst key={reaction.key} kind={reaction.kind} />}
     </button>
   );
@@ -206,7 +222,7 @@ function Helper({ c, seed, pose, unit, label, nodeRef, onPet }) {
 function Visitor({ visitor, unit, label, onClick }) {
   const size = 122 * unit;
   return (
-    <button type="button" className="actor visitor" aria-label={label} onClick={onClick} style={{ width: size, height: size * 0.957, transform: `translate(${600 * unit - size / 2}px, ${622 * unit - size * 0.94}px)`, zIndex: 622 }}>
+    <button type="button" className="actor visitor" aria-label={label} onClick={onClick} style={{ width: size, height: size * 0.957, transform: `translate(${506 * unit - size / 2}px, ${640 * unit - size * 0.94}px)`, zIndex: 640 }}>
       <Creature form={visitor.creature} pose="waving" size={size} silhouette={visitor.is_new} seed={9} />
       <span className="visitor-mark" aria-hidden="true">!</span>
     </button>

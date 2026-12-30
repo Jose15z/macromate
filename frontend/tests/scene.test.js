@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createActor, enter, seeded, STATES, step, ZONE } from "../src/game/scene/brain";
+import { createActor, enter, seeded, settle, STATES, step, ZONE } from "../src/game/scene/brain";
 import { isNight, lightAt, skyAt } from "../src/game/scene/sky";
 import { seasonFor } from "../src/game/season";
 
@@ -39,6 +39,17 @@ describe("creature brain", () => {
     expect(a.target).toBeNull();
     step(a, 5);
     expect(a.pose).not.toBe("happy");
+  });
+});
+
+describe("walkable ground", () => {
+  it("never sends a friend onto the companion or into the pot", () => {
+    for (let x = ZONE.x[0]; x <= ZONE.x[1]; x += 4)
+      for (let y = ZONE.y[0]; y <= ZONE.y[1]; y += 4) {
+        const p = settle(x, y);
+        expect(p.y < 500 && Math.abs(p.x - 500) < 140, `${x},${y}`).toBe(false);
+        expect(p.x > 640 && p.y < 440, `${x},${y}`).toBe(false);
+      }
   });
 });
 
