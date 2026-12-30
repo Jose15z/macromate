@@ -10,6 +10,7 @@
     "forest"
   ],
   "specialty": "fruit",
+  "loves": "blueberry",
   "stage": 2,
   "wild": false,
   "starter": false,

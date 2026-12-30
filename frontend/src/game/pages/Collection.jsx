@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { PageHeader, Segmented } from "../../components/ui/Basics";
+import { Segmented } from "../../components/ui/Basics";
 import { useT } from "../../i18n";
 import Creature from "../art/Creature";
-import { GameGate, Hearts } from "../components/bits";
+import Banner from "../components/Banner";
+import { Bar, GameGate, Hearts } from "../components/bits";
 import { useGame } from "../GameContext";
 
 export default function Collection() {
@@ -32,7 +33,7 @@ function Matepedia() {
   );
   return (
     <div className="gpage">
-      <PageHeader title={t("dex.title")} subtitle={t("dex.sub", { n: Object.keys(state.dex).length, total: catalog.creatures.length })} />
+      <Banner icon="collection" tone="coral" title={t("dex.title")} subtitle={t("dex.sub", { n: Object.keys(state.dex).length, total: catalog.creatures.length })}><Bar tone="pink" value={Object.keys(state.dex).length} max={catalog.creatures.length} label={t("dex.title")} /><Link to="/album" className="btn sm">{t("album.open")}</Link></Banner>
       <div className="dex-filters">
         <Segmented label={t("dex.show")} value={show} onChange={setShow} options={["all", "met", "unmet", "favorites", "aurora", "evolves"].map((v) => ({ value: v, label: t(`dex.${v}`) }))} />
         <div className="mini-fields">

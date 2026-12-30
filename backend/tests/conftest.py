@@ -24,7 +24,7 @@ import auth  # noqa: E402
 import ratelimit  # noqa: E402
 import recognition  # noqa: E402
 
-FIXTURES = BACKEND.parent / "frontend" / "public" / "backgrounds"
+FIXTURES = BACKEND / "tests" / "fixtures"
 
 
 # --- tiny but genuine image headers -------------------------------------

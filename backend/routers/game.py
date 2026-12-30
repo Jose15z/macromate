@@ -46,6 +46,10 @@ class Team(BaseModel):
     ids: list[str] = Field(min_length=1, max_length=6)
 
 
+class Treat(BaseModel):
+    item: str = Id
+
+
 class Evolve(BaseModel):
     to: str = Id
 
@@ -131,6 +135,16 @@ def reset(who=Depends(current)):
 @router.post("/creatures/{cid}/pet")
 def pet(cid: str, who=Depends(current)):
     return act(who, service.pet, cid)
+
+
+@router.post("/creatures/{cid}/treat")
+def treat(cid: str, body: Treat, who=Depends(current)):
+    return act(who, service.treat, cid, body.item)
+
+
+@router.post("/gifts")
+def gifts(who=Depends(current)):
+    return act(who, service.collect_gifts)
 
 
 @router.patch("/creatures/{cid}")

@@ -106,6 +106,46 @@ def _quests(p: Player) -> list[dict]:
     return out
 
 
+def weekly_request(p: Player) -> str:
+    """The kind of dish the camp fancies this week."""
+    return rules.rng(p.id, "request", clock.week_start(p.day)).choice(content.REQUESTS)
+
+
+def _goals(p: Player) -> tuple[dict, dict]:
+    """The week's camp energy and the album, each with its gifts. Gifts not
+    collected last week stay available for one more."""
+    week = clock.week_start(p.day)
+    last = clock.week_start(clock.shift(week, -1))
+    days = {r["day"]: int(r["xp"]) * rules.ENERGY_PER_XP for r in p.all(
+        "SELECT day, SUM(xp) AS xp FROM game_events WHERE user_id = ? AND day >= ? GROUP BY day", last)}
+    paid = {r["key"] for r in p.all("SELECT key FROM game_events WHERE user_id = ? AND kind = 'gift'")}
+
+    def track(prefix, value, steps):
+        return [{"key": f"{prefix}:{need}", "need": need, "coins": coins, "reached": value >= need,
+                 "claimed": f"{prefix}:{need}" in paid} for need, coins in steps]
+
+    energy = sum(v for d, v in days.items() if d >= week)
+    before = sum(v for d, v in days.items() if d < week)
+    seen = len(p.unlocked("behavior"))
+    camp = {
+        "start": week, "energy": energy, "request": weekly_request(p),
+        "days": [days.get(clock.shift(week, i), 0) for i in range(7)],
+        "gifts": track(f"camp:{week}", energy, rules.CAMP_RANKS),
+        "late": [g for g in track(f"camp:{last}", before, rules.CAMP_RANKS) if g["reached"] and not g["claimed"]],
+    }
+    return camp, {"seen": seen, "total": content.MOMENTS, "gifts": track("album", seen, rules.ALBUM_GOALS)}
+
+
+def collect_gifts(p: Player) -> dict:
+    """Pay every gift that has been reached and not collected yet."""
+    camp, album = _goals(p)
+    coins = 0
+    for g in camp["late"] + camp["gifts"] + album["gifts"]:
+        if g["reached"] and not g["claimed"]:
+            coins += p.record(g["key"], "gift", coins=g["coins"])["coins"]
+    return {"xp": 0, "coins": coins}
+
+
 def _achievements(p: Player) -> list[dict]:
     out = []
     for a in content.ACHIEVEMENTS.values():
@@ -143,6 +183,7 @@ def state(p: Player) -> dict:
     habitats = p.unlocked("habitat")
     found, hours = _harvest(p)
     weather = content.HABITATS[p.row["habitat"]]["weather"]
+    week, album = _goals(p)
     return {
         "started": True, "day": p.day, "level": level, "xp": p.row["xp"],
         "level_floor": rules.xp_for_level(level), "level_next": rules.xp_for_level(level + 1),
@@ -162,18 +203,38 @@ def state(p: Player) -> dict:
         ],
         "visitor": next_visit(p), "gather": {"ready": len(found), "hours": hours, "max_hours": rules.GATHER_MAX_HOURS},
         "quests": _quests(p), "achievements": _achievements(p),
+        "week": week, "album": album,
     }
 
 
 # ---------- creatures ----------
 
 def pet(p: Player, cid: str) -> dict:
-    p.creature(cid)
+    form = p.creature(cid)["form"]
     times = p.count("pet", p.day, ref=cid)
     if times >= rules.PETS_PER_CREATURE_PER_DAY:
         return {"xp": 0, "coins": 0, "friendship": 0}  # still happy to see you
     gained = p.reward(f"pet:{p.day}:{cid}:{times}", "pet", cid)
+    if times == 0:  # the day's first hello catches it in the middle of something
+        moment = rules.rng(p.id, "moment", p.day, cid).choice(content.CREATURES[form]["behaviors"])
+        if p.unlock("behavior", f"{form}:{moment}"):
+            gained["moment"] = moment
     return {**gained, "friendship": rules.FRIENDSHIP["pet"], "friendship_up": p.befriend(cid, rules.FRIENDSHIP["pet"])}
+
+
+def treat(p: Player, cid: str, item: str) -> dict:
+    """Hand over one ingredient. A full friend keeps the fruit in your bag."""
+    species = content.CREATURES[p.creature(cid)["form"]]
+    if item not in content.INGREDIENTS:
+        _fail(404, "Ingredient not found")
+    n = p.count("treat", p.day, ref=cid)
+    if n >= rules.TREATS_PER_CREATURE_PER_DAY:
+        return {"xp": 0, "coins": 0, "full": True}
+    p.take(item, 1)
+    loved = item == species["loves"]
+    points = rules.FRIENDSHIP["treat_loved" if loved else "treat"]
+    return {**p.reward(f"treat:{p.day}:{cid}:{n}", "treat", cid), "loved": loved, "friendship": points,
+            "friendship_up": p.befriend(cid, points)}
 
 
 def customise(p: Player, cid: str, changes: dict):
@@ -298,9 +359,10 @@ def cook(p: Player, recipe_id: str, cid: str, request_id: str) -> dict:
         "SELECT COUNT(*) AS n FROM game_events WHERE user_id = ? AND kind = 'cook' AND day = ? AND ref LIKE ?",
         p.day, f"%>{cid}",
     )["n"]
-    out = p.reward(key, "cook", f"{recipe_id}>{cid}", rate="cook_new" if is_new else "cook")
+    asked = recipe["course"] == weekly_request(p)
+    out = p.reward(key, "cook", f"{recipe_id}>{cid}", rate="cook_new" if is_new else "cook_request" if asked else "cook")
     points = rules.FRIENDSHIP["cook"] if served < rules.MEALS_SERVED_PER_CREATURE_PER_DAY else 0
-    return {**out, "recipe": recipe_id, "is_new": is_new, "friendship": points, "friendship_up": p.befriend(cid, points)}
+    return {**out, "recipe": recipe_id, "is_new": is_new, "asked": asked, "friendship": points, "friendship_up": p.befriend(cid, points)}
 
 
 def dish_for(name: str) -> str:

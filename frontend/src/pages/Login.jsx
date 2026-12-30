@@ -2,7 +2,11 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../AuthContext";
 import AuthLayout from "../components/AuthLayout";
+import PasswordField from "../components/PasswordField";
+import GameIcon from "../game/art/GameIcon";
 import { useT } from "../i18n";
+
+const FEATURES = [["diary", "seo.f1"], ["log", "seo.f2"], ["today", "seo.f3"], ["report", "seo.f4"], ["camp", "seo.f5"]];
 
 export default function Login() {
   const { login } = useAuth();
@@ -35,16 +39,13 @@ export default function Login() {
       subtitle={t("auth.loginTagline")}
       footer={
         <>
-          <p className="muted">
-            {t("auth.noAccount")} <Link to="/register" className="link">{t("auth.createOne")}</Link>
+          <p className="auth-switch">
+            {t("auth.noAccount")} <Link to="/register" className="btn">{t("auth.createOne")}</Link>
           </p>
           <section className="login-features" aria-label={t("seo.heading")}>
             <h2>{t("seo.heading")}</h2>
             <ul>
-              <li>{t("seo.f1")}</li>
-              <li>{t("seo.f2")}</li>
-              <li>{t("seo.f3")}</li>
-              <li>{t("seo.f4")}</li>
+              {FEATURES.map(([icon, key]) => <li key={key}><GameIcon name={icon} size={34} /><span>{t(key)}</span></li>)}
             </ul>
           </section>
         </>
@@ -55,21 +56,13 @@ export default function Login() {
           {t("auth.email")}
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
         </label>
-        <label>
-          <span className="row-between">
-            {t("auth.password")}
-            <Link to="/forgot" className="link small">
-              {t("auth.forgot")}
-            </Link>
-          </span>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="current-password"
-            required
-          />
-        </label>
+        <PasswordField
+          label={t("auth.password")}
+          aside={<Link to="/forgot" className="link small">{t("auth.forgot")}</Link>}
+          value={password}
+          onChange={setPassword}
+          autoComplete="current-password"
+        />
         {error && (
           <p className="error" role="alert">
             {error}

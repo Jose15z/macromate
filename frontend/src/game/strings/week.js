@@ -1,0 +1,26 @@
+export default {
+  en: {
+    "menu.week": "The week", "menu.album": "Moments",
+    "week.title": "The camp's week", "week.sub": "Everything you do here warms the fire. It starts again on Monday and nothing you have is lost.", "week.energy": "Camp energy", "week.open": "Camp energy: {n}. See the week", "week.rank0": "Kindling", "week.rank1": "Spark", "week.rank2": "Glow", "week.rank3": "Campfire", "week.rank4": "Bonfire", "week.rank5": "Starlight",
+    "week.next": "{n} more to {rank}", "week.top": "The fire can't get any brighter", "week.day": "{day}: {n}", "week.quiet": "{day}: quiet", "week.how": "Energy comes from visits, cooking, games, quests and keeping your diary. What or how much you ate never counts.",
+    "week.request": "This week's craving", "week.requestText": "{name} fancies {course}. Those dishes earn a little extra.", "week.toKitchen": "Go to the kitchen", "week.loves": "{name} loves {item}", "week.food": "Your food this week", "week.foodText": "Averages, macros and estimates are in your nutrition report.", "week.toReport": "Open the report",
+    "course.breakfast": "breakfasts", "course.pot": "warm pots", "course.fresh": "salads and fruit", "course.sweet": "sweet things",
+    "gift.title": "Gifts", "gift.collect": "Collect {n} acorns", "gift.late": "Gifts from last week are still waiting for you.", "gift.at": "At {n}", "gift.done": "Collected", "gift.ready": "Ready", "gift.got": "+{n} acorns",
+    "album.title": "Moments album", "album.sub": "What your friends get up to when they think nobody is looking.", "album.seen": "{n} of {total} moments", "album.hint": "Say hello once a day to each friend, and greet your visitors, to catch new moments.", "album.unseen": "Not seen yet", "album.open": "See the album", "album.new": "New moment: {name}, {moment}", "album.count": "{a} of {b}",
+    "treat.title": "Give a treat", "treat.text": "Up to three a day. Favourites bring you closer.", "treat.loves": "Loves {item}", "treat.lovesHidden": "Has a favourite. Try a few!", "treat.give": "Give {item}", "treat.none": "Your bag is empty. Gather something from the garden.", "treat.loved": "{name} loved it!", "treat.liked": "{name} liked it", "treat.full": "{name} is full for today. Keep it for tomorrow.",
+    "kit.auto": "Cook for me", "kit.autoNone": "Gather a little more and I'll find a dish", "kit.choose": "Or choose a dish", "kit.asked": "This week", "kit.askedDone": "Just what the camp was craving",
+    "box.sort": "Sort by", "box.newest": "Newest", "box.friend": "Closest", "box.number": "Number",
+  },
+  es: {
+    "menu.week": "La semana", "menu.album": "Momentos",
+    "week.title": "La semana del campamento", "week.sub": "Todo lo que haces aquí aviva la fogata. Vuelve a empezar el lunes y no pierdes nada de lo que tienes.", "week.energy": "Energía del campamento", "week.open": "Energía del campamento: {n}. Ver la semana", "week.rank0": "Leña", "week.rank1": "Chispa", "week.rank2": "Brasa", "week.rank3": "Fogata", "week.rank4": "Hoguera", "week.rank5": "Luz de estrellas",
+    "week.next": "Faltan {n} para {rank}", "week.top": "La fogata no puede brillar más", "week.day": "{day}: {n}", "week.quiet": "{day}: tranquilo", "week.how": "La energía viene de visitas, cocina, juegos, misiones y de llevar tu diario. Nunca cuenta qué ni cuánto comiste.",
+    "week.request": "Antojo de la semana", "week.requestText": "A {name} se le antojan {course}. Esos platos dan un poco más.", "week.toKitchen": "Ir a la cocina", "week.loves": "A {name} le encanta: {item}", "week.food": "Tu comida de la semana", "week.foodText": "Los promedios, macros y estimaciones están en tu informe nutricional.", "week.toReport": "Abrir el informe",
+    "course.breakfast": "desayunos", "course.pot": "platos de olla", "course.fresh": "ensaladas y frutas", "course.sweet": "dulces",
+    "gift.title": "Regalos", "gift.collect": "Recoger {n} bellotas", "gift.late": "Los regalos de la semana pasada te siguen esperando.", "gift.at": "Con {n}", "gift.done": "Recogido", "gift.ready": "Listo", "gift.got": "+{n} bellotas",
+    "album.title": "Álbum de momentos", "album.sub": "Lo que hacen tus amigos cuando creen que nadie los ve.", "album.seen": "{n} de {total} momentos", "album.hint": "Saluda una vez al día a cada amigo y recibe a tus visitas para descubrir momentos nuevos.", "album.unseen": "Aún no lo has visto", "album.open": "Ver el álbum", "album.new": "Momento nuevo: {name}, {moment}", "album.count": "{a} de {b}",
+    "treat.title": "Dar un bocado", "treat.text": "Hasta tres al día. Sus favoritos los acercan más.", "treat.loves": "Le encanta: {item}", "treat.lovesHidden": "Tiene un favorito. ¡Prueba varios!", "treat.give": "Dar {item}", "treat.none": "Tu mochila está vacía. Recoge algo del huerto.", "treat.loved": "¡A {name} le encantó!", "treat.liked": "A {name} le gustó", "treat.full": "{name} ya comió bastante por hoy. Guárdalo para mañana.",
+    "kit.auto": "Cocina por mí", "kit.autoNone": "Recoge un poco más y encontraré un plato", "kit.choose": "O elige un plato", "kit.asked": "De la semana", "kit.askedDone": "Justo lo que se le antojaba al campamento",
+    "box.sort": "Ordenar por", "box.newest": "Recientes", "box.friend": "Cercanía", "box.number": "Número",
+  },
+};

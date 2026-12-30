@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { PageHeader } from "../../components/ui/Basics";
 import Modal from "../../components/ui/Modal";
 import { useT } from "../../i18n";
 import * as gameApi from "../api";
 import Decoration from "../art/Decoration";
 import { currentHour } from "../clock";
+import Banner from "../components/Banner";
 import { GameGate } from "../components/bits";
 import { useGame } from "../GameContext";
 import Scene from "../scene/Scene";
@@ -29,7 +29,7 @@ function Editor() {
   }
   return (
     <div className="gpage">
-      <PageHeader title={t("deco.title")} subtitle={t("deco.sub")} actions={<><Link to="/shop" className="btn">{t("camp.shop")}</Link><Link to="/" className="btn primary">{t("deco.done")}</Link></>} />
+      <Banner icon="decorate" tone="grass" title={t("deco.title")} subtitle={t("deco.sub")}><Link to="/shop" className="btn">{t("camp.shop")}</Link><Link to="/" className="btn primary">{t("deco.done")}</Link></Banner>
       <div className="deco-stage"><Scene habitat={state.habitat} hour={currentHour()} weather="cloudy" team={team} placed={placed} labels={labels} editing onSlot={setSlot} /></div>
       {slot !== null && (
         <Modal title={t("deco.pick")} onClose={() => setSlot(null)}>

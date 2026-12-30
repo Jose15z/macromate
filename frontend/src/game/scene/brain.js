@@ -14,8 +14,18 @@ export const STATES = {
   waving: { next: { idle: 1 }, time: [1.8, 1.8] },
 };
 
-/* Walkable patches of the board, clear of the pot, the garden and the pond. */
-export const ZONE = { x: [276, 730], y: [508, 652] };
+/* Walkable part of the board. The companion's mat and the pot sit inside it,
+   so a destination there is moved to the nearest free side. */
+export const ZONE = { x: [298, 696], y: [396, 646] };
+export function settle(x, y) {
+  if (y < 520 && Math.abs(x - 500) < 176) {
+    if (y > 470) y = 520 + (y - 470);
+    else x = x < 500 ? ZONE.x[0] + (x - 324) * 0.2 : ZONE.x[1] - (676 - x) * 0.2;
+  }
+  if (x > 604 && y < 462) y = 462 + (y - ZONE.y[0]) * 0.6;
+  return { x: Math.min(ZONE.x[1], Math.max(ZONE.x[0], x)), y: Math.min(ZONE.y[1], Math.max(ZONE.y[0], y)) };
+}
+const START = [[300, 446], [676, 506], [420, 594], [560, 604], [664, 630]]; // spread out from the first frame
 const SPEED = 34; // board units per second
 
 export function seeded(seed) {
@@ -28,8 +38,8 @@ export function seeded(seed) {
 
 export function createActor(id, index, { night = false } = {}) {
   const rand = seeded([...id].reduce((n, c) => n * 31 + c.charCodeAt(0), 7 + index));
-  const lane = (ZONE.x[1] - ZONE.x[0]) / 5;
-  const actor = { id, rand, x: ZONE.x[0] + lane * ((index * 2) % 5) + rand() * 40, y: ZONE.y[0] + ((index * 53) % 130), facing: 1, pose: "idle", left: rand() * 3, target: null };
+  const [x, y] = START[index % START.length];
+  const actor = { id, rand, x: x + rand() * 16, y: y + rand() * 14, facing: 1, pose: "idle", left: rand() * 3, target: null };
   if (night && rand() < 0.75) enter(actor, "sleeping");
   return actor;
 }
@@ -40,7 +50,7 @@ export function enter(actor, pose) {
   actor.left = lo + actor.rand() * (hi - lo);
   actor.target = null;
   if (pose === "walking") {
-    actor.target = { x: ZONE.x[0] + actor.rand() * (ZONE.x[1] - ZONE.x[0]), y: ZONE.y[0] + actor.rand() * (ZONE.y[1] - ZONE.y[0]) };
+    actor.target = settle(ZONE.x[0] + actor.rand() * (ZONE.x[1] - ZONE.x[0]), ZONE.y[0] + actor.rand() * (ZONE.y[1] - ZONE.y[0]));
     actor.facing = actor.target.x >= actor.x ? 1 : -1;
   }
 }

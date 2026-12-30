@@ -12,6 +12,8 @@ export const getState = () => call("/state");
 export const start = (starter, nickname) => call("/start", "POST", { starter, nickname });
 export const reset = () => call("", "DELETE");
 export const pet = (id) => call(`/creatures/${id}/pet`, "POST");
+export const treat = (id, item) => call(`/creatures/${id}/treat`, "POST", { item });
+export const collectGifts = () => call("/gifts", "POST");
 export const customise = (id, changes) => call(`/creatures/${id}`, "PATCH", changes);
 export const evolve = (id, to) => call(`/creatures/${id}/evolve`, "POST", { to });
 export const setTeam = (ids) => call("/team", "PUT", { ids });

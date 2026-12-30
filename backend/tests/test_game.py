@@ -88,7 +88,7 @@ def log_meal(camp, kcal=100, grams=100):
 
 def test_catalog_is_complete_and_bilingual(camp):
     cat = camp.call("GET", "/catalog")
-    assert 12 <= len(cat["creatures"]) <= 20
+    assert len(cat["creatures"]) >= 20
     assert sorted(c["number"] for c in cat["creatures"]) == list(range(1, len(cat["creatures"]) + 1))
     for group in cat.values():
         for row in group:
@@ -239,6 +239,75 @@ def test_petting_is_limited_per_friend_but_never_refused(camp):
         r = camp.call("POST", "/creatures/mosslet/pet")
     me = next(c for c in r["state"]["creatures"] if c["id"] == "mosslet")
     assert me["friendship"] == rules.PETS_PER_CREATURE_PER_DAY * rules.FRIENDSHIP["pet"]
+
+
+# ---------- treats, moments, energy and gifts ----------
+
+def test_treats_use_the_bag_and_a_full_friend_takes_nothing(camp):
+    camp.start()
+    camp.cheat(items={"strawberry": 5, "oats": 2})
+    give = lambda item: camp.call("POST", "/creatures/mosslet/treat", {"item": item})  # noqa: E731
+    loved, plain = give("strawberry"), give("oats")
+    assert loved["result"]["friendship"] > plain["result"]["friendship"] > 0
+    give("strawberry")
+    before = camp.state()["items"]
+    assert give("strawberry")["result"]["full"] is True
+    assert camp.state()["items"] == before
+    assert camp.call("POST", "/creatures/mosslet/treat", {"item": "seaweed"}, ok=False).status_code == 200  # still full
+    assert camp.call("POST", "/creatures/chiguilo/treat", {"item": "seaweed"}, ok=False).status_code == 409
+
+
+def test_the_first_hello_of_the_day_can_reveal_a_moment(camp):
+    camp.start()
+    first = camp.call("POST", "/creatures/mosslet/pet")
+    seen = first["state"]["album"]["seen"]
+    assert first["result"]["moment"] in content.CREATURES["mosslet"]["behaviors"]
+    assert camp.call("POST", "/creatures/mosslet/pet")["state"]["album"]["seen"] == seen
+    for _ in range(60):
+        camp.later(days=1)
+        camp.call("POST", "/creatures/mosslet/pet")
+    got = {k for k in camp.state()["behaviors"] if k.startswith("mosslet:")}
+    assert len(got) == len(content.CREATURES["mosslet"]["behaviors"])
+
+
+def test_camp_energy_follows_the_week_and_ignores_what_was_eaten(camp):
+    camp.start()
+    log_meal(camp, kcal=1, grams=1)
+    small = camp.state()["week"]["energy"]
+    log_meal(camp, kcal=900, grams=3000)
+    assert camp.state()["week"]["energy"] == 2 * small > 0
+    assert sum(camp.state()["week"]["days"]) == 2 * small
+    request = camp.state()["week"]["request"]
+    camp.later(days=1)
+    assert camp.state()["week"]["request"] == request
+    camp.later(days=7)
+    assert camp.state()["week"]["energy"] == 0
+
+
+def test_gifts_pay_once_and_wait_one_more_week(camp):
+    camp.start()
+    camp.cheat(xp=150)  # 1500 energy: two gifts
+    coins = camp.state()["coins"]
+    owed = sum(c for need, c in rules.CAMP_RANKS if need <= 1500)
+    camp.later(days=7)
+    assert len(camp.state()["week"]["late"]) == 2
+    r = camp.call("POST", "/gifts")
+    assert r["result"]["coins"] == owed and r["state"]["coins"] == coins + owed
+    assert r["state"]["week"]["late"] == []
+    assert camp.call("POST", "/gifts")["result"]["coins"] == 0
+    assert (r["state"]["xp"], r["state"]["coins"]) == camp.ledger()
+
+
+def test_the_weekly_request_pays_more_than_an_ordinary_dish(camp):
+    camp.start()
+    asked = camp.state()["week"]["request"]
+    dish = next(r for r in content.RECIPES.values() if r["level"] == 1 and r["course"] == asked)
+    camp.cheat(items={k: 9 for k in dish["ingredients"]})
+    cook = lambda: camp.call(  # noqa: E731
+        "POST", "/cook", {"recipe": dish["id"], "creature": "chiguilo", "request_id": rid()})["result"]
+    assert cook()["is_new"] is True
+    again = cook()
+    assert again["asked"] is True and (again["xp"], again["coins"]) == rules.REWARDS["cook_request"]
 
 
 # ---------- cooking ----------

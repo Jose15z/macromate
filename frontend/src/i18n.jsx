@@ -25,8 +25,8 @@ const STRINGS = {
     "meals.dinner": "Dinner",
     "meals.snack": "Snacks",
 
-    "auth.loginTagline": "Welcome back — log in to keep tracking your macros.",
-    "auth.registerTagline": "Create your account — track calories and macros across every meal.",
+    "auth.loginTagline": "Your diary and your camp are right where you left them.",
+    "auth.registerTagline": "A food diary you can check, and a camp that is always glad to see you.",
     "auth.email": "Email",
     "auth.password": "Password",
     "auth.login": "Log in",
@@ -275,8 +275,8 @@ const STRINGS = {
     "meals.dinner": "Cena",
     "meals.snack": "Snacks",
 
-    "auth.loginTagline": "Bienvenido de nuevo — inicia sesión para seguir con tu registro.",
-    "auth.registerTagline": "Crea tu cuenta — registra calorías y macros en cada comida.",
+    "auth.loginTagline": "Tu diario y tu campamento siguen donde los dejaste.",
+    "auth.registerTagline": "Un diario de comidas que puedes verificar y un campamento que siempre se alegra de verte.",
     "auth.email": "Correo",
     "auth.password": "Contraseña",
     "auth.login": "Iniciar sesión",

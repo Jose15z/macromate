@@ -1,0 +1,39 @@
+{
+  "id": "tropillo",
+  "number": 21,
+  "name": "Tropillo",
+  "family": "roamer",
+  "element": "meadow",
+  "rarity": "common",
+  "habitats": [
+    "meadow",
+    "andes"
+  ],
+  "specialty": "treasure",
+  "loves": "carrot",
+  "stage": 1,
+  "wild": true,
+  "starter": false,
+  "description": {
+    "en": "An armadillo explorer who reads every map upside down, rolls down the wrong hill and is thrilled with wherever it lands.",
+    "es": "Un armadillo explorador que lee todos los mapas al revés, rueda por la colina equivocada y queda encantado con el lugar al que llega."
+  },
+  "personality": {
+    "en": "Clumsy and curious",
+    "es": "Torpe y curioso"
+  },
+  "ability": {
+    "en": "Happy Detour: finds things by getting lost",
+    "es": "Desvío feliz: encuentra cosas al perderse"
+  },
+  "behaviors": [
+    "butterfly_play",
+    "leaf_rest",
+    "group_nap"
+  ],
+  "evolves": [],
+  "assets": {
+    "pack": "original",
+    "license": "proprietary-original"
+  }
+}

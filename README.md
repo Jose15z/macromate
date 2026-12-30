@@ -10,7 +10,7 @@ A cozy camp of original creatures lives next to a serious food diary. The camp i
 
 ## Features
 
-- **Camp**: 20 creature forms, 4 habitats, day and night, weather, friendship, evolution, cooking, decorating and 3 minigames. Rewards never depend on how much you eat.
+- **Camp**: 22 creature forms, 4 habitats, day and night, weather, friendship, evolution, cooking, decorating and 3 minigames. Rewards never depend on how much you eat.
 - **Honest numbers**: missing label values are shown as missing, photo estimates carry a range and a source, and days without entries are not counted as zero.
 - **Daily diary** — foods organized into Breakfast / Lunch / Dinner / Snacks, with per-food, per-meal and per-day macro totals, a calorie ring, and progress bars against your personal targets. Browse any past day, or copy yesterday's meals in one tap.
 - **Progress view** — daily-calorie chart with your goal line, logging streak, 7/30-day averages, and a body-weight log with its own trend chart.

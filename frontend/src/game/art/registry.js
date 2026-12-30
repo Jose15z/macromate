@@ -3,6 +3,8 @@ import Chiguilo from "./creatures/chiguilo";
 import Dusk from "./creatures/dusk";
 import Ember from "./creatures/ember";
 import Melody from "./creatures/melody";
+import Moonlit from "./creatures/moonlit";
+import Roamer from "./creatures/roamer";
 import Shift from "./creatures/shift";
 import Spark from "./creatures/spark";
 import Tide from "./creatures/tide";
@@ -10,13 +12,14 @@ import { Fraylo, Kunturi } from "./creatures/ancestral";
 
 /* The original creature pack. One entry per form: which drawing, its
    palette, its rarer aurora palette, relative size on the hill, and where
-   accessories sit (head top, eyes, neck) in drawing units.
+   accessories sit (head top, eyes, neck) in drawing units. `top` is given
+   when ears or flames reach well above the head.
    Adding a form = one entry here plus one JSON file in the backend. */
 
 const botanic = { Art: Botanic, anchor: { head: [80, 30, 0.95], eyes: [80, 77, 26], neck: [80, 94, 0.8] } };
-const ember = { Art: Ember, anchor: { head: [80, 30, 1], eyes: [80, 60, 32], neck: [80, 88, 0.95] } };
+const ember = { Art: Ember, top: -8, anchor: { head: [80, 30, 1], eyes: [80, 60, 32], neck: [80, 88, 0.95] } };
 const tide = { Art: Tide, anchor: { head: [80, 22, 1.1], eyes: [80, 47, 34], neck: [80, 82, 1] } };
-const spark = { Art: Spark, anchor: { head: [80, 34, 0.9], eyes: [80, 60, 36], neck: [80, 86, 0.8] } };
+const spark = { Art: Spark, top: -6, anchor: { head: [80, 34, 0.9], eyes: [80, 60, 36], neck: [80, 86, 0.8] } };
 const shift = { Art: Shift, anchor: { head: [80, 24, 1.1], eyes: [80, 54, 50], neck: [80, 82, 0.95] } };
 const melody = { Art: Melody, anchor: { head: [80, 22, 0.85], eyes: [80, 45, 26], neck: [80, 68, 1] } };
 
@@ -120,5 +123,15 @@ export const ORIGINAL_PACK = {
     Art: Kunturi, size: 1.12, anchor: { head: [80, 16, 0.95], eyes: [80, 44, 28], neck: [80, 78, 1.1] },
     palette: { body: "#4c5268", belly: "#6d7490", head: "#e6b3a0", crest: "#cf6b5b", wing: "#697090", wingDark: "#3a3f54", collar: "#e9e4d8", beak: "#f0b64e", gold: "#f3c654", accent: "#b98524", cheek: "#ec8a80" },
     aurora: { body: "#7c5f86", belly: "#a585ad", head: "#f0c9b8", crest: "#4fa3a0", wing: "#a07cab", wingDark: "#5c4566", collar: "#efe0ec", beak: "#f2b661", gold: "#8fdcd3", accent: "#3e8f89", cheek: "#f0979f" },
+  },
+  tropillo: {
+    Art: Roamer, top: -2, size: 0.96, anchor: { head: [82, 16, 1], eyes: [82, 54, 36], neck: [82, 86, 1] },
+    palette: { body: "#eec3a0", belly: "#fdeedd", shell: "#c98d6c", shellDark: "#9a6448", crumb: "#e8b795", shade: "#d9a07c", inner: "#f6b9a8", cheek: "#ef8f7d", accent: "#5d3a30", leaf: "#8fbf62", leafDark: "#5f9048", map: "#fff3cf" },
+    aurora: { body: "#c4dbe6", belly: "#f4fafc", shell: "#7ea3bd", shellDark: "#547a95", crumb: "#b5d0df", shade: "#9dbdce", inner: "#f0c2d2", cheek: "#ee9db0", accent: "#34495c", leaf: "#f2b965", leafDark: "#c78934", map: "#fdeef3" },
+  },
+  zarigo: {
+    Art: Moonlit, top: 4, size: 0.92, anchor: { head: [80, 20, 1], eyes: [80, 52, 32], neck: [80, 82, 1] },
+    palette: { body: "#5f6b85", belly: "#c9cfdd", mask: "#fbf6ec", ear: "#4a546c", inner: "#eeb0ac", paw: "#e6b3a8", tail: "#e6b3a8", tailDark: "#c78a80", cape: "#6fa06a", capeDark: "#48774c", glow: "#f8df8e", berry: "#5b6fc4", cheek: "#f0a09a", accent: "#c96b72" },
+    aurora: { body: "#a8745c", belly: "#ecd3bf", mask: "#fff8ea", ear: "#875a46", inner: "#f3c3a8", paw: "#f0c4b0", tail: "#f0c4b0", tailDark: "#cf977e", cape: "#7b78b8", capeDark: "#565392", glow: "#ffd98a", berry: "#d9546b", cheek: "#f09c88", accent: "#8f3f4c" },
   },
 };

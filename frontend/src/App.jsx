@@ -31,6 +31,8 @@ const Scan = lazy(() => import("./pages/Scan"));
 const GAME_PAGES = {
   "/collection": lazy(() => import("./game/pages/Collection")),
   "/collection/:id": lazy(() => import("./game/pages/CreaturePage")),
+  "/week": lazy(() => import("./game/pages/Week")),
+  "/album": lazy(() => import("./game/pages/Album")),
   "/team": lazy(() => import("./game/pages/Team")),
   "/kitchen": lazy(() => import("./game/pages/Kitchen")),
   "/shop": lazy(() => import("./game/pages/Shop")),

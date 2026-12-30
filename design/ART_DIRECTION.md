@@ -9,4 +9,4 @@ A picture book left open at a campsite.
 - **Tone**: calm and a little funny. Nobody is disappointed in the player.
 - **Avoid**: emoji as artwork, glass effects, neon, stock 3D, red warnings about food.
 
-Known gap: sign-in and password pages still use the earlier photograph.
+Sign-in pages open onto the live camp, one habitat each. The app uses no photographs of its own.

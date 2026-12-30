@@ -47,7 +47,7 @@ export default function Start() {
 
   return (
     <div className="start">
-      <div className="start-scene" aria-hidden="true" inert=""><Scene habitat="meadow" hour={currentHour()} weather="sunny" team={COMPANY} labels={LABELS} still /></div>
+      <div className="start-scene" aria-hidden="true" inert><Scene habitat="meadow" hour={currentHour()} weather="sunny" team={COMPANY} labels={LABELS} still /></div>
       <section className="start-card" aria-labelledby="start-title">
         <p className="muted small">{t("start.step", { a: step, b: 2 })}</p>
         {step === 1 ? (

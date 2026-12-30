@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, overflow, test, watch } from "./helpers";
 
-const PAGES = ["/", "/today", "/diary", "/add", "/photo", "/manual", "/trends", "/nutrition", "/recipes", "/settings", "/menu", "/collection", "/collection/mosslet", "/team", "/kitchen", "/shop", "/decorate", "/travel", "/quests", "/profile", "/learn", "/games"];
+const PAGES = ["/", "/today", "/diary", "/add", "/photo", "/manual", "/trends", "/nutrition", "/recipes", "/settings", "/menu", "/collection", "/collection/mosslet", "/album", "/week", "/team", "/kitchen", "/shop", "/decorate", "/travel", "/quests", "/profile", "/learn", "/games"];
 
 const half = Math.ceil(PAGES.length / 2);
 const PARTS = [PAGES.slice(0, half), PAGES.slice(half)];
@@ -24,6 +24,29 @@ for (const theme of ["light", "dark"])
       }
       expect(found).toEqual([]);
     });
+
+const SIGNED_OUT = ["/login", "/register", "/forgot", "/reset?token=x"];
+for (const theme of ["light", "dark"])
+  test(`signed-out pages: accessible and never wider than the screen, ${theme}`, async ({ page }) => {
+    test.setTimeout(60_000);
+    const errors = watch(page);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.addInitScript((t) => localStorage.setItem("mm_theme", t), theme);
+    const bad = [];
+    for (const path of SIGNED_OUT) {
+      await page.goto(path);
+      await expect(page.locator(".auth-scene .companion")).toBeAttached();
+      for (const [w, h] of WIDTHS) {
+        await page.setViewportSize({ width: w, height: h });
+        const o = await overflow(page);
+        if (o > 0) bad.push(`${path} ${w}px +${o}`);
+      }
+      const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+      for (const v of violations) bad.push(`${path} ${v.id}: ${v.nodes.slice(0, 3).map((x) => x.target).join(" | ")}`);
+    }
+    expect(bad).toEqual([]);
+    expect(errors).toEqual([]);
+  });
 
 for (const [w, h] of WIDTHS)
   test(`no sideways scrolling or errors at ${w}px`, async ({ page, account }) => {

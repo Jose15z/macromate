@@ -10,6 +10,7 @@
     "forest"
   ],
   "specialty": "fruit",
+  "loves": "strawberry",
   "stage": 1,
   "wild": true,
   "starter": true,

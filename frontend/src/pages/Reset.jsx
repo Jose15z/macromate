@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import * as api from "../api";
 import AuthLayout from "../components/AuthLayout";
 import Icon from "../components/Icon";
+import PasswordField from "../components/PasswordField";
 import { useT } from "../i18n";
 
 export default function Reset() {
@@ -33,7 +34,7 @@ export default function Reset() {
   }
 
   return (
-    <AuthLayout title={t("reset.title")} subtitle={t("reset.subtitle")}>
+    <AuthLayout place="andes" title={t("reset.title")} subtitle={t("reset.subtitle")}>
       {!token && (
         <div className="alert danger" role="alert">
           <Icon name="alert" size={18} />
@@ -53,18 +54,14 @@ export default function Reset() {
       ) : (
         token && (
           <form onSubmit={handleSubmit} className="form">
-            <label>
-              {t("reset.newPassword")}
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="new-password"
-                required
-                minLength={8}
-                placeholder={t("auth.passwordMin")}
-              />
-            </label>
+            <PasswordField
+              label={t("reset.newPassword")}
+              hint={t("auth.passwordHint")}
+              value={password}
+              onChange={setPassword}
+              autoComplete="new-password"
+              minLength={8}
+            />
             {error && (
               <p className="error" role="alert">
                 {error}

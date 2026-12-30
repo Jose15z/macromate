@@ -19,7 +19,7 @@ function Creature({ form, aurora = false, pose = "idle", accessory, size = 120, 
       viewBox="-14 -40 188 180" width={size} height={size * (180 / 188)}
       style={{ "--seed": (seed % 17) / 17 }} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}
     >
-      <ellipse className="c-shadow" cx="80" cy="135" rx="50" ry="5" />
+      <path className="c-shadow" d="M30 135 C34 126 70 125 104 125 C140 123 172 125 174 131 C172 139 132 141 92 141 C56 141 28 141 30 135Z" />
       <g className="c-root">
         <Art p={p} mood={MOOD[pose] || "calm"} stage={stage} route={route} />
         {accessory && <g className="c-wear"><Accessory id={accessory} anchor={anchor} /></g>}

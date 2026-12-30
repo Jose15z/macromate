@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../AuthContext";
 import AuthLayout from "../components/AuthLayout";
+import PasswordField from "../components/PasswordField";
 import { useT } from "../i18n";
 
 export default function Register() {
@@ -34,11 +35,12 @@ export default function Register() {
 
   return (
     <AuthLayout
+      place="bay"
       title={t("auth.registerTitle")}
       subtitle={t("auth.registerTagline")}
       footer={
-        <p className="muted">
-          {t("auth.haveAccount")} <Link to="/login" className="link">{t("auth.login")}</Link>
+        <p className="auth-switch">
+          {t("auth.haveAccount")} <Link to="/login" className="btn">{t("auth.login")}</Link>
         </p>
       }
     >
@@ -56,19 +58,14 @@ export default function Register() {
           {t("auth.email")}
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
         </label>
-        <label>
-          {t("auth.password")}
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="new-password"
-            required
-            minLength={8}
-            placeholder={t("auth.passwordMin")}
-          />
-          <span className="field-hint">{t("auth.passwordHint")}</span>
-        </label>
+        <PasswordField
+          label={t("auth.password")}
+          hint={t("auth.passwordHint")}
+          value={password}
+          onChange={setPassword}
+          autoComplete="new-password"
+          minLength={8}
+        />
         {error && (
           <p className="error" role="alert">
             {error}

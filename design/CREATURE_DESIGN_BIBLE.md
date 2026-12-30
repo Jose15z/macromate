@@ -1,6 +1,6 @@
 # Creature bible
 
-20 forms in 9 families. All are original drawings made in code for this project.
+22 forms in 10 families. All are original drawings made in code for this project.
 
 | Family | Forms | Idea |
 | --- | --- | --- |
@@ -11,8 +11,11 @@
 | Spark | Zizzbit, Voltuft | Static-charged fluff |
 | Shift | Morfli, Solmorf, Lunamorf | Changes with the sun or the moon |
 | Melody | Humbelle, Carillune | Bell-shaped singing bird |
-| Dusk | Murmoth | Velvet moth with keyhole wings |
+| Dusk | Murmoth, Zarigo | Velvet moth with keyhole wings; sly opossum who collects at night |
+| Roamer | Tropillo | Clumsy armadillo explorer who rolls when it trips |
 | Ancestral | Fraylo, Kunturi | Frailejón and Andean condor |
+
+Every form has one favourite ingredient (`loves`) and two or more behaviours, which fill the moments album.
 
 Every form also has an aurora palette (odds 1 in 25, published in the app).
 

@@ -11,5 +11,4 @@
 - [ ] Colombian and Latin American foods in the reference table and benchmark
 - [ ] Household portions (cup, spoon, slice) in the photo review
 - [ ] Reminders (none exist today, on purpose)
-- [ ] Redraw the sign-in pages in the camp style; they still use a photograph
 - [ ] Physical iPhone and Android testing, including the barcode camera

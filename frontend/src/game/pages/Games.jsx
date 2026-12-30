@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
-import { PageHeader } from "../../components/ui/Basics";
 import { useT } from "../../i18n";
 import * as gameApi from "../api";
 import Creature from "../art/Creature";
+import Banner from "../components/Banner";
 import { GameGate } from "../components/bits";
 import { useGame } from "../GameContext";
 import BerryCatch from "../minigames/BerryCatch";
@@ -32,7 +32,7 @@ function Arcade() {
   const Game = GAMES.find(([g]) => g === id)?.[1];
   if (Game) return (
     <div className="gpage narrow">
-      <PageHeader title={t(`mg.${id}`)} subtitle={end ? undefined : t(`mg.${id}.how`)} actions={<button type="button" className="btn" onClick={() => setId(null)}>{t("mg.quit")}</button>} />
+      <Banner icon="play" tone="lavender" title={t(`mg.${id}`)} subtitle={end ? undefined : t(`mg.${id}.how`)}><button type="button" className="btn" onClick={() => setId(null)}>{t("mg.quit")}</button></Banner>
       {end ? (
         <div className="card center stack mg-end" role="status">
           <Creature form={GAMES.find(([g]) => g === id)[2]} pose="celebrating" size={180} />
@@ -45,7 +45,7 @@ function Arcade() {
   );
   return (
     <div className="gpage">
-      <PageHeader title={t("mg.title")} subtitle={t("mg.sub")} />
+      <Banner icon="play" tone="lavender" title={t("mg.title")} subtitle={t("mg.sub")} />
       <ul className="games">{GAMES.map(([g, , form]) => <li key={g} className={`game-card game-${g}`}><Creature form={form} pose="playing" size={130} /><h2>{t(`mg.${g}`)}</h2><p>{t(`mg.${g}.how`)}</p><button type="button" className="btn primary" onClick={() => start(g)} aria-label={`${t("mg.start")}: ${t(`mg.${g}`)}`}>{t("mg.start")}</button></li>)}</ul>
     </div>
   );
