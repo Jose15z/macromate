@@ -1,0 +1,39 @@
+{
+  "id": "zarigo",
+  "number": 22,
+  "name": "Zarigo",
+  "family": "dusk",
+  "element": "night",
+  "rarity": "uncommon",
+  "habitats": [
+    "forest",
+    "bay"
+  ],
+  "specialty": "herb",
+  "loves": "blueberry",
+  "stage": 1,
+  "wild": true,
+  "starter": false,
+  "description": {
+    "en": "A little opossum in a leaf cape who tiptoes around after dark, borrows one berry and leaves two in its place.",
+    "es": "Una zarigüeya pequeña con capa de hoja que anda de puntillas al anochecer, toma prestada una mora y deja dos en su lugar."
+  },
+  "personality": {
+    "en": "Sly and kind",
+    "es": "Pícara y amable"
+  },
+  "ability": {
+    "en": "Moonlight Basket: gathers best after dark",
+    "es": "Canasta de luna: recolecta mejor de noche"
+  },
+  "behaviors": [
+    "stargazing",
+    "tree_nap",
+    "deep_sleep"
+  ],
+  "evolves": [],
+  "assets": {
+    "pack": "original",
+    "license": "proprietary-original"
+  }
+}
