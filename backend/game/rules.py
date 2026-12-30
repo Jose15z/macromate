@@ -14,6 +14,7 @@ MAX_LEVEL = 50
 REWARDS = {
     "start": (0, 60), "meal_logged": (10, 5), "pet": (2, 0), "gather": (5, 0),
     "visit_new": (25, 20), "visit_known": (8, 6), "cook_new": (20, 15), "cook": (6, 3),
+    "cook_request": (12, 6), "treat": (1, 0),
     "travel_new": (30, 25), "evolve": (40, 0), "minigame": (6, 5), "decorate": (3, 0),
     "view_diary": (3, 0), "view_report": (5, 0), "read_label": (5, 2), "share_meal": (4, 0),
 }
@@ -22,9 +23,10 @@ REWARDS = {
 DAILY_CAPS = {
     "meal_logged": 3, "pet": 10, "cook": 5, "minigame": 4, "decorate": 1, "share_meal": 3,
 }
-FRIENDSHIP = {"pet": 2, "visit": 8, "cook": 10, "share_meal": 6, "minigame": 0}
+FRIENDSHIP = {"pet": 2, "visit": 8, "cook": 10, "share_meal": 6, "minigame": 0, "treat": 1, "treat_loved": 4}
 PETS_PER_CREATURE_PER_DAY = 3
 MEALS_SERVED_PER_CREATURE_PER_DAY = 3
+TREATS_PER_CREATURE_PER_DAY = 3
 FRIENDSHIP_LEVELS = [0, 15, 45, 100, 200]  # stranger, curious, friendly, companion, best friend
 FRIENDSHIP_MAX = 300
 
@@ -38,6 +40,12 @@ VISIT_WINDOWS = [5, 12, 18]  # local hour each of the day's three visitors arriv
 AURORA_ODDS = 1 / 25
 RARITY_WEIGHT = {"common": 50, "uncommon": 30, "rare": 14, "legendary": 6}
 UNDISCOVERED_BOOST = 3  # new faces are three times likelier than repeats
+
+# Camp energy is this week's XP times ten, so it inherits every cap above.
+# It starts fresh on Monday; nothing already earned is taken away.
+ENERGY_PER_XP = 10
+CAMP_RANKS = [(500, 10), (1500, 15), (3500, 20), (6000, 30), (9000, 40)]  # (energy, acorns)
+ALBUM_GOALS = [(3, 10), (8, 15), (15, 25), (25, 40), (40, 60)]  # (moments seen, acorns)
 
 DAILY_QUESTS = 3
 WEEKLY_QUESTS = 2

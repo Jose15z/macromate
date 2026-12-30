@@ -22,3 +22,7 @@ def parse(text: str) -> datetime:
 def week_start(day: str) -> str:
     d = datetime.strptime(day, "%Y-%m-%d")
     return (d - timedelta(days=d.weekday())).strftime("%Y-%m-%d")
+
+
+def shift(day: str, days: int) -> str:
+    return (datetime.strptime(day, "%Y-%m-%d") + timedelta(days=days)).strftime("%Y-%m-%d")
