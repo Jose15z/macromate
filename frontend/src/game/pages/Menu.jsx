@@ -5,7 +5,7 @@ import GameIcon from "../art/GameIcon";
 import { useGame } from "../GameContext";
 
 const FOOD = [["today", "/today", "menu.today"], ["report", "/trends", "menu.report"], ["recipes", "/recipes", "menu.recipes"], ["log", "/nutrition", "menu.nutrition"]];
-const CAMP = [["kitchen", "/kitchen", "nav.kitchen"], ["quests", "/quests", "camp.quests"], ["team", "/team", "camp.team"], ["travel", "/travel", "camp.travel"], ["shop", "/shop", "camp.shop"], ["decorate", "/decorate", "camp.decorate"], ["play", "/games", "camp.play"], ["lesson", "/learn", "menu.learn"]];
+const CAMP = [["flame", "/week", "menu.week"], ["album", "/album", "menu.album"], ["kitchen", "/kitchen", "nav.kitchen"], ["quests", "/quests", "camp.quests"], ["team", "/team", "camp.team"], ["travel", "/travel", "camp.travel"], ["shop", "/shop", "camp.shop"], ["decorate", "/decorate", "camp.decorate"], ["play", "/games", "camp.play"], ["lesson", "/learn", "menu.learn"]];
 
 export default function Menu() {
   const { t } = useT();

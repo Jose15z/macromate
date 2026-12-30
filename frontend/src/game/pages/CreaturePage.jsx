@@ -6,10 +6,12 @@ import Icon from "../../components/Icon";
 import { useT } from "../../i18n";
 import * as gameApi from "../api";
 import Creature from "../art/Creature";
+import Ingredient from "../art/Ingredient";
 import Evolution from "../components/Evolution";
 import { Bar, GameGate, Hearts } from "../components/bits";
 import { useGame } from "../GameContext";
 import { play } from "../sound";
+import { MomentGrid } from "./Album";
 
 export default function CreaturePage() {
   const { id } = useParams();
@@ -105,8 +107,11 @@ function Entry({ id }) {
             {own && <div><dt>{t("dex.inCamp")}</dt><dd>{t("dex.metOn", { date: new Date(own.met_at).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" }) })}</dd></div>}
           </dl>
           <h3>{t("dex.behaviors")}</h3>
-          <ul className="seen">{species.behaviors.map((b) => { const saw = state.behaviors[`${id}:${b}`]; return <li key={b} className={saw ? "on" : ""}>{saw ? tr(by.behaviors[b].name) : t("dex.behaviorUnknown")}</li>; })}</ul>
+          <MomentGrid species={species} />
+          <div><Link to="/album" className="btn sm">{t("album.open")}</Link></div>
         </section>
+
+        {mine && <Treats friend={mine} species={species} onHappy={() => { setPose("eating"); setTimeout(() => setPose("idle"), 1800); }} />}
 
         {line.length > 1 && (
           <section className="card"><h2>{t("dex.family")}</h2>
@@ -145,6 +150,30 @@ function Entry({ id }) {
       </div>
       {evolving && <Evolution {...evolving} onClose={() => setEvolving(null)} />}
     </div>
+  );
+}
+
+function Treats({ friend, species, onHappy }) {
+  const { t } = useT();
+  const { state, by, tr, act, nameOf } = useGame();
+  const toast = useToast();
+  const bag = Object.keys(state.items).filter((id) => by.ingredients[id]);
+  const known = friend.friendship_level >= 2; // it tells you once you are past hello
+  const name = nameOf(friend);
+  async function give(item) {
+    const r = await act(`treat:${friend.id}`, () => gameApi.treat(friend.id, item), { quiet: true });
+    if (!r) return;
+    if (r.full) return toast(t("treat.full", { name }));
+    onHappy();
+    play("pet");
+    toast(t(r.loved ? "treat.loved" : "treat.liked", { name }));
+  }
+  return (
+    <section className="card"><h2>{t("treat.title")}</h2>
+      <p className="muted">{t("treat.text")}</p>
+      <p className="week-loves">{known && <Ingredient id={species.loves} size={30} />}<b>{known ? t("treat.loves", { item: tr(by.ingredients[species.loves].name).toLowerCase() }) : t("treat.lovesHidden")}</b></p>
+      {bag.length === 0 ? <p>{t("treat.none")}</p> : <ul className="bag treats">{bag.map((id) => <li key={id}><button type="button" onClick={() => give(id)}><span className="sr-only">{t("treat.give", { item: tr(by.ingredients[id].name).toLowerCase() })}</span><Ingredient id={id} size={38} /><b aria-hidden="true">{state.items[id]}</b></button></li>)}</ul>}
+    </section>
   );
 }
 

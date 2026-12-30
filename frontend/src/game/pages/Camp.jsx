@@ -40,7 +40,7 @@ function useHour() {
 function CampHome() {
   const { t } = useT();
   const { profile } = useAuth();
-  const { state, act, nameOf } = useGame();
+  const { state, by, tr, act, nameOf } = useGame();
   const toast = useToast();
   const navigate = useNavigate();
   const { data: day } = useDay(todayISO());
@@ -52,6 +52,8 @@ function CampHome() {
   const weather = weatherOverride() || state.weather;
   const team = useMemo(() => state.creatures.filter((c) => c.team_slot !== null).sort((a, b) => a.team_slot - b.team_slot), [state.creatures]);
   const placed = useMemo(() => state.placed.filter((p) => p.habitat === state.habitat), [state.placed, state.habitat]);
+  const rank = state.week.gifts.filter((g) => g.reached).length;
+  const gifts = [...state.week.late, ...state.week.gifts, ...state.album.gifts].filter((g) => g.reached && !g.claimed).length;
   const open = state.quests.filter((q) => !q.claimed).length;
 
   useEffect(() => {
@@ -62,8 +64,9 @@ function CampHome() {
   const pet = useCallback(async (c) => {
     play("pet");
     const r = await act(`pet:${c.id}`, () => gameApi.pet(c.id), { quiet: true });
-    if (r?.friendship_up) toast(t("camp.friendUp", { name: nameOf(c) }));
-  }, [act, nameOf, t, toast]);
+    if (r?.moment) toast(t("album.new", { name: nameOf(c), moment: tr(by.behaviors[r.moment].name).toLowerCase() }));
+    else if (r?.friendship_up) toast(t("camp.friendUp", { name: nameOf(c) }));
+  }, [act, by, nameOf, t, toast, tr]);
 
   async function gather() {
     if (!state.gather.ready) {
@@ -78,7 +81,7 @@ function CampHome() {
   }
 
   const labels = {
-    pet: (c) => t("camp.petLabel", { name: nameOf(c) }), gather: t("camp.gather"), kitchen: t("camp.kitchen"), visitor: t("camp.visitor"), slot: () => "",
+    pet: (c) => t("camp.petLabel", { name: nameOf(c) }), gather: t("camp.gather"), kitchen: t("camp.kitchen"), visitor: t("camp.visitor"), name: nameOf, slot: () => "",
   };
   const name = profile?.display_name;
 
@@ -93,6 +96,10 @@ function CampHome() {
           </Link>
           <span className="hud-pill hud-sky">{t(`g.phase.${phaseAt(hour)}`)} · {t(`g.weather.${weather}`)}</span>
           <Link to="/shop" className="hud-pill" aria-label={`${t("camp.shop")}: ${t("g.coins", { n: state.coins })}`}><Coins n={state.coins} /></Link>
+          <Link to="/week" className="hud-pill hud-energy"><span className="sr-only">{t("week.open", { n: state.week.energy })}</span>
+            <GameIcon name="flame" size={26} /><span className="hud-stack" aria-hidden="true"><b className="num">{state.week.energy.toLocaleString()}</b><small>{t(`week.rank${rank}`)}</small></span>
+            {gifts > 0 && <i aria-hidden="true">{gifts}</i>}
+          </Link>
         </header>
         <nav className="camp-actions" aria-label={t("nav.camp")}>
           {ACTIONS.map(([key, to]) => (
