@@ -233,7 +233,9 @@ export const APP_STRINGS = {
     "toast.recipeDeleted": "Deleted {name}",
     "toast.weightSaved": "Logged {n} kg for today",
 
-    "auth.loginTitle": "Log in",
+    "auth.loginTitle": "Welcome back",
+    "auth.showPassword": "Show password",
+    "seo.f5": "Look after a cozy camp of creatures. Optional, and never tied to how much you eat.",
     "auth.registerTitle": "Create your account",
     "auth.passwordHint": "At least 8 characters.",
     "auth.passwordPlaceholder": "At least 8 characters",
@@ -474,7 +476,9 @@ export const APP_STRINGS = {
     "toast.recipeDeleted": "{name} eliminada",
     "toast.weightSaved": "{n} kg registrados hoy",
 
-    "auth.loginTitle": "Inicia sesión",
+    "auth.loginTitle": "Hola de nuevo",
+    "auth.showPassword": "Mostrar la contraseña",
+    "seo.f5": "Cuida un campamento de criaturas. Es opcional y nunca depende de cuánto comes.",
     "auth.registerTitle": "Crea tu cuenta",
     "auth.passwordHint": "Al menos 8 caracteres.",
     "auth.passwordPlaceholder": "Al menos 8 caracteres",

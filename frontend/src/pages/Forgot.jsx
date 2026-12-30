@@ -27,7 +27,7 @@ export default function Forgot() {
   }
 
   return (
-    <AuthLayout
+    <AuthLayout place="forest"
       title={t("forgot.title")}
       subtitle={t("forgot.text")}
       footer={
