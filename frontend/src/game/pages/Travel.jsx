@@ -1,9 +1,9 @@
 import { useNavigate } from "react-router-dom";
-import { PageHeader } from "../../components/ui/Basics";
 import { useToast } from "../../components/ui/Feedback";
 import { useT } from "../../i18n";
 import * as gameApi from "../api";
 import Ingredient from "../art/Ingredient";
+import Banner from "../components/Banner";
 import { GameGate } from "../components/bits";
 import { useGame } from "../GameContext";
 import { SCENES } from "../scene/Habitats";
@@ -26,7 +26,7 @@ function MapPage() {
   }
   return (
     <div className="gpage">
-      <PageHeader title={t("travel.title")} subtitle={t("travel.sub")} />
+      <Banner icon="travel" tone="sky" title={t("travel.title")} subtitle={t("travel.sub")} />
       <ul className="places">
         {catalog.habitats.map((h) => {
           const s = state.habitats.find((x) => x.id === h.id);

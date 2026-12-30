@@ -1,11 +1,12 @@
 import { useRef, useState } from "react";
-import { PageHeader, Segmented } from "../../components/ui/Basics";
+import { Segmented } from "../../components/ui/Basics";
 import { useToast } from "../../components/ui/Feedback";
 import { useT } from "../../i18n";
 import * as gameApi from "../api";
 import Creature from "../art/Creature";
 import Decoration from "../art/Decoration";
 import Ingredient from "../art/Ingredient";
+import Banner from "../components/Banner";
 import { Coins, GameGate } from "../components/bits";
 import { useGame } from "../GameContext";
 
@@ -31,7 +32,7 @@ function ShopPage() {
   }
   return (
     <div className="gpage">
-      <PageHeader title={t("shop.title")} subtitle={t("shop.sub")} actions={<Coins n={state.coins} size={28} />} />
+      <Banner icon="shop" tone="coral" title={t("shop.title")} subtitle={t("shop.sub")}><Coins n={state.coins} size={28} /></Banner>
       <Segmented label={t("shop.title")} value={tab} onChange={setTab} options={TABS.map(([value, k]) => ({ value, label: t(k) }))} />
       <ul className="goods">
         {catalog[tab].map((item) => {

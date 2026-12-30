@@ -1,7 +1,7 @@
-import { PageHeader } from "../../components/ui/Basics";
 import { useT } from "../../i18n";
 import * as gameApi from "../api";
 import GameIcon from "../art/GameIcon";
+import Banner from "../components/Banner";
 import { GameGate } from "../components/bits";
 import { useGame } from "../GameContext";
 
@@ -13,7 +13,7 @@ function Lessons() {
   const { catalog, tr, act } = useGame();
   return (
     <div className="gpage narrow">
-      <PageHeader title={t("learn.title")} subtitle={t("learn.sub")} />
+      <Banner icon="lesson" tone="yellow" title={t("learn.title")} subtitle={t("learn.sub")} />
       <div className="stack">
         {catalog.lessons.map((l) => (
           <details key={l.id} className="card lesson" onToggle={(e) => e.currentTarget.open && act("lesson", () => gameApi.activity("read_label"))}>
