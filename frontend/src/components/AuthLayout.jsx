@@ -30,9 +30,9 @@ export default function AuthLayout({ title, subtitle, children, footer, place = 
         <Scene habitat={place} hour={hour} weather="sunny" team={team} placed={placed.map(([slot, item]) => ({ slot, item }))} labels={LABELS} />
       </div>
       <header className="auth-top">
-        <Link to="/login" className="brand" aria-label="MacroMate">
+        <Link to="/login" className="brand" aria-label="Macro Garden">
           <Logo size={30} />
-          <span className="brand-name">MacroMate</span>
+          <span className="brand-name">Macro Garden</span>
         </Link>
         <div className="auth-tools">
           <button type="button" className="auth-lang" onClick={() => setLang(other)} lang={other}><span className="sr-only">{other === "es" ? "Cambiar a español" : "Switch to English"}</span><span aria-hidden="true">{other.toUpperCase()}</span></button>

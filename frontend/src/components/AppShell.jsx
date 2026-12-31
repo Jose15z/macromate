@@ -45,9 +45,9 @@ function Sidebar({ collapsed, onToggle }) {
   return (
     <aside className={`sidebar${collapsed ? " collapsed" : ""}`} aria-label={t("nav.main")}>
       <div className="sidebar-brand">
-        <NavLink to="/" className="brand" aria-label="MacroMate" end>
+        <NavLink to="/" className="brand" aria-label="Macro Garden" end>
           <Logo size={30} />
-          <span className="brand-name">MacroMate</span>
+          <span className="brand-name">Macro Garden</span>
         </NavLink>
         <button
           type="button"
@@ -102,9 +102,9 @@ function TopBar() {
   const { user, profile } = useAuth();
   return (
     <header className="topbar">
-      <NavLink to="/" className="brand" aria-label="MacroMate">
+      <NavLink to="/" className="brand" aria-label="Macro Garden">
         <Logo size={28} />
-        <span className="brand-name">MacroMate</span>
+        <span className="brand-name">Macro Garden</span>
       </NavLink>
       <div className="row">
         <ThemeToggle />
