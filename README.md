@@ -1,4 +1,4 @@
-# 🥗 MacroMate
+# 🥗 Macro Garden
 
 **A personal nutrition tracker** — log everything you eat by scanning a barcode, snapping a photo, or typing it in, and watch your daily calories and macros fill up against your goals.
 
@@ -6,7 +6,7 @@
 
 ![The camp](docs/screenshots/after/home-desktop.png)
 
-A cozy camp of original creatures lives next to a serious food diary. The camp is optional: switch it off in Settings and MacroMate is a plain tracker.
+A cozy camp of original creatures lives next to a serious food diary. The camp is optional: switch it off in Settings and Macro Garden is a plain tracker.
 
 ## Features
 

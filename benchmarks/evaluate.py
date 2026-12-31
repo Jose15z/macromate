@@ -1,4 +1,4 @@
-"""MacroMate nutrition benchmark.
+"""Macro Garden nutrition benchmark.
 
   python benchmarks/evaluate.py                 offline stages, free, seconds
   python benchmarks/evaluate.py --live 20       also send 20 test photos to the

@@ -1,6 +1,8 @@
-# Working on MacroMate
+# Working on Macro Garden
 
 React 19 + Vite app in `frontend/`, FastAPI in `backend/`, SQLite locally and PostgreSQL in production.
+
+The product name is Macro Garden. `macromate` remains only in technical names (repository, database file, export format tag, web address).
 
 ## Commands
 - API: `cd backend && .venv/bin/uvicorn main:app --reload`

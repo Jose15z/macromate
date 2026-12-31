@@ -2,7 +2,7 @@
 
 ## Before selling
 - [ ] Measure photo recognition: `benchmarks/evaluate.py --live N` with an API key
-- [ ] Trademark search for every creature name and for "MacroMate"
+- [ ] Trademark search for every creature name and for "Macro Garden"
 - [ ] Privacy policy, terms and a legal review of health-related wording
 - [ ] Backups, error alerts and uptime checks
 - [ ] Review by a dietitian and an accessibility review with people who use assistive technology
