@@ -276,7 +276,7 @@ def export_csv(user: dict = Depends(get_current_user)):
     return StreamingResponse(
         iter([buf.getvalue()]),
         media_type="text/csv",
-        headers={"Content-Disposition": "attachment; filename=macromate-diary.csv"},
+        headers={"Content-Disposition": "attachment; filename=macro-garden-diary.csv"},
     )
 
 
@@ -302,7 +302,7 @@ def export_json(user: dict = Depends(get_current_user)):
         for row in payload[table]:
             row.pop("user_id", None)
     return JSONResponse(
-        payload, headers={"Content-Disposition": "attachment; filename=macromate-export.json"}
+        payload, headers={"Content-Disposition": "attachment; filename=macro-garden-export.json"}
     )
 
 

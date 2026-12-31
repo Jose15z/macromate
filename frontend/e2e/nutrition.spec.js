@@ -80,7 +80,7 @@ test("report: empty days say no data and photo estimates are marked", async ({ p
   await expect(page.getByText("Maybe incomplete")).toHaveCount(1);
   await expect(page.getByText("Includes photo estimates")).toHaveCount(1);
   const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download JSON" }).click()]);
-  expect(file.suggestedFilename()).toBe("macromate-diary.json");
+  expect(file.suggestedFilename()).toBe("macro-garden-diary.json");
 });
 
 test("calories and targets can be hidden", async ({ page, account }) => {
