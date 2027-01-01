@@ -1,6 +1,6 @@
 import { translate } from "./i18n";
 
-const BASE = import.meta.env.VITE_API_BASE || "http://localhost:8000";
+export const BASE = import.meta.env.VITE_API_BASE || "http://localhost:8000";
 
 const TOKEN_KEY = "mm_token";
 
@@ -14,9 +14,10 @@ export function setToken(token) {
 }
 
 export class ApiError extends Error {
-  constructor(status, detail) {
+  constructor(status, detail, data = null) {
     super(detail);
     this.status = status;
+    this.data = data; // the whole answer, when it says more than a sentence
   }
 }
 
@@ -47,15 +48,16 @@ export async function request(path, { method = "GET", body, formData, raw = fals
 
   if (!res.ok) {
     let detail = res.statusText;
+    let data = null;
     try {
-      const data = await res.json();
+      data = await res.json();
       if (typeof data.detail === "string") detail = data.detail;
       else if (Array.isArray(data.detail) && data.detail[0]?.msg)
         detail = data.detail[0].msg;
     } catch {
       /* keep statusText */
     }
-    throw new ApiError(res.status, detail);
+    throw new ApiError(res.status, detail, data);
   }
 
   return raw ? res : res.json();
@@ -173,6 +175,10 @@ export const logRecipe = (id, date, mealType, factor = 1) =>
   });
 
 // ---- AI ----
+export const getAiUsage = () => request("/api/ai/usage");
+
+export const getInsights = () => request("/api/insights");
+
 export const recognizePhoto = (file, signal) => {
   const formData = new FormData();
   formData.append("image", file);

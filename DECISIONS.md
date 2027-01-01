@@ -13,3 +13,6 @@
 | `/today` keeps the plain dashboard | People who switch the camp off lose nothing | Two home screens to maintain |
 | Creature art packs: `original`, or a git-ignored `packs/local_reference/` | Artists can test references locally; production builds refuse anything but `original` | None |
 | Fonts are self-hosted | No visitor data goes to a font service | About 100 kB cached once |
+| Errors and usage are kept in our own database | No outside service sees visitors, and nothing new to pay for | No session replay or browser error messages; the totals page is basic |
+| Error reports never include the message | A message can quote what someone typed | Harder to diagnose from the alert alone; server detail is in the log |
+| The owner is set by account number, not email | Sign-up does not prove that an email belongs to the person | One setting to copy once |

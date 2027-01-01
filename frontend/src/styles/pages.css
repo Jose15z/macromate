@@ -643,3 +643,13 @@
 @media (min-width: 768px) { .onboarding-wait { min-height: 401px; } }
 @media (min-width: 1200px) { .onboarding-wait { min-height: 249px; } }
 @media (max-width: 767px) { .today-card > .overview[aria-hidden] { min-height: 500px; } }
+
+/* ---------- owner's summary ---------- */
+
+.insights dl, .insights dd { margin: 0; }
+.insight-rows > div { display: flex; justify-content: space-between; gap: var(--s-4); padding: var(--s-3) 0; }
+.insight-rows > div + div { border-top: 1px solid var(--border); }
+.insight-rows dd { font-weight: 650; text-align: right; }
+.insight-errors { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-3); }
+.insight-errors li { display: flex; flex-direction: column; gap: 2px; padding: var(--s-3) var(--s-4); border-radius: var(--r-sm); background: var(--surface-2); }
+.insight-errors code { overflow-wrap: anywhere; }

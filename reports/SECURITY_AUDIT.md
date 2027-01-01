@@ -16,6 +16,7 @@ No exploitable vulnerability was found in this pass. That is not proof that none
 
 Open risks
 - The sign-in token is in `localStorage`, so a script injection could read it. The content policy blocks inline and third-party scripts, which reduces but does not remove this.
-- Rate limits are kept in memory: they reset on restart and are not shared between servers.
+- Sign-in and hourly rate limits are kept in memory: they reset on restart and are not shared between servers. Daily AI limits are in the database.
+- `POST /api/client-errors` is open to signed-out visitors. It is limited by IP, accepts only an error type, a page and a line, and has its own small email budget.
 - No second factor and no alerts for unusual sign-ins.
 - Photos go to Google or Anthropic. MacroMate does not store them, and the photo page says so.

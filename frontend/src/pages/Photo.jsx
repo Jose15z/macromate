@@ -129,6 +129,10 @@ export default function Photo() {
   const request = useRef(null);
   const saved = useRef([]); // entries already stored, so a retry never doubles them
 
+  const [quota, setQuota] = useState(null);
+  const refreshQuota = () => api.getAiUsage().then(setQuota).catch(() => {}); // only a hint: the server enforces it
+
+  useEffect(() => { refreshQuota(); }, []);
   useEffect(() => () => request.current?.abort(), []);
   useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
 
@@ -161,9 +165,11 @@ export default function Photo() {
       setResult(data);
       setItems((data.foods || []).map((f, i) => ({ ...f, _key: i, included: true })));
     } catch (err) {
-      if (!controller.signal.aborted) setError(err.message || t("photo.analyzeError"));
+      const { code, limit, hours } = err.data || {};
+      if (!controller.signal.aborted) setError(code === "daily_user" ? t("limit.user", { limit, hours }) : code === "daily_service" ? t("limit.service", { hours }) : err.message || t("photo.analyzeError"));
     } finally {
       if (request.current === controller) setAnalyzing(false);
+      refreshQuota();
     }
   }
 
@@ -248,6 +254,7 @@ export default function Photo() {
           </div>}
         </div>
       )}
+      {quota?.available && <p className="small strong">{t("limit.left", { n: quota.photos.left, total: quota.photos.limit })}</p>}
       {!items.length && <p className="small muted">{t("photo.privacy")}</p>}
       {error && <div className="alert danger" role="alert"><Icon name="alert" size={18} /><span>{error}</span></div>}
 

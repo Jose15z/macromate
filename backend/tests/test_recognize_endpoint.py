@@ -96,7 +96,8 @@ def test_heic_rejected_with_clear_message_when_provider_cannot_read_it(client, m
     assert "JPEG" in r.json()["detail"]
 
 
-def test_rate_limit_kicks_in_after_30_photos_an_hour(client, gemini):
+def test_rate_limit_kicks_in_after_30_photos_an_hour(client, gemini, monkeypatch):
+    monkeypatch.setenv("AI_PHOTOS_PER_DAY", "100")
     for _ in range(30):
         assert upload(client, JPEG).status_code == 200
     r = upload(client, JPEG)

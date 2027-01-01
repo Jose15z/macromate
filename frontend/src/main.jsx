@@ -4,8 +4,10 @@ import '@fontsource-variable/fredoka/index.css'
 import '@fontsource-variable/nunito/index.css'
 import './index.css'
 import App from './App.jsx'
+import { watchErrors } from './report'
 import { applyMotion } from './game/useMotion'
 
+watchErrors()
 applyMotion()
 
 // iOS Safari only applies :active (our press feedback) when a touch

@@ -11,7 +11,7 @@ Not measured: no paid call was made. Estimate with an **assumed** 3,000 input an
 - Thinking tokens are billed as output and could raise these figures. Log real usage before setting a price.
 - The Claude path in the code uses `claude-opus-5`, whose price was not confirmed; the row shows 5.6.
 - The Gemini free tier has quotas and different data terms. Read them before charging customers.
-- Limit in place: 30 photos per person per hour, so one account could cost up to $6.48 a day at $0.009. A daily cap is advisable before opening sign-ups widely.
+- Limits in place: 10 photos per person per day and 200 AI calls per day for the whole service (photos and meal ideas). At $0.009 that is at most about $1.80 a day, or $56 in a 31-day month. One photo can try several models when Gemini fails, and only the photo is counted.
 - Barcodes, search, manual logging and the game use no AI. Hosting prices were not reviewed.
 
 Sources: [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing), [Claude pricing](https://platform.claude.com/docs/en/about-claude/pricing).
