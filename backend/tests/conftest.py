@@ -5,6 +5,7 @@ import json
 import os
 import sys
 import tempfile
+import uuid
 from pathlib import Path
 
 import pytest
@@ -19,6 +20,7 @@ import db  # noqa: E402
 
 db.DB_PATH = Path(tempfile.mkdtemp()) / "test.db"
 
+import alerts  # noqa: E402
 import main  # noqa: E402  (runs init_db against the temp file)
 import auth  # noqa: E402
 import ratelimit  # noqa: E402
@@ -84,6 +86,17 @@ def _isolate(monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     monkeypatch.delenv("GEMINI_MODEL", raising=False)
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    for name in ("AI_PHOTOS_PER_DAY", "AI_IDEAS_PER_DAY", "AI_TOTAL_PER_DAY",
+                 "ALERT_EMAIL", "RESEND_API_KEY", "ADMIN_USER_ID"):
+        monkeypatch.delenv(name, raising=False)
+    conn = db.get_conn()
+    for table in ("usage_daily", "daily_counters", "error_log"):
+        conn.execute(f"DELETE FROM {table}")
+    conn.commit()
+    conn.close()
+    alerts._mailed_offline.clear()
+    # no background thread in tests: reports are stored before the call returns
+    monkeypatch.setattr(alerts._worker, "submit", lambda run: run())
     recognition._gemini_candidates_cache = None
     recognition._gemini_preferred = None
     ratelimit._hits.clear()
@@ -93,10 +106,21 @@ def _isolate(monkeypatch):
 
 
 @pytest.fixture
-def client():
+def user_id():
+    conn = db.get_conn()
+    new = db.insert_and_get_id(
+        conn, "INSERT INTO users (email, password_hash) VALUES (?, 'x')", (f"{uuid.uuid4()}@example.com",)
+    )
+    conn.commit()
+    conn.close()
+    return new
+
+
+@pytest.fixture
+def client(user_id):
     from fastapi.testclient import TestClient
 
-    main.app.dependency_overrides[auth.get_current_user] = lambda: {"id": 1}
+    main.app.dependency_overrides[auth.get_current_user] = lambda: {"id": user_id}
     with TestClient(main.app) as c:
         yield c
     main.app.dependency_overrides.clear()
