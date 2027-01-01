@@ -18,11 +18,11 @@ export default function SuggestDialog({ date, onClose }) {
     api
       .suggestMeals(date, guessMealByHour(), lang)
       .then((data) => alive && setResult(data))
-      .catch((err) => alive && setError(err.message));
+      .catch((err) => alive && setError(err.data?.code ? t("limit.ideas", { hours: err.data.hours }) : err.message));
     return () => {
       alive = false;
     };
-  }, [date, lang]);
+  }, [date, lang, t]);
 
   return (
     <Modal

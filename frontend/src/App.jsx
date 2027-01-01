@@ -25,6 +25,7 @@ import Trends from "./pages/Trends";
 import { ThemeProvider } from "./theme";
 
 // the barcode-scanning library is heavy — load it only when scanning
+const Insights = lazy(() => import("./pages/Insights"));
 const Scan = lazy(() => import("./pages/Scan"));
 
 // game screens beyond the camp load on demand
@@ -121,6 +122,7 @@ export default function App() {
                   <Route path="/add" element={<AddFood />} />
                   <Route path="/trends" element={<Trends />} />
                   <Route path="/settings" element={<Settings />} />
+                  <Route path="/insights" element={<Insights />} />
                   <Route path="/recipes" element={<Recipes />} />
                   <Route
                     path="/scan"

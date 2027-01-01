@@ -1,11 +1,15 @@
 import { Component } from "react";
 import { translate } from "../i18n";
+import { reportError } from "../report";
 
 /* Keeps one broken screen from taking the whole app down. */
 export default class ErrorBoundary extends Component {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
+  }
+  componentDidCatch(error) {
+    reportError(error, { always: true });
   }
   render() {
     if (!this.state.failed) return this.props.children;

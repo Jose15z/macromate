@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dealPairs, dropAt, isCaught, matchScore, nextOrder, shuffle } from "../src/game/minigames/logic";
+import { describeError } from "../src/report";
 import { dayStatus } from "../src/utils";
 
 describe("minigame rules", () => {
@@ -32,4 +33,13 @@ describe("day status", () => {
     expect(dayStatus({ empty: false, meals: 1, kcal: 0 })).toBe("partial");
     expect(dayStatus({ empty: false, meals: 3 })).toBe("full");
   });
+});
+
+describe("error reports", () => {
+  it("carry the type and our line, never the message", () => {
+    const error = new TypeError("secret ana@example.com");
+    error.stack = "TypeError: secret ana@example.com\n at x (https://app.example/assets/index-a1.js:3:14)";
+    expect(describeError(error, "/diary")).toEqual({ kind: "TypeError", page: "/diary", at: "index-a1.js:3:14" });
+  });
+  it("survive something that is not an error", () => expect(describeError("oops", "/")).toEqual({ kind: "Error", page: "/", at: "" }));
 });

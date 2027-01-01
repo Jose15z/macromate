@@ -10,6 +10,7 @@ import { ORIGINAL_PACK } from "../src/game/art/registry";
 import { SCENES } from "../src/game/scene/Habitats";
 import { APP_STRINGS } from "../src/i18n.app";
 import { FOOD_STRINGS } from "../src/i18n.food";
+import { OPS_STRINGS } from "../src/i18n.ops";
 import { GAME_STRINGS } from "../src/game/strings";
 
 const root = path.resolve(import.meta.dirname, "../../backend/game/content");
@@ -37,7 +38,7 @@ describe("every content id has its own drawing", () => {
 });
 
 describe("strings", () => {
-  for (const [name, dict] of Object.entries({ APP_STRINGS, FOOD_STRINGS, GAME_STRINGS }))
+  for (const [name, dict] of Object.entries({ APP_STRINGS, FOOD_STRINGS, GAME_STRINGS, OPS_STRINGS }))
     it(`${name} has the same keys and placeholders in both languages`, () => {
       expect(Object.keys(dict.es).sort()).toEqual(Object.keys(dict.en).sort());
       const holes = (s) => (String(s).match(/\{\w+\}/g) || []).sort().join();

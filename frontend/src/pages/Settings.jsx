@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import * as api from "../api";
 import { useAuth, usePrefs } from "../AuthContext";
 import Icon from "../components/Icon";
@@ -329,7 +329,7 @@ function Appearance() {
 
 function Account() {
   const { t } = useT();
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
   const navigate = useNavigate();
   const toast = useToast();
   const [currentPw, setCurrentPw] = useState("");
@@ -424,6 +424,22 @@ function Account() {
             <button type="button" className="btn" onClick={() => download("json")} aria-label={t("rep.json")}><Icon name="download" size={16} />JSON</button>
           </div>
         </div>
+        <div className="settings-action">
+          <div className="grow">
+            <strong>{t("privacy.title")}</strong>
+            <p className="muted small">{t("privacy.text")}</p>
+            <p className="muted small">{t("privacy.number", { id: user?.id })}</p>
+          </div>
+        </div>
+        {user?.is_owner && (
+          <div className="settings-action">
+            <div className="grow">
+              <strong>{t("own.title")}</strong>
+              <p className="muted small">{t("own.text")}</p>
+            </div>
+            <Link className="btn" to="/insights">{t("own.open")}</Link>
+          </div>
+        )}
         <div className="settings-action">
           <div className="grow">
             <strong>{t("account.logout")}</strong>
