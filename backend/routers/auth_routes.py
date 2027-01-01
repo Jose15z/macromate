@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 
 import emailer
 import ratelimit
+import usage
 from auth import (
     create_token,
     get_bearer_token,
@@ -20,6 +21,7 @@ from auth import (
     verify_password,
 )
 from db import get_conn, insert_and_get_id
+from routers.ops import is_owner
 from schemas import (
     ChangePasswordRequest,
     DeleteAccountRequest,
@@ -64,7 +66,7 @@ def _auth_response(conn, user_id: int, email: str) -> dict:
     ).fetchone()
     return {
         "token": token,
-        "user": {"id": user_id, "email": email},
+        "user": {"id": user_id, "email": email, "is_owner": is_owner(user_id)},
         "profile": _profile_dict(profile),
     }
 
@@ -252,6 +254,7 @@ def delete_account(
 
         # FK cascades remove profile, tokens, foods, entries, weights, recipes
         conn.execute("DELETE FROM users WHERE id = ?", (user["id"],))
+        usage.count(conn, "deleted")  # a number only, so totals stay honest
         conn.commit()
         return {"ok": True}
     finally:
@@ -265,9 +268,10 @@ def me(user: dict = Depends(get_current_user)):
         profile = conn.execute(
             "SELECT * FROM profiles WHERE user_id = ?", (user["id"],)
         ).fetchone()
-        return {"user": user, "profile": _profile_dict(profile)}
     finally:
         conn.close()
+    usage.record_open(user["id"])
+    return {"user": {**user, "is_owner": is_owner(user["id"])}, "profile": _profile_dict(profile)}
 
 
 @router.put("/me")

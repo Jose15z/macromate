@@ -14,6 +14,7 @@ import sqlite3
 from pathlib import Path
 
 from game.schema import statements as game_statements
+from ops_schema import statements as ops_statements
 
 # MACROMATE_DB_PATH lets tests, screenshots and demos run against a throwaway
 # file so nobody's real local diary is touched.
@@ -311,14 +312,14 @@ def init_db():
                 cur.execute(
                     "ALTER TABLE profiles ADD COLUMN IF NOT EXISTS prefs TEXT NOT NULL DEFAULT '{}'"
                 )
-                for sql in game_statements("BIGINT") + _PURGE_PLAINTEXT_TOKENS:
+                for sql in game_statements("BIGINT") + ops_statements("BIGINT") + _PURGE_PLAINTEXT_TOKENS:
                     cur.execute(sql)
         return
 
     conn = sqlite3.connect(DB_PATH)
     conn.executescript(_SQLITE_SCHEMA)
     _migrate_food_columns_sqlite(conn)
-    for sql in game_statements("INTEGER") + _PURGE_PLAINTEXT_TOKENS:
+    for sql in game_statements("INTEGER") + ops_statements("INTEGER") + _PURGE_PLAINTEXT_TOKENS:
         conn.execute(sql)
     conn.commit()
     conn.close()

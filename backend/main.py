@@ -1,11 +1,16 @@
+import logging
 import os
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+import alerts
 from db import IS_POSTGRES, init_db
-from routers import ai, auth_routes, diary, foods, game, products, recipes, recognize, search, water, weights
+from routers import ai, auth_routes, diary, foods, game, ops, products, recipes, recognize, search, water, weights
+from usage import DailyLimit
+
+log = logging.getLogger("macromate")
 
 # Interactive docs expose the full API surface; keep them for local work only
 # (or opt in explicitly with ENABLE_API_DOCS=1).
@@ -24,6 +29,26 @@ ALLOWED_ORIGINS = [
     for o in os.environ.get("CORS_ORIGINS", _DEFAULT_ORIGINS).split(",")
     if o.strip()
 ]
+
+
+@app.exception_handler(DailyLimit)
+async def daily_limit(request: Request, exc: DailyLimit):
+    return JSONResponse(exc.body, status_code=429, headers={"Retry-After": str(exc.hours * 3600)})
+
+
+# Added before CORS so that it sits inside it: an error page without CORS
+# headers reaches the browser as "no connection".
+@app.middleware("http")
+async def unexpected_errors(request: Request, call_next):
+    try:
+        return await call_next(request)
+    except Exception as exc:
+        # the matched pattern, never the address itself: it can hold ids
+        route = getattr(request.scope.get("route"), "path", "unknown route")
+        log.exception("Unexpected error in %s %s", request.method, route)
+        alerts.report_exception(exc, f"{request.method} {route}")
+        return JSONResponse({"detail": "Something went wrong on our side. Try again in a moment."}, status_code=500)
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -72,6 +97,7 @@ app.include_router(water.router)
 app.include_router(recipes.router)
 app.include_router(ai.router)
 app.include_router(game.router)
+app.include_router(ops.router)
 
 
 @app.get("/api/health")
