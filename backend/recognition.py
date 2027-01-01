@@ -143,6 +143,8 @@ class RecognitionResult(BaseModel):
     provider: str
     foods: list[DetectedFood] = []
     message: str = ""
+    # the provider failed, not the photo; kept out of the answer
+    outage: bool = Field(default=False, exclude=True)
 
 
 PROMPT = (
@@ -416,6 +418,7 @@ class GeminiProvider:
             return RecognitionResult(
                 available=True,
                 provider=self.name,
+                outage=True,
                 message="Could not reach the recognition service. Try again in a moment.",
             )
         if error == "content":
@@ -430,6 +433,7 @@ class GeminiProvider:
             return RecognitionResult(
                 available=True,
                 provider=self.name,
+                outage=True,
                 message="Recognition is temporarily unavailable — try again in a minute.",
             )
 
@@ -482,6 +486,7 @@ class ClaudeProvider:
             return RecognitionResult(
                 available=True,
                 provider=self.name,
+                outage=True,
                 message="Recognition is temporarily unavailable — try again in a minute.",
             )
 

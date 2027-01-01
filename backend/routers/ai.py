@@ -2,8 +2,11 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
 import logging
+import os
 
+import alerts
 import ratelimit
+import usage
 from auth import get_current_user
 from db import get_conn
 from recognition import gemini_structured
@@ -106,6 +109,8 @@ def suggest(payload: SuggestRequest, user: dict = Depends(get_current_user)):
             f"Respond in English."
         )
 
+    if os.environ.get("GEMINI_API_KEY"):
+        usage.take(user["id"], "ideas")
     text, error = gemini_structured([{"text": prompt}], SUGGEST_SCHEMA)
 
     if error == "not_configured":
@@ -117,6 +122,9 @@ def suggest(payload: SuggestRequest, user: dict = Depends(get_current_user)):
         }
     if error is not None:
         log.warning("Meal suggestions failed: %s", error)
+        if error != "content":
+            usage.give_back(user["id"], "ideas")
+            alerts.report("ai", "MealIdeasDown", "gemini")
         return {
             "available": True,
             "suggestions": [],
