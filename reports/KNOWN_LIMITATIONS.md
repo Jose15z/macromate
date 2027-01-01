@@ -11,3 +11,6 @@
 - Weather and seasons are decorative.
 - There are no reminders.
 - Not medical advice. The target calculator uses a population formula (Mifflin-St Jeor).
+- AI limits restart at midnight UTC (7 p.m. in Colombia), not at local midnight.
+- "Opened the app" is counted when the app loads; an app left open for days counts once.
+- Return percentages leave out deleted accounts, and diary entries that were deleted later.

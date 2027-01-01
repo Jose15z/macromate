@@ -100,6 +100,10 @@ All optional — the app runs without any of them.
 | `GEMINI_MODEL` | backend | Pin a specific Gemini model; by default the best available flash model is auto-discovered. |
 | `ANTHROPIC_API_KEY` | backend | Alternative photo-recognition provider (Claude). Gemini wins if both are set. |
 | `RESEND_API_KEY` | backend | Enables password-reset emails via [Resend](https://resend.com). `MAIL_FROM` overrides the sender. |
+| `AI_PHOTOS_PER_DAY` · `AI_IDEAS_PER_DAY` | backend | Paid AI calls per person per UTC day (10 each). |
+| `AI_TOTAL_PER_DAY` | backend | Paid AI calls per day for everyone together (200). `0` switches paid AI off. |
+| `ALERT_EMAIL` | backend | Where error alerts go. Needs `RESEND_API_KEY`. Without it, errors are only recorded. |
+| `ADMIN_USER_ID` | backend | Account number (shown in Settings → Account) that may open `/insights`. |
 | `FRONTEND_URL` | backend | Base URL used in password-reset links. Defaults to the production frontend. |
 | `VITE_API_BASE` | frontend (build time) | Backend URL for the deployed frontend. Defaults to `http://localhost:8000`. |
 
@@ -116,6 +120,9 @@ All routes are under `/api`; everything except auth requires `Authorization: Bea
 | `POST /diary/entries` · `PATCH /diary/entries/{id}` · `DELETE /diary/entries/{id}` | Log, edit, move, and remove diary entries |
 | `GET /diary/{date}` | Full day: per-meal breakdown, totals, remaining vs goals |
 | `GET /diary/summary?start=&end=` | Daily totals across a date range |
+| `GET /ai/usage` | Photos left today |
+| `GET /insights` | Service totals, for the owner only |
+| `POST /client-errors` | A broken screen reports its error type and page |
 | `POST /recognize` | Analyze an uploaded meal photo (multipart image) |
 
 ## Deployment
