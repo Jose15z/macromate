@@ -13,3 +13,4 @@
 | `/today` keeps the plain dashboard | People who switch the camp off lose nothing | Two home screens to maintain |
 | Creature art packs: `original`, or a git-ignored `packs/local_reference/` | Artists can test references locally; production builds refuse anything but `original` | None |
 | Fonts are self-hosted | No visitor data goes to a font service | About 100 kB cached once |
+| The product is called Macro Garden (it was MacroMate until 2026-12-31) | Several nutrition apps on the App Store are already called MacroMate | The web address, repository, `macromate.db`, `MACROMATE_DB_PATH` and the `macromate-export` format tag keep the old word so nothing breaks |

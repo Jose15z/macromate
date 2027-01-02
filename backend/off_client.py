@@ -11,7 +11,7 @@ OFF_URL = "https://world.openfoodfacts.org/api/v2/product/{barcode}.json"
 OFF_SEARCH_URL = "https://world.openfoodfacts.org/cgi/search.pl"
 
 # OpenFoodFacts rejects requests without an identifying User-Agent (403)
-OFF_HEADERS = {"User-Agent": "MacroMate/1.0 (personal nutrition tracker)"}
+OFF_HEADERS = {"User-Agent": "MacroGarden/1.0 (personal nutrition tracker)"}
 
 
 KJ_PER_KCAL = 4.184

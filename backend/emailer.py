@@ -20,7 +20,7 @@ def send_email(to: str, subject: str, html: str) -> bool:
     if not api_key:
         return False
 
-    sender = os.environ.get("MAIL_FROM", "MacroMate <onboarding@resend.dev>")
+    sender = os.environ.get("MAIL_FROM", "Macro Garden <onboarding@resend.dev>")
     try:
         resp = requests.post(
             RESEND_URL,

@@ -18,4 +18,4 @@ Open risks
 - The sign-in token is in `localStorage`, so a script injection could read it. The content policy blocks inline and third-party scripts, which reduces but does not remove this.
 - Rate limits are kept in memory: they reset on restart and are not shared between servers.
 - No second factor and no alerts for unusual sign-ins.
-- Photos go to Google or Anthropic. MacroMate does not store them, and the photo page says so.
+- Photos go to Google or Anthropic. Macro Garden does not store them, and the photo page says so.

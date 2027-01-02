@@ -39,7 +39,7 @@ class LoginRequest(BaseModel):
 
 
 class Preferences(BaseModel):
-    """How MacroMate should look and behave. All optional extras can be off."""
+    """How Macro Garden should look and behave. All optional extras can be off."""
 
     game: bool = True
     quests: bool = True

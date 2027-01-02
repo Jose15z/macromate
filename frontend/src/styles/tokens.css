@@ -1,4 +1,4 @@
-/* MacroMate design tokens — see design/DESIGN_SYSTEM.md. A sunny notebook
+/* Macro Garden design tokens — see design/DESIGN_SYSTEM.md. A sunny notebook
    by day, a lantern-lit camp by night.
    Light is the default; [data-theme="dark"] is set on <html> by
    public/theme-init.js before first paint and kept in sync by ThemeProvider. */

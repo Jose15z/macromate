@@ -143,7 +143,7 @@ export async function downloadExport(format = "csv") {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `macromate-diary.${format}`;
+  a.download = `macro-garden-diary.${format}`;
   document.body.appendChild(a);
   a.click();
   a.remove();

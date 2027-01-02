@@ -168,8 +168,8 @@ def forgot_password(payload: ForgotPasswordRequest, request: Request):
             link = f"{FRONTEND_URL}/reset?token={token}"
             emailer.send_email(
                 user["email"],
-                "Reset your MacroMate password",
-                f"""<p>Someone requested a password reset for this MacroMate account.</p>
+                "Reset your Macro Garden password",
+                f"""<p>Someone requested a password reset for this Macro Garden account.</p>
                 <p><a href="{html.escape(link)}">Choose a new password</a>
                 (the link expires in {RESET_TTL_MINUTES} minutes).</p>
                 <p>If it wasn't you, you can ignore this email.</p>""",

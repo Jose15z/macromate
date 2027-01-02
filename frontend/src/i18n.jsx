@@ -247,7 +247,7 @@ const STRINGS = {
 
     "api.network": "Cannot reach the server. Is the backend running?",
 
-    "seo.heading": "What you can do with MacroMate",
+    "seo.heading": "What you can do with Macro Garden",
     "seo.f1": "Scan barcodes — nutrition for 2.9M+ products via OpenFoodFacts.",
     "seo.f2": "Snap a photo of your plate — AI identifies the foods and estimates portions.",
     "seo.f3": "Track calories, protein, carbs and fat against your daily goals.",
@@ -497,7 +497,7 @@ const STRINGS = {
 
     "api.network": "No se pudo conectar con el servidor. ¿Está encendido?",
 
-    "seo.heading": "Qué puedes hacer con MacroMate",
+    "seo.heading": "Qué puedes hacer con Macro Garden",
     "seo.f1": "Escanea códigos de barras: nutrición de más de 2,9 millones de productos (OpenFoodFacts).",
     "seo.f2": "Haz una foto del plato: la IA identifica los alimentos y estima las porciones.",
     "seo.f3": "Sigue calorías, proteína, carbohidratos y grasa frente a tus objetivos diarios.",

@@ -1,4 +1,4 @@
-/* MacroMate styles — design system documented in docs/DESIGN.md.
+/* Macro Garden styles — design system documented in docs/DESIGN.md.
    Order matters: tokens → base → components → layout → pages. */
 @import "./styles/tokens.css";
 @import "./styles/base.css";

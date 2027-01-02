@@ -1,4 +1,4 @@
-/* MacroMate service worker: cache-first for hashed assets, network-first
+/* Macro Garden service worker: cache-first for hashed assets, network-first
    for navigations (with offline fallback to the cached shell). API calls
    are never intercepted. */
 

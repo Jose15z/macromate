@@ -12,7 +12,7 @@ from routers import ai, auth_routes, diary, foods, game, products, recipes, reco
 _docs = not IS_POSTGRES or os.environ.get("ENABLE_API_DOCS") == "1"
 
 app = FastAPI(
-    title="MacroMate API",
+    title="Macro Garden API",
     docs_url="/docs" if _docs else None,
     redoc_url=None,
     openapi_url="/openapi.json" if _docs else None,
