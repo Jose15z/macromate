@@ -21,5 +21,30 @@ Means are far above medians: most dishes are close and a few are badly wrong. By
 
 Before this work nutrients came from the vision model's memory, so no comparable earlier figure exists.
 
+## Colombian dishes
+The recipes in `backend/data/colombia.json` were written first and compared afterwards. Nothing was adjusted to the results. Calories per 100 g, our estimate against a laboratory figure for the same kind of dish:
+
+| Dish | Difference | Compared with |
+| --- | --- | --- |
+| Bandeja paisa | 0 % | ICBF |
+| Ajiaco | -1 % | ICBF |
+| Fried ripe plantain | -5 % | USDA |
+| Rice pudding | +13 % | USDA |
+| Mondongo | -14 % | USDA |
+| Lechona | +15 % | ICBF |
+| Arroz con pollo | -22 % | USDA |
+| Chicken sancocho | -24 % | ICBF |
+| Mute | -26 % | ICBF |
+| Arroz atollado | +28 % | ICBF |
+| Fish sancocho (viudo de bocachico) | -32 % | ICBF |
+| Tamal tolimense | +42 % | ICBF |
+
+Median 18.5 %, mean 18.5 %, with no clear lean to high or low. Protein is further off in soups with a lot of meat: ICBF's sancocho has over four times ours, because it uses 450 g of chicken per person.
+
+- Only 12 of the dishes have such a figure, so the rest are unchecked. The choice of which dishes are "the same" was ours. Left out on purpose: USDA's arepa (219 kcal, ours 180), which contains fat and is listed separately as "Arepa con mantequilla", and its empanada and buñuelo, which are other recipes.
+- Fried plantain and rice pudding now use the USDA figure itself.
+- Before this work, 1 of 77 dishes matched a USDA entry by its Spanish name.
+- ICBF: "Caracterizacion de la composicion nutricional de 18 preparaciones tradicionales" (Universidad Nacional and ICBF). Its figures are not copied here or used in the app, because the study forbids reproduction.
+
 ## Photos
 **Not measured.** No API key was available. Real photo error will be larger than the table above, because recognition and portion size add their own error. See `benchmarks/README.md` for limits.

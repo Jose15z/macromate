@@ -59,7 +59,7 @@ def test_grounding_replaces_model_values_with_usda():
 
 
 def test_unknown_food_keeps_the_estimate_and_says_so():
-    out = ground_food(model_food(name="Sancocho", reference_name="sancocho colombian stew", kcal_100g=80,
+    out = ground_food(model_food(name="Encocado", reference_name="encocado coastal stew", kcal_100g=80,
                                  protein_100g=6, carbs_100g=8, fat_100g=2.5))
     assert out["source"] == "ai_estimate" and out["kcal_100g"] == 80
 

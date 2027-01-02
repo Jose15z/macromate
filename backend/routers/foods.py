@@ -4,13 +4,18 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 from auth import get_current_user
 from db import get_conn, insert_and_get_id
+from nutrition import local_foods
 from schemas import FoodCreate, FoodUpdate
 
 router = APIRouter(prefix="/api", tags=["foods"])
 
 
 def food_dict(row) -> dict:
+    local = local_foods.get(row["ref_id"])
     return {
+        "ref_id": row["ref_id"],
+        "is_recipe": bool(local and local.is_recipe),
+        "portions": local.portion_list() if local else [],
         "id": row["id"],
         "source": row["source"],
         "barcode": row["barcode"],
@@ -83,6 +88,16 @@ def create_food(payload: FoodCreate, user: dict = Depends(get_current_user)):
         return food_dict(row)
     finally:
         conn.close()
+
+
+@router.get("/foods/local")
+def search_local(
+    user: dict = Depends(get_current_user),
+    q: str = Query(min_length=2, max_length=100),
+    lang: Literal["en", "es"] = "es",
+):
+    """Colombian dishes and everyday foods, without leaving this server."""
+    return {"foods": [f.as_dict(lang) for f in local_foods.search(q)]}
 
 
 @router.get("/foods")

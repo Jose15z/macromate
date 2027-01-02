@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from auth import get_current_user
 from db import get_conn, insert_and_get_id
 from game.hooks import meal_logged
+from nutrition import local_foods
 from schemas import DATE_PATTERN, CopyDayRequest, EntryCreate, EntryUpdate, InlineFood, IsoDate
 
 router = APIRouter(prefix="/api", tags=["diary"])
@@ -50,6 +51,21 @@ def _resolve_food_id(conn, user_id: int, payload: EntryCreate) -> int:
         return row["id"]
 
     food: InlineFood = payload.food
+    if food.ref_id:
+        local = local_foods.get(food.ref_id)
+        if local is None:
+            raise HTTPException(status_code=422, detail="Unknown food")
+        values = local.nutrition()
+        food = food.model_copy(update={**values, "source": "manual", "barcode": None,
+                                       "serving_size_g": local.portions[0][1]})
+        # Same food, same numbers: use it again. If the person edited theirs or
+        # the recipe changed since, past days must keep what they showed.
+        for row in conn.execute(
+            "SELECT * FROM foods WHERE user_id = ? AND ref_id = ? ORDER BY id DESC", (user_id, food.ref_id)
+        ).fetchall():
+            if all(row[k] == values[k] for k in ("kcal_100g", "protein_100g", "carbs_100g", "fat_100g")):
+                conn.execute("UPDATE foods SET is_saved = 1 WHERE id = ?", (row["id"],))
+                return row["id"]
     if food.barcode:
         existing = conn.execute(
             "SELECT id FROM foods WHERE user_id = ? AND barcode = ?",
@@ -89,8 +105,8 @@ def _resolve_food_id(conn, user_id: int, payload: EntryCreate) -> int:
         INSERT INTO foods (user_id, source, barcode, name, brand, image_url,
                            kcal_100g, protein_100g, carbs_100g, fat_100g,
                            fiber_100g, sugar_100g, sodium_100g,
-                           serving_size_g, is_saved)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                           serving_size_g, is_saved, ref_id)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             user_id,
@@ -108,6 +124,7 @@ def _resolve_food_id(conn, user_id: int, payload: EntryCreate) -> int:
             food.sodium_100g,
             food.serving_size_g,
             int(is_saved),
+            food.ref_id,
         ),
     )
 

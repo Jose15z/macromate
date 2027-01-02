@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useT } from "../i18n";
 import { MEAL_TYPES } from "../utils";
 import Icon from "./Icon";
+import PortionChips from "./PortionChips";
 import { Segmented } from "./ui/Basics";
 import Modal from "./ui/Modal";
 
@@ -86,6 +87,7 @@ export function PortionPanel({ food, meal, onMealChange, grams, onGramsChange, r
             <Icon name="plus" />
           </button>
         </div>
+        <PortionChips portions={food.portions} grams={grams} onPick={(n) => { setUnit("g"); onGramsChange(n); }} />
         <span className="field-hint num">
           {unit === "serving"
             ? t("portion.servingIs", { g: Math.round(serving), total: g })
@@ -117,6 +119,8 @@ export function PortionPanel({ food, meal, onMealChange, grams, onGramsChange, r
           </div>
         ))}
       </div>
+
+      {food.is_recipe && <p className="note small">{t("local.note")}</p>}
 
       <div className="field">
         <span>{t("portion.meal")}</span>

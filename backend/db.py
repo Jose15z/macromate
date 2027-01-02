@@ -288,6 +288,8 @@ def _migrate_food_columns_sqlite(conn):
     profile_cols = {row[1] for row in conn.execute("PRAGMA table_info(profiles)")}
     if "water_goal_ml" not in profile_cols:
         conn.execute("ALTER TABLE profiles ADD COLUMN water_goal_ml REAL NOT NULL DEFAULT 2000")
+    if "ref_id" not in existing:
+        conn.execute("ALTER TABLE foods ADD COLUMN ref_id TEXT")
     if "prefs" not in profile_cols:
         conn.execute("ALTER TABLE profiles ADD COLUMN prefs TEXT NOT NULL DEFAULT '{}'")
 
@@ -305,6 +307,7 @@ def init_db():
                     cur.execute(
                         f"ALTER TABLE foods ADD COLUMN IF NOT EXISTS {col} DOUBLE PRECISION"
                     )
+                cur.execute("ALTER TABLE foods ADD COLUMN IF NOT EXISTS ref_id TEXT")
                 cur.execute(
                     "ALTER TABLE profiles ADD COLUMN IF NOT EXISTS "
                     "water_goal_ml DOUBLE PRECISION NOT NULL DEFAULT 2000"
