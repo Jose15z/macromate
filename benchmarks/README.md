@@ -11,7 +11,7 @@ What the dish results mean: the test is given the true names and grams and check
 
 - `dev` was used for tuning. `test` was held out, but its totals were looked at several times during the work, so treat it as slightly optimistic.
 - Errors cover only dishes whose every ingredient was matched (47 of 75 in `test`).
-- There are no Colombian dishes in the set.
+- There are no Colombian dishes in the set. See "Colombian dishes" in `reports/ACCURACY_REPORT.md` for a separate, smaller check.
 - The Open Food Facts sample was taken by hand from the live service; `fetch_datasets.py` does not recreate that exact sample.
 
 Load test, against a local server only:

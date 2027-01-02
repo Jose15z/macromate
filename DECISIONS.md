@@ -16,3 +16,5 @@
 | Errors and usage are kept in our own database | No outside service sees visitors, and nothing new to pay for | No session replay or browser error messages; the totals page is basic |
 | Error reports never include the message | A message can quote what someone typed | Harder to diagnose from the alert alone; server detail is in the log |
 | The owner is set by account number, not email | Sign-up does not prove that an email belongs to the person | One setting to copy once |
+| Colombian dishes are our own recipes worked out from USDA | The ICBF table is not openly licensed and its study of 18 dishes forbids reproduction | Estimates, labelled as such |
+| A measured figure wins over our recipe | "Rice" in a photo keeps the USDA value even though we have a recipe for it | Two sources to explain |

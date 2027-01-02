@@ -17,6 +17,7 @@ A cozy camp of original creatures lives next to a serious food diary. The camp i
 - **Barcode scanning & text search** — scan a product barcode or search by name; nutrition comes from [OpenFoodFacts](https://world.openfoodfacts.org) (2.9M+ products), including fiber, sugar and sodium when available.
 - **AI photo recognition** — photograph a meal and Gemini identifies the foods, estimates portion sizes, and fills in the macros. Everything is editable before anything is saved, and the feature degrades gracefully when no API key is configured.
 - **AI meal ideas** — "What should I eat?" suggests dishes that fit the macros you have left today.
+- **Colombian food**: 124 dishes and everyday foods, searchable in Spanish or English, with portions such as a cup, a bowl or a slice. Dishes come from typical recipes and say so.
 - **Manual foods & recipes** — create reusable foods (per serving or per 100 g), and group foods into recipes you log in one tap with a portion multiplier.
 - **Accounts & goals** — registration/login with hashed passwords and revocable tokens; password reset by email, change-password, CSV and JSON export, and account deletion. A Mifflin-St Jeor calculator suggests calorie/macro targets.
 - **Bilingual, installable, mobile-first** — English/Spanish (auto-detected, switchable), installable as a PWA on iOS/Android, light + dark themes.
@@ -117,6 +118,7 @@ All routes are under `/api`; everything except auth requires `Authorization: Bea
 | `GET /me` · `PUT /me` | Profile and daily macro goals |
 | `GET /product/{barcode}` | OpenFoodFacts lookup, normalized to per-100 g |
 | `POST /foods` · `GET /foods?list=recent\|saved\|frequent\|scanned&search=` · `PUT /foods/{id}` · `DELETE /foods/{id}` | Reusable food library |
+| `GET /foods/local?q=&lang=` | Colombian dishes and everyday foods |
 | `POST /diary/entries` · `PATCH /diary/entries/{id}` · `DELETE /diary/entries/{id}` | Log, edit, move, and remove diary entries |
 | `GET /diary/{date}` | Full day: per-meal breakdown, totals, remaining vs goals |
 | `GET /diary/summary?start=&end=` | Daily totals across a date range |

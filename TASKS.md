@@ -9,7 +9,10 @@
 - [ ] Review by a dietitian and an accessibility review with people who use assistive technology
 
 ## Product
-- [ ] Colombian and Latin American foods in the reference table and benchmark
-- [ ] Household portions (cup, spoon, slice) in the photo review
+- [x] Colombian foods in search and photo review, with household portions
+- [ ] Review the Colombian recipes and portion weights with a dietitian
+- [ ] Ask ICBF for permission to use its food table (TCAC), or for its licence
+- [ ] Colombian fruits missing from USDA: curuba, uchuva, tomate de arbol, borojo
+- [ ] Colombian photos in the benchmark
 - [ ] Reminders (none exist today, on purpose)
 - [ ] Physical iPhone and Android testing, including the barcode camera
