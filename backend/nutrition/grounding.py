@@ -1,12 +1,13 @@
 """Turn a vision model's guess into traceable nutrition values.
 
 The model says what the food is and roughly how much there is. Nutrients
-come from USDA when the name matches; otherwise the model's own figures are
+come from our Colombian list or from USDA when the name matches; otherwise the model's own figures are
 kept and labelled `ai_estimate`. Portion size is always an estimate and is
 returned with a range.
 """
 
 from nutrition.consistency import MAX_KCAL_100G, atwater_kcal
+from nutrition.local_foods import find
 from nutrition.reference import match
 
 # A reference that disagrees with the model by more than this factor is
@@ -32,6 +33,18 @@ def ground_food(food: dict) -> dict | None:
         low = grams * (1 - DEFAULT_PORTION_SPREAD)
         high = grams * (1 + DEFAULT_PORTION_SPREAD)
     out["grams_low"], out["grams_high"] = round(low), round(min(high, MAX_PORTION_G))
+
+    for name in (out["name"], out.get("reference_name")):
+        local = find(name or "")
+        if local and _agrees(local.kcal, out["kcal_100g"]):
+            values = local.nutrition()
+            out.update({k: values[k] for k in ("kcal_100g", "protein_100g", "carbs_100g", "fat_100g", "fiber_100g")})
+            out.update(
+                source="recipe" if local.is_recipe else "usda",
+                source_name=local.usda_name or local.es, source_id=local.usda_id,
+                portions=local.portion_list(),
+            )
+            return out
 
     ref = match(out.get("reference_name") or out["name"])
     if ref and _agrees(ref.kcal, out["kcal_100g"]):

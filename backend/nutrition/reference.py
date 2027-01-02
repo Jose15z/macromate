@@ -172,6 +172,7 @@ class _Index:
         self.tokens: list[list[str]] = []
         self.postings: dict[str, list[int]] = defaultdict(list)
         self.by_description: dict[str, int] = {}
+        self.by_id: dict[int, int] = {}
         self.brands: list[set[str]] = []
         with DATA.open(encoding="utf-8") as fh:
             for r in csv.DictReader(fh):
@@ -190,6 +191,7 @@ class _Index:
                     {_stem(b.lower()) for b in re.findall(r"\b[A-Z][A-Z'&]{3,}\b", r["description"])}
                 )
                 self.by_description[r["description"].lower()] = i
+                self.by_id[int(r["fdc_id"])] = i
                 for w in set(words):
                     self.postings[w].append(i)
         df = Counter({w: len(ids) for w, ids in self.postings.items()})
@@ -201,6 +203,11 @@ class _Index:
 @lru_cache(maxsize=1)
 def _index() -> _Index:
     return _Index()
+
+
+def by_id(fdc_id: int) -> Reference:
+    ix = _index()
+    return ix.rows[ix.by_id[fdc_id]]
 
 
 def _score(ix: _Index, query: list[str], i: int, want_cooked: bool) -> float:
