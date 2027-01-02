@@ -137,6 +137,8 @@ class InlineFood(BaseModel):
     sodium_100g: Optional[float] = Field(default=None, ge=0, le=100)
     serving_size_g: Optional[float] = Field(default=None, gt=0, le=5000)
     is_saved: Optional[bool] = None  # default depends on source
+    # A food from our Colombian list. The server then uses its own values.
+    ref_id: Optional[str] = Field(default=None, pattern=r"^[a-z0-9-]{1,40}$")
 
 
 # ---------- Diary ----------
