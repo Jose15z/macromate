@@ -103,6 +103,10 @@ export const searchProducts = (q) =>
   request(`/api/search-products?q=${encodeURIComponent(q)}`);
 
 // ---- foods ----
+/** Colombian dishes and everyday foods, answered by our own server. */
+export const searchLocalFoods = (q, lang) =>
+  request(`/api/foods/local?${new URLSearchParams({ q, lang })}`);
+
 export const createFood = (food) =>
   request("/api/foods", { method: "POST", body: food });
 

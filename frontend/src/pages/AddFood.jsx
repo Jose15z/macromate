@@ -14,6 +14,7 @@ import { formatDate, MEAL_TYPES, todayISO } from "../utils";
 const TABS = ["recent", "frequent", "saved", "scanned", "recipes"];
 
 function FoodRow({ food, onSelect, onDelete, deleteLabel }) {
+  const { t } = useT();
   return (
     <li className="food-row">
       <button type="button" className="list-item" onClick={() => onSelect(food)}>
@@ -28,6 +29,7 @@ function FoodRow({ food, onSelect, onDelete, deleteLabel }) {
           <span className="list-item-title">{food.name}</span>
           <span className="list-item-sub">
             {food.brand ? `${food.brand} · ` : ""}
+            {food.is_recipe ? `${t("local.hint")} · ` : ""}
             <MacroInline protein={food.protein_100g} carbs={food.carbs_100g} fat={food.fat_100g} />
           </span>
         </span>
@@ -113,7 +115,7 @@ function RecipeLogDialog({ recipe, meal, onConfirm, onCancel }) {
 const hasGaps = (p) => ["kcal", "protein", "carbs", "fat"].some((k) => p[`${k}_100g`] == null);
 
 export default function AddFood() {
-  const { t } = useT();
+  const { t, lang } = useT();
   const navigate = useNavigate();
   const toast = useToast();
   const confirmDialog = useConfirm();
@@ -127,6 +129,7 @@ export default function AddFood() {
   const [search, setSearch] = useState("");
   // answers remember which question they belong to, so a stale list never shows
   const [library, setLibrary] = useState({});
+  const [local, setLocal] = useState({});
   const [off, setOff] = useState({});
   const [offRetry, setOffRetry] = useState(0);
   const [selected, setSelected] = useState(null);
@@ -154,6 +157,22 @@ export default function AddFood() {
       clearTimeout(timer);
     };
   }, [libraryKey, tab, query, searching, t]);
+
+  // Colombian and everyday foods: our own list, so it answers at once
+  const localKey = `${lang}|${query}`;
+  const localFoods = local.key === localKey ? local.foods : [];
+  useEffect(() => {
+    if (!searching) return;
+    let alive = true;
+    const timer = setTimeout(() => {
+      // an extra list: if it fails, the other two still work
+      api.searchLocalFoods(query, lang).then((data) => alive && setLocal({ key: localKey, foods: data.foods })).catch(() => {});
+    }, 200);
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, [searching, query, lang, localKey]);
 
   // OpenFoodFacts text search (debounced, min 3 chars)
   useEffect(() => {
@@ -189,7 +208,11 @@ export default function AddFood() {
   async function addSelected(grams, mealType) {
     const food = selected;
     let entry;
-    if (food._off) {
+    if (food.ref_id && !food.id) {
+      // the server fills in its own values for this food
+      const { name, kcal_100g, protein_100g, carbs_100g, fat_100g, ref_id } = food;
+      entry = await api.addEntry({ date, meal_type: mealType, grams, food: { name, kcal_100g, protein_100g, carbs_100g, fat_100g, ref_id } });
+    } else if (food._off) {
       entry = await api.addEntry({
         date,
         meal_type: mealType,
@@ -303,6 +326,15 @@ export default function AddFood() {
               </ul>
             )}
           </section>
+
+          {localFoods.length > 0 && (
+            <section aria-labelledby="local-title" className="stack-sm">
+              <h2 id="local-title" className="list-title">{t("local.title")}</h2>
+              <ul className="card flush food-results">
+                {localFoods.map((food) => <FoodRow key={food.ref_id} food={food} onSelect={setSelected} />)}
+              </ul>
+            </section>
+          )}
 
           <section aria-labelledby="off-title" className="stack-sm">
             <h2 id="off-title" className="list-title">

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import * as api from "../api";
 import Icon from "../components/Icon";
+import PortionChips from "../components/PortionChips";
 import { PageHeader, Segmented } from "../components/ui/Basics";
 import { useToast } from "../components/ui/Feedback";
 import Creature from "../game/art/Creature";
@@ -73,7 +74,7 @@ function DetectedFood({ item, onChange }) {
   const kcalAt = (g) => Math.round(((Number(item.kcal_100g) || 0) * g) / 100);
   const hasRange = !item.gramsEdited && item.grams_low > 0 && item.grams_high > item.grams_low;
   const level = sureness(item.confidence);
-  const source = item.valuesEdited ? t("src.edited") : item.source === "usda" ? t("src.usda", { name: item.source_name }) : t("src.aiValues");
+  const source = item.valuesEdited ? t("src.edited") : item.source === "usda" ? t("src.usda", { name: item.source_name }) : item.source === "recipe" ? t("src.recipe", { name: item.source_name }) : t("src.aiValues");
   return (
     <li className={`detected-item${item.included ? "" : " excluded"}`}>
       <div className="detected-head">
@@ -88,6 +89,7 @@ function DetectedFood({ item, onChange }) {
         </label>
         <div><strong className="detected-kcal num kcal-info">{Math.round(m.kcal)} kcal</strong><span className="small muted num">P {m.protein.toFixed(1)} · C {m.carbs.toFixed(1)} · F {m.fat.toFixed(1)}</span></div>
       </div>
+      <PortionChips portions={item.portions} grams={item.estimated_grams} onPick={(n) => onChange({ estimated_grams: n, gramsEdited: true })} />
       {hasRange && (
         <div className="range">
           <span className="range-bar" aria-hidden="true"><i style={{ left: `${Math.max(0, Math.min(100, ((grams - item.grams_low) / (item.grams_high - item.grams_low)) * 100))}%` }} /></span>

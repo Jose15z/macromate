@@ -10,6 +10,7 @@ import { ORIGINAL_PACK } from "../src/game/art/registry";
 import { SCENES } from "../src/game/scene/Habitats";
 import { APP_STRINGS } from "../src/i18n.app";
 import { FOOD_STRINGS } from "../src/i18n.food";
+import { LOCAL_STRINGS } from "../src/i18n.local";
 import { OPS_STRINGS } from "../src/i18n.ops";
 import { GAME_STRINGS } from "../src/game/strings";
 
@@ -38,12 +39,16 @@ describe("every content id has its own drawing", () => {
 });
 
 describe("strings", () => {
-  for (const [name, dict] of Object.entries({ APP_STRINGS, FOOD_STRINGS, GAME_STRINGS, OPS_STRINGS }))
+  for (const [name, dict] of Object.entries({ APP_STRINGS, FOOD_STRINGS, GAME_STRINGS, OPS_STRINGS, LOCAL_STRINGS }))
     it(`${name} has the same keys and placeholders in both languages`, () => {
       expect(Object.keys(dict.es).sort()).toEqual(Object.keys(dict.en).sort());
       const holes = (s) => (String(s).match(/\{\w+\}/g) || []).sort().join();
       for (const k of Object.keys(dict.en)) expect(holes(dict.es[k]), k).toBe(holes(dict.en[k]));
     });
+  it("every household measure has a name", () => {
+    const { foods } = JSON.parse(fs.readFileSync(path.join(root, "../../data/colombia.json"), "utf8"));
+    for (const f of foods) for (const unit of Object.keys(f.portions)) expect(LOCAL_STRINGS.es, f.id).toHaveProperty([`unit.${unit}`]);
+  });
   it("content is written in both languages", () => {
     const walk = (v, at) => {
       if (!v || typeof v !== "object") return;
